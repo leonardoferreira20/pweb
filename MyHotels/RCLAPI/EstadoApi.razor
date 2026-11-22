@@ -1,0 +1,38 @@
+@inject IHttpClientFactory HttpClientFactory
+
+@* Extra (grupo): mostra se a RESTfulAPI está a responder. *@
+<p class="estado-api @(online == true ? "ok" : online == false ? "erro" : "")">
+    @if (online is null)
+    {
+        <span>A contactar a API em @AppConfig.ApiUrl…</span>
+    }
+    else if (online == true)
+    {
+        <span>API disponível (@AppConfig.ApiUrl)</span>
+    }
+    else
+    {
+        <span>API indisponível (@AppConfig.ApiUrl): @erro</span>
+    }
+</p>
+
+@code {
+    private bool? online;
+    private string? erro;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var http = HttpClientFactory.CreateClient(AppConfig.ApiClientName);
+            var resposta = await http.GetAsync("api/categorias");
+            online = resposta.IsSuccessStatusCode;
+            if (!resposta.IsSuccessStatusCode) erro = ((int)resposta.StatusCode).ToString();
+        }
+        catch (Exception ex)
+        {
+            online = false;
+            erro = ex.Message;
+        }
+    }
+}
