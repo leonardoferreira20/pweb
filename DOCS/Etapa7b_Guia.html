@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etapa 7b: aprovar contas na Gestão de Hotéis</title>
+<style>
+:root {
+  --ink: #1E1B2E; --text: #3A3648; --muted: #7A7590; --purple: #512BD4; --orange: #E0782F;
+  --bg: #FFFFFF; --panel: #F4F3F7; --lav: #EFEBFB; --line: #DCD3F7; --peach: #FDF1E8;
+  --code: #221F33; --codeTx: #ECE8F7;
+  --ok: #1E8A4C; --okBg: #E6F4EC; --mv: #C2621B; --mvBg: #FDF1E8; --del: #C2412D; --delBg: #FBE9E6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #F1EEFA; --text: #D8D3E8; --muted: #A39DBB; --purple: #B7A8F0; --orange: #F0A060;
+    --bg: #17151F; --panel: #221F2E; --lav: #262238; --line: #3A3553; --peach: #2E2420;
+    --ok: #6FD49A; --okBg: #1C3327; --mv: #F2A363; --mvBg: #3A2A1C; --del: #F2836F; --delBg: #3B221E;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+header { background: #1E1B2E; color: #fff; padding: 28px 24px; }
+header .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #B7A8F0; font-weight: 700; }
+header h1 { margin: 6px 0 0; font-size: 28px; line-height: 1.2; }
+.wrap { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 40px; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+nav { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 24px 0; font-size: 14px; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav > ul > li { margin-top: 10px; }
+nav > ul > li > a { font-weight: 700; color: var(--ink); }
+nav ul ul { padding-left: 12px; border-left: 2px solid var(--line); margin-top: 4px; }
+nav ul ul a { color: var(--muted); }
+nav a { display: block; padding: 2px 0; text-decoration: none; }
+nav a:hover, nav a.active { color: var(--purple); }
+main { padding: 16px 0 80px; min-width: 0; max-width: 860px; }
+h2 { color: var(--ink); font-size: 24px; margin: 48px 0 12px; padding-top: 8px; border-top: 3px solid var(--purple); }
+h3 { color: var(--ink); font-size: 19px; margin: 36px 0 8px; }
+h4 { color: var(--purple); font-size: 16px; margin: 28px 0 8px; }
+a { color: var(--purple); }
+hr { display: none; }
+p, li { max-width: 76ch; }
+code { font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: .9em; }
+p code, li code, td code, .passo code, figcaption code { background: var(--lav); color: var(--purple); padding: 1px 5px; border-radius: 4px; }
+p code, li code, td code, .passo code { overflow-wrap: anywhere; }
+td code { white-space: nowrap; }
+p.lbl { padding: 10px 14px; border-radius: 6px; border-left: 4px solid var(--purple); background: var(--lav); }
+p.what { background: none; border-left: 0; padding: 0; color: var(--ink); font-size: 17px; }
+p.warn { background: var(--peach); border-left-color: var(--orange); }
+p.warn > strong:first-child { color: var(--orange); }
+p.check { background: var(--okBg); border-left-color: var(--ok); }
+p.check > strong:first-child { color: var(--ok); }
+p.note { background: var(--panel); border-left-color: var(--muted); }
+p.why > strong:first-child { color: var(--purple); }
+p.file { margin: 22px 0 6px; font-size: 14px; color: var(--muted); }
+p.file > code:first-child { background: none; color: var(--ink); font-weight: 700; padding: 0; font-size: 14px; }
+.passo { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0; margin: 14px 0 18px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 15px; }
+.passo .k { background: var(--panel); color: var(--muted); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.passo .v { padding: 8px 12px; border-bottom: 1px solid var(--line); min-width: 0; }
+.passo .k:nth-last-child(2), .passo .v:last-child { border-bottom: 0; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 10px; border-radius: 999px; }
+.b-criar, .b-pasta { background: var(--okBg); color: var(--ok); }
+.b-alterar { background: var(--mvBg); color: var(--mv); }
+.b-apagar { background: var(--delBg); color: var(--del); }
+.b-executar, .b-compilar, .b-copiar, .b-ver { background: var(--lav); color: var(--purple); }
+figure { margin: 18px 0 22px; }
+figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+figcaption { font-size: 13.5px; color: var(--muted); margin-top: 6px; max-width: 76ch; }
+.codebox { position: relative; margin: 8px 0 18px; }
+.hl { background: var(--code) !important; border-radius: 8px; overflow-x: auto; }
+.hl pre { margin: 0; padding: 16px 18px; font-size: 13.5px; line-height: 20.25px; color: var(--codeTx); width: max-content; min-width: 100%; }
+.copy { position: absolute; top: 8px; right: 8px; border: 1px solid #4A4466; background: #2C2842; color: #ECE8F7; font: 12px system-ui, sans-serif; padding: 4px 10px; border-radius: 6px; cursor: pointer; opacity: .85; }
+.copy:hover { opacity: 1; }
+.copy.ok { background: var(--orange); border-color: var(--orange); color: #fff; }
+.tw { overflow-x: auto; margin: 12px 0 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { background: #1E1B2E; color: #fff; text-align: left; padding: 8px 10px; }
+td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:nth-child(even) td { background: var(--panel); }
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #6e7681 }
+.hl { background: #0d1117; color: #E6EDF3 }
+.hl .c { color: #8B949E; font-style: italic } /* Comment */
+.hl .err { color: #F85149 } /* Error */
+.hl .esc { color: #E6EDF3 } /* Escape */
+.hl .g { color: #E6EDF3 } /* Generic */
+.hl .k { color: #FF7B72 } /* Keyword */
+.hl .l { color: #A5D6FF } /* Literal */
+.hl .n { color: #E6EDF3 } /* Name */
+.hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+.hl .x { color: #E6EDF3 } /* Other */
+.hl .p { color: #E6EDF3 } /* Punctuation */
+.hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+.hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+.hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+.hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+.hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+.hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #FFA198 } /* Generic.Error */
+.hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+.hl .go { color: #8B949E } /* Generic.Output */
+.hl .gp { color: #8B949E } /* Generic.Prompt */
+.hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #79C0FF } /* Generic.Subheading */
+.hl .gt { color: #FF7B72 } /* Generic.Traceback */
+.hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+.hl .kc { color: #79C0FF } /* Keyword.Constant */
+.hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+.hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+.hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+.hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+.hl .kt { color: #FF7B72 } /* Keyword.Type */
+.hl .ld { color: #79C0FF } /* Literal.Date */
+.hl .m { color: #A5D6FF } /* Literal.Number */
+.hl .s { color: #A5D6FF } /* Literal.String */
+.hl .na { color: #E6EDF3 } /* Name.Attribute */
+.hl .nb { color: #E6EDF3 } /* Name.Builtin */
+.hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+.hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+.hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #FFA657 } /* Name.Entity */
+.hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+.hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+.hl .nn { color: #FF7B72 } /* Name.Namespace */
+.hl .nx { color: #E6EDF3 } /* Name.Other */
+.hl .py { color: #79C0FF } /* Name.Property */
+.hl .nt { color: #7EE787 } /* Name.Tag */
+.hl .nv { color: #79C0FF } /* Name.Variable */
+.hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+.hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+.hl .w { color: #6E7681 } /* Text.Whitespace */
+.hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+.hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+.hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+.hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+.hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+.hl .sa { color: #79C0FF } /* Literal.String.Affix */
+.hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+.hl .sc { color: #A5D6FF } /* Literal.String.Char */
+.hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+.hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+.hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+.hl .se { color: #79C0FF } /* Literal.String.Escape */
+.hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+.hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+.hl .sx { color: #A5D6FF } /* Literal.String.Other */
+.hl .sr { color: #79C0FF } /* Literal.String.Regex */
+.hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+.hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+.hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+.hl .vc { color: #79C0FF } /* Name.Variable.Class */
+.hl .vg { color: #79C0FF } /* Name.Variable.Global */
+.hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+.hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+.hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+.hl .hll { background: rgba(183, 168, 240, .22); display: block; margin: 0 -18px; padding: 0 18px; box-shadow: inset 3px 0 0 #B7A8F0; }
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: 1fr; gap: 0; padding: 0 16px; }
+  nav { position: static; max-height: none; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+  header { padding: 22px 16px; }
+  .passo { grid-template-columns: 1fr; }
+  .passo .k { border-bottom: 0; padding-bottom: 0; background: none; }
+  .passo .k:nth-last-child(2) { border-bottom: 0; }
+}
+@media print {
+  nav, .copy { display: none; }
+  .wrap { display: block; }
+  .hl pre { white-space: pre-wrap; width: auto; }
+}
+
+figure.diagram { margin: 18px 0 24px; }
+figure.diagram svg.diag { display: block; width: 100%; height: auto; max-width: 880px; }
+.diag text { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-size: 12px; }
+.diag .d-code { font-family: "Cascadia Code", Consolas, "Courier New", monospace; }
+.diag .d-t { fill: var(--ink); }
+.diag .d-m { fill: var(--muted); }
+.diag .d-acc { fill: var(--orange); }
+.diag .d-white { fill: #FFFFFF; }
+.diag .d-white2 { fill: #DCD3F7; }
+.diag .d-box { fill: var(--lav); stroke: var(--line); stroke-width: 1.2; }
+.diag .d-box2 { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.diag .d-chip { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.diag .d-chipacc { fill: var(--peach); stroke: var(--orange); stroke-width: 1.2; }
+.diag .d-peach { fill: var(--peach); stroke: none; }
+.diag .d-server { fill: var(--bg); stroke: var(--purple); stroke-width: 2; }
+.diag .d-head { fill: #512BD4; stroke: none; }
+.diag .d-layer1 { fill: var(--lav); stroke: var(--line); }
+.diag .d-layer2 { fill: var(--panel); stroke: var(--line); }
+.diag .d-layer3 { fill: var(--lav); stroke: var(--line); }
+.diag .d-side { fill: #1f2fd6; stroke: none; }
+.diag .d-top { fill: #8ff2f2; stroke: none; }
+.diag .d-top + text { fill: #1E1B2E; }
+.diag .d-page { fill: var(--bg); stroke: var(--orange); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.diag .d-db { fill: var(--panel); stroke: var(--purple); stroke-width: 1.5; }
+.diag .d-dbtop { fill: var(--lav); stroke: var(--purple); stroke-width: 1.5; }
+.diag .d-arrow { stroke: var(--muted); stroke-width: 1.6; }
+.diag .d-arrowhead { fill: var(--muted); }
+
+.hl .err { color: inherit; }
+
+p.key { background: var(--lav); border: 2px solid var(--purple); border-left-width: 6px; color: var(--ink); font-size: 1.04em; }
+p.key > strong:first-child { color: var(--purple); text-transform: uppercase; letter-spacing: .04em; }
+.destaque { margin: 22px 0 26px; padding: 16px 20px 6px; border: 3px solid var(--orange); border-radius: 10px; background: var(--peach); max-width: 80ch; }
+.destaque .dt { margin: 0 0 10px; font-size: 18px; font-weight: 800; color: var(--orange); }
+.destaque .dt::before { content: "⚠  "; }
+.destaque p, .destaque li { color: var(--ink); }
+.destaque ol { margin: 6px 0 12px; padding-left: 22px; }
+.destaque li { margin: 4px 0; }
+.alerta { --al: #C2412D; --alBg: #FBE9E6; margin: 26px 0 30px; padding: 18px 22px 8px; border: 5px solid var(--al); border-radius: 12px; background: var(--alBg); box-shadow: 0 0 0 6px rgba(194,65,45,.15); max-width: 84ch; }
+@media (prefers-color-scheme: dark) { .alerta { --al: #F07A66; --alBg: #3A1E1A; } }
+.alerta .at { margin: 0 0 12px; font-size: 21px; line-height: 1.3; font-weight: 900; color: var(--al); text-transform: uppercase; letter-spacing: .02em; }
+.alerta .at::before { content: "⛔  "; }
+.alerta .at code { text-transform: none; font-size: .85em; }
+.alerta p, .alerta li, .alerta td { color: var(--ink); }
+.alerta .codebox { margin: 10px 0 14px; }
+main h2 { position: relative; margin: 96px 0 24px; padding: 16px 22px; border: none; border-radius: 12px; background: #512BD4; color: #fff; font-size: 25px; line-height: 1.25; box-shadow: 0 6px 18px rgba(81,43,212,.28); scroll-margin-top: 16px; }
+main h2::before { content: ""; position: absolute; left: -8px; right: -8px; top: -50px; border-top: 5px solid #512BD4; border-radius: 3px; }
+main h2:first-of-type { margin-top: 28px; }
+main h2:first-of-type::before { display: none; }
+main h2 code { background: rgba(255,255,255,.18); color: #fff; }
+.figtitle { margin: 0 0 8px; font-weight: 700; font-size: 16px; color: var(--ink); }
+.figtitle mark, figcaption mark, p mark, li mark { background: var(--peach); color: var(--orange); font-weight: 700; padding: 0 4px; border-radius: 4px; }
+figcaption u, p u { text-decoration-color: var(--orange); text-decoration-thickness: 2px; text-underline-offset: 3px; color: var(--ink); font-weight: 600; }
+
+.diag .d-dark { fill: #1E1B2E; stroke: none; }
+.diag .d-purple { fill: #512BD4; stroke: none; }
+.diag .d-orange { fill: var(--peach); stroke: var(--orange); stroke-width: 1.4; }
+.diag .d-lavb { fill: var(--lav); stroke: var(--purple); stroke-width: 1.4; }
+.contrato td code { white-space: normal; overflow-wrap: normal; }
+.contrato td:nth-child(2) code { white-space: nowrap; }
+.contrato td { font-size: 13.5px; }
+figure.diagram img.shot { display: block; width: 100%; height: auto; max-width: 880px; border: 1px solid rgba(0,0,0,.14); border-radius: 8px; }
+.verb { display: inline-block; min-width: 58px; text-align: center; font: 700 12px system-ui, sans-serif; color: #fff; border-radius: 4px; padding: 1px 6px; }
+.v-get { background: #61AFFE; } .v-post { background: #49CC90; } .v-put { background: #FCA130; } .v-delete { background: #F93E3E; }
+
+.ferramenta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 22px; }
+@media (max-width: 820px) { .ferramenta { grid-template-columns: 1fr; } }
+.fbloco { border: 2px solid var(--purple); border-radius: 10px; padding: 14px 16px; background: var(--lav); }
+.fbloco .ft { margin: 0 0 6px; font-weight: 800; color: var(--purple); font-size: 17px; }
+.fbloco .fd { margin: 6px 0; font-size: 14px; color: var(--text); }
+.fbloco textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin: 8px 0; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.fbloco img { max-width: 100%; max-height: 180px; margin: 8px 0; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.fbtn { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--purple); background: var(--purple); color: #fff; cursor: pointer; }
+.ferr { color: #C2412D; font-weight: 700; }
+.destaque.info { border-color: var(--purple); background: var(--lav, #EFEBFB); }
+.destaque.info .dt { color: var(--purple); }
+.destaque.info .dt::before { content: "i  "; display: inline-block; width: 1.3em; height: 1.3em; line-height: 1.3em; margin-right: .4em; border-radius: 50%; background: var(--purple); color: #fff; text-align: center; font-size: .8em; font-style: italic; font-family: Georgia, serif; } .v-patch { background: #50E3C2; }
+
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 12px 0 20px; }
+.gcard { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--panel); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gcard img { width: 100%; max-width: 220px; aspect-ratio: 220 / 120; object-fit: contain; align-self: center; background: repeating-conic-gradient(rgba(127,127,127,.12) 0% 25%, transparent 0% 50%) 50% / 14px 14px; border-radius: 6px; }
+.gnome { font-weight: 800; color: var(--ink); font-size: 15px; }
+.gsub, .gtam { font-size: 12.5px; color: var(--muted); }
+.gbtns { display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+.gbtns .fbtn { font-size: 13px; padding: 5px 10px; }
+.gpng { font-size: 13px; color: var(--purple); font-weight: 700; }
+.gbody { grid-column: span 1; }
+.gjson { margin: 4px 0 0; padding: 8px; background: var(--code); color: #ECE8F7; border-radius: 6px; font-size: 11px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 230px; overflow: auto; }
+.gids { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 12px 14px; border: 2px solid var(--purple); border-radius: 10px; background: var(--lav); margin: 12px 0 16px; }
+.gids label { font-size: 14px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.gids input { width: 64px; font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.gpasso { font-weight: 700; margin: 18px 0 4px; }
+
+td code { white-space: normal; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Programação Web 2026/27 · Trabalho prático MyHotels · Guia de construção</div>
+  <h1>Etapa 7b: aprovar contas na Gestão de Hotéis, passo a passo</h1>
+</header>
+<div class="wrap">
+<nav aria-label="Índice"><ul><li><a href="#0-antes">0. Antes de começar</a><ul><li><a href="#01-o-que">0.1 O que vamos fazer</a></li><li><a href="#02-ficha">0.2 A ficha 8 (A.9) e o MyHotels</a></li><li><a href="#03-mapa">0.3 Mapa</a></li></ul></li><li><a href="#1-login">1. O login: estado e perfil</a><ul></ul></li><li><a href="#2-registo">2. O registo: a conta nova não entra logo</a><ul></ul></li><li><a href="#3-sessoes">3. As sessões abertas</a><ul></ul></li><li><a href="#4-pagina">4. A página Gerir Utilizadores</a><ul><li><a href="#4a-quem">4.a Quem vê o quê</a></li><li><a href="#4b-consulta">4.b A consulta</a></li><li><a href="#4c-scope">4.c Um UserManager novo em cada ação</a></li><li><a href="#4d-acoes">4.d As ações</a></li></ul></li><li><a href="#5-menu">5. O menu</a><ul></ul></li><li><a href="#6-testar">6. Compilar e testar</a><ul><li><a href="#6a-compilar">6.a Compilar e arrancar</a></li><li><a href="#6b-lista">6.b Lista de verificação</a></li><li><a href="#6c-fora">6.c O que fica de fora</a></li><li><a href="#6d-erros">6.d Erros frequentes</a></li><li><a href="#6e-seguir">6.e O que vem a seguir</a></li></ul></li></ul></nav>
+<main>
+<h2 id="0-antes">0. Antes de começar</h2>
+<h3 id="01-o-que">0.1 O que vamos fazer</h3>
+<p class="lbl what"><strong>O que vamos fazer.</strong> Dar à Gestão de Hotéis a página <strong>Gerir Utilizadores</strong>, onde se aprovam, desativam e reativam contas. Desde a Etapa 7, quem se regista nas apps MyHotels fica <strong>Pendente</strong> e não consegue entrar: esta página é o "Aprovar" que faltava. Pelo caminho, o login e o registo da Gestão passam a respeitar o estado e o perfil das contas.</p>
+<div class="tw"><table><thead><tr><th>Regra</th><th>Como fica</th></tr></thead><tbody><tr><td>RN56: Pendente, Ativo ou Inativo</td><td>Cada linha mostra o estado; Aprovar (Pendente → Ativo), Desativar (Ativo → Inativo, com confirmação), Reativar (Inativo → Ativo).</td></tr><tr><td>RN61: administradores e funcionários alteram o estado dos clientes</td><td>A página abre para os dois perfis; o filtro Clientes é o que aparece por omissão.</td></tr><tr><td>RN60: só o administrador trata dos funcionários</td><td>Só o administrador vê os filtros Funcionários e Sem perfil, dá o perfil Funcionário e retira-o. A página volta a verificar em cada ação.</td></tr><tr><td>RN62: ninguém desativa a sua própria conta</td><td>A própria linha mostra "a sua conta", sem botões; a ação também o recusa.</td></tr><tr><td>RN57: só contas Ativas entram</td><td>O login da Gestão passa a recusar contas Pendentes e Inativas, e as sessões abertas de quem é desativado caem na verificação seguinte.</td></tr><tr><td>RN59: funcionários e administradores só na Gestão</td><td>O login da Gestão recusa contas sem o perfil Administrador ou Funcionario (os clientes usam as apps).</td></tr><tr><td>RN63: a data de registo fica guardada</td><td>Aparece na coluna Registo, na hora local.</td></tr></tbody></table></div>
+<h3 id="02-ficha">0.2 A ficha 8 (A.9) e o MyHotels</h3>
+<p>A parte A da ficha 8 (alínea A.9) faz uma página parecida na Gestão de Loja: Funcionários, só para o Admin, com Aprovar e Suspender. O MyHotels segue o mesmo desenho, alargado ao que o enunciado pede:</p>
+<div class="tw"><table><thead><tr><th>Ficha 8, A.9 (Gestão de Loja)</th><th>MyHotels</th><th>Porquê</th></tr></thead><tbody><tr><td>Página Funcionários, em <code>/funcionarios</code></td><td>Página Gerir Utilizadores, em <code>/utilizadores</code></td><td>Trata clientes e funcionários. Fica fora de <code>/Account</code> pela mesma razão da ficha: essas páginas não são interativas.</td></tr><tr><td>Só o Admin</td><td>Administrador e Funcionario; o funcionário só vê clientes</td><td>RN60 e RN61</td></tr><tr><td>Dois estados: Pendente e Activo</td><td>Três: Pendente, Ativo, Inativo</td><td>RN56. Desativar põe Inativo (não volta a Pendente): fica claro que a conta já foi aprovada uma vez.</td></tr><tr><td>O registo na Gestão cria um Gestor pendente</td><td>O registo na Gestão cria uma conta sem perfil, pendente; o administrador dá-lhe o perfil Funcionário</td><td>RN60: atribuir o perfil Funcionário é uma decisão do administrador.</td></tr><tr><td><code>@inject UserManager</code> na página</td><td>Um <code>UserManager</code> novo em cada ação</td><td>Explicado na secção 4: evita erros de concorrência quando o cliente muda os dados na app enquanto a página está aberta.</td></tr><tr><td><code>UpdateSecurityStampAsync</code> ao suspender</td><td>O mesmo, e o fornecedor de autenticação passa a verificar também o estado</td><td>Para a sessão aberta cair mesmo que alguém mude o estado diretamente na base de dados.</td></tr></tbody></table></div>
+<h3 id="03-mapa">0.3 Mapa</h3>
+<div class="tw"><table><thead><tr><th>Parte</th><th>Ficheiro</th><th>O que muda</th></tr></thead><tbody><tr><td>1. O login</td><td><code>Components/Account/Pages/Login.razor</code></td><td>só entram contas Ativas de administradores e funcionários</td></tr><tr><td>2. O registo</td><td><code>Components/Account/Pages/Register.razor</code></td><td>a conta nova não entra logo: volta ao login com uma mensagem</td></tr><tr><td>3. As sessões abertas</td><td><code>Components/Account/IdentityRevalidatingAuthenticationStateProvider.cs</code></td><td>uma conta desativada perde a sessão</td></tr><tr><td>4. A página</td><td><code>Components/Pages/UtilizadorPages/Index.razor</code> e <code>.razor.css</code></td><td>Gerir Utilizadores</td></tr><tr><td>5. O menu</td><td><code>Components/Layout/NavMenu.razor</code></td><td>a entrada aponta para a página e aparece também aos funcionários</td></tr><tr><td>6. Testar</td><td></td><td>os casos todos, com o administrador, um funcionário e um cliente</td></tr></tbody></table></div>
+<p>Tudo na Gestão de Hotéis. A RESTfulAPI e as apps MyHotels não mudam: a API já recusa contas que não estejam Ativas (Etapa 7), por isso aprovar ou desativar aqui tem efeito imediato lá.</p>
+<h2 id="1-login">1. O login: estado e perfil</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">A.9.2</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Components/Account/Pages/Login.razor</code></div><div class="k">Como lá chegar</div><div class="v">Gerenciador de Soluções, GestaoHoteis, Components, Account, Pages, duplo clique em <code>Login.razor</code>. Acrescentar o <code>@inject UserManager</code> e o bloco no início de <code>LoginUser</code></div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Account/Pages/Login.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code>@page "/Account/Login"
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Identity
+@using GestaoHoteis.Data
+
+@inject SignInManager<span class="p">&lt;</span><span class="nt">ApplicationUser</span><span class="p">&gt;</span> SignInManager
+@* Para ver o estado e os roles de quem tenta entrar (RN57 e RN59). *@
+@inject UserManager<span class="p">&lt;</span><span class="nt">ApplicationUser</span><span class="p">&gt;</span> UserManager
+@inject ILogger<span class="p">&lt;</span><span class="nt">Login</span><span class="p">&gt;</span> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+<span class="p">&lt;</span><span class="nt">PageTitle</span><span class="p">&gt;</span>Log in<span class="p">&lt;/</span><span class="nt">PageTitle</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Log in<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"row"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-md-4"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">section</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">StatusMessage</span> <span class="na">Message</span><span class="o">=</span><span class="s">"@errorMessage"</span> <span class="p">/&gt;</span>
+            <span class="p">&lt;</span><span class="nt">EditForm</span> <span class="na">Model</span><span class="o">=</span><span class="s">"Input"</span> <span class="na">method</span><span class="o">=</span><span class="s">"post"</span> <span class="na">OnValidSubmit</span><span class="o">=</span><span class="s">"LoginUser"</span> <span class="na">FormName</span><span class="o">=</span><span class="s">"login"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">DataAnnotationsValidator</span> <span class="p">/&gt;</span>
+                <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Use a local account to log in.<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">hr</span> <span class="p">/&gt;</span>
+                <span class="p">&lt;</span><span class="nt">ValidationSummary</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-danger"</span> <span class="na">role</span><span class="o">=</span><span class="s">"alert"</span> <span class="p">/&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-floating mb-3"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">InputText</span> <span class="err">@</span><span class="na">bind-Value</span><span class="o">=</span><span class="s">"Input.Email"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-control"</span> <span class="na">autocomplete</span><span class="o">=</span><span class="s">"username"</span> <span class="na">aria-required</span><span class="o">=</span><span class="s">"true"</span> <span class="na">placeholder</span><span class="o">=</span><span class="s">"name@example.com"</span> <span class="p">/&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"email"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-label"</span><span class="p">&gt;</span>Email<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">ValidationMessage</span> <span class="na">For</span><span class="o">=</span><span class="s">"() =&gt; Input.Email"</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-danger"</span> <span class="p">/&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-floating mb-3"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">InputText</span> <span class="na">type</span><span class="o">=</span><span class="s">"password"</span> <span class="err">@</span><span class="na">bind-Value</span><span class="o">=</span><span class="s">"Input.Password"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-control"</span> <span class="na">autocomplete</span><span class="o">=</span><span class="s">"current-password"</span> <span class="na">aria-required</span><span class="o">=</span><span class="s">"true"</span> <span class="na">placeholder</span><span class="o">=</span><span class="s">"password"</span> <span class="p">/&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"password"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-label"</span><span class="p">&gt;</span>Password<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">ValidationMessage</span> <span class="na">For</span><span class="o">=</span><span class="s">"() =&gt; Input.Password"</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-danger"</span> <span class="p">/&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"checkbox mb-3"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">label</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-label"</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">InputCheckbox</span> <span class="err">@</span><span class="na">bind-Value</span><span class="o">=</span><span class="s">"Input.RememberMe"</span> <span class="na">class</span><span class="o">=</span><span class="s">"darker-border-checkbox form-check-input"</span> <span class="p">/&gt;</span>
+                        Remember me
+                    <span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"submit"</span> <span class="na">class</span><span class="o">=</span><span class="s">"w-100 btn btn-lg btn-primary"</span><span class="p">&gt;</span>Log in<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"Account/ForgotPassword"</span><span class="p">&gt;</span>Forgot your password?<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+                    <span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"@(NavigationManager.GetUriWithQueryParameters("</span><span class="na">Account</span><span class="err">/</span><span class="na">Register</span><span class="err">",</span> <span class="na">new</span> <span class="na">Dictionary</span><span class="err">&lt;</span><span class="na">string</span><span class="err">,</span> <span class="na">object</span><span class="err">?</span><span class="p">&gt;</span> { ["ReturnUrl"] = ReturnUrl }))"&gt;Register as a new user<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+                    <span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"Account/ResendEmailConfirmation"</span><span class="p">&gt;</span>Resend email confirmation<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+                    <span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">EditForm</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-md-6 col-md-offset-2"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">section</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;</span>Use another service to log in.<span class="p">&lt;/</span><span class="nt">h3</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">hr</span> <span class="p">/&gt;</span>
+            <span class="p">&lt;</span><span class="nt">ExternalLoginPicker</span> <span class="p">/&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+@code {
+    private string? errorMessage;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            // Clear the existing external cookie to ensure a clean login process
+            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        }
+    }
+
+    public async Task LoginUser()
+    {
+        // RN57 e RN59: só entram contas Ativas de administradores e funcionários.
+        // A palavra-passe é verificada primeiro: assim, quem não a sabe recebe sempre a mesma
+        // resposta ("Invalid login attempt") e não fica a saber se a conta existe nem em que estado está.
+        var utilizador = await UserManager.FindByEmailAsync(Input.Email);
+        if (utilizador is not null <span class="err">&amp;&amp;</span> await UserManager.CheckPasswordAsync(utilizador, Input.Password))
+        {
+            if (!await UserManager.IsInRoleAsync(utilizador, "Administrador") <span class="err">&amp;&amp;</span>
+                !await UserManager.IsInRoleAsync(utilizador, "Funcionario"))
+            {
+                errorMessage = utilizador.Estado == EstadoUtilizador.Pendente
+                    ? "Error: A sua conta foi criada e aguarda aprovação de um administrador."
+                    : "Error: A Gestão de Hotéis é só para funcionários. Os clientes usam a aplicação MyHotels.";
+                return;
+            }
+            if (utilizador.Estado == EstadoUtilizador.Pendente)
+            {
+                errorMessage = "Error: A sua conta ainda não foi aprovada por um administrador.";
+                return;
+            }
+            if (utilizador.Estado != EstadoUtilizador.Ativo)
+            {
+                errorMessage = "Error: A sua conta está desativada. Fale com um administrador.";
+                return;
+            }
+        }
+
+        // This doesn't count login failures towards account lockout
+        // To enable password failures to trigger account lockout, set lockoutOnFailure: true
+        var result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+        if (result.Succeeded)
+        {
+            Logger.LogInformation("User logged in.");
+            RedirectManager.RedirectTo(ReturnUrl);
+        }
+        else if (result.RequiresTwoFactor)
+        {
+            RedirectManager.RedirectTo(
+                "Account/LoginWith2fa",
+                new() { ["returnUrl"] = ReturnUrl, ["rememberMe"] = Input.RememberMe });
+        }
+        else if (result.IsLockedOut)
+        {
+            Logger.LogWarning("User account locked out.");
+            RedirectManager.RedirectTo("Account/Lockout");
+        }
+        else
+        {
+            errorMessage = "Error: Invalid login attempt.";
+        }
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = "";
+
+        [Required]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        [Display(Name = "Remember me?")]
+        public bool RememberMe { get; set; }
+    }
+}
+</code></pre></div>
+
+<p class="lbl why"><strong>Porquê.</strong> O login do template só verifica o email e a palavra-passe. Até aqui isso não tinha consequências, porque uma conta sem perfil não via nada no menu. Mas com a página nova, desativar alguém tem de lhe fechar a porta. O bloco novo corre antes do <code>PasswordSignInAsync</code> e responde de quatro maneiras:</p>
+<div class="tw"><table><thead><tr><th>Conta</th><th>Resposta</th></tr></thead><tbody><tr><td>Palavra-passe errada, ou email que não existe</td><td>"Invalid login attempt." (a do template)</td></tr><tr><td>Sem perfil de funcionário, Pendente (acabou de se registar na Gestão)</td><td>"A sua conta foi criada e aguarda aprovação de um administrador."</td></tr><tr><td>Cliente (ou outra conta sem perfil de funcionário)</td><td>"A Gestão de Hotéis é só para funcionários. Os clientes usam a aplicação MyHotels." (RN59)</td></tr><tr><td>Funcionário Pendente</td><td>"A sua conta ainda não foi aprovada por um administrador." (RN57)</td></tr><tr><td>Funcionário Inativo</td><td>"A sua conta está desativada. Fale com um administrador." (RN57)</td></tr></tbody></table></div>
+<p class="lbl warn"><strong>Atenção.</strong> A palavra-passe é verificada primeiro (<code>CheckPasswordAsync</code>). Se o estado fosse visto antes, qualquer pessoa podia escrever um email e uma palavra-passe ao calhas e ficar a saber se a conta existe e se está pendente.</p>
+<p class="lbl note"><strong>Nota.</strong> O prefixo "Error:" é o que o componente <code>StatusMessage</code> do template usa para pintar a mensagem a vermelho.</p>
+<h2 id="2-registo">2. O registo: a conta nova não entra logo</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">A.9.1</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Components/Account/Pages/Register.razor</code></div><div class="k">Como lá chegar</div><div class="v">duplo clique em <code>Register.razor</code>. Substituir as duas últimas linhas de <code>RegisterUser</code> e acrescentar o parâmetro <code>HttpContext</code></div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Account/Pages/Register.razor</code> (parâmetro novo, depois do ReturnUrl)</p>
+<div class="hl"><pre><span></span><code>    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    // O pedido HTTP: o RedirectToWithStatus guarda a mensagem num cookie para o login a mostrar.
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+</code></pre></div>
+
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Account/Pages/Register.razor</code> (fim de RegisterUser)</p>
+<div class="hl"><pre><span></span><code>        if (UserManager.Options.SignIn.RequireConfirmedAccount)
+        {
+            RedirectManager.RedirectTo(
+                "Account/RegisterConfirmation",
+                new() { ["email"] = Input.Email, ["returnUrl"] = ReturnUrl });
+        }
+
+        // RN57: a conta nova fica Pendente e sem perfil, por isso não se inicia a sessão.
+        // Volta ao login com a mensagem; o administrador dá-lhe o perfil Funcionário
+        // e aprova-a na página Gerir Utilizadores (RN60).
+        RedirectManager.RedirectToWithStatus("Account/Login",
+            "Conta criada. Só pode entrar depois de um administrador a aprovar.", HttpContext);
+</code></pre></div>
+
+<p class="lbl why"><strong>Porquê.</strong> O template iniciava a sessão logo a seguir a criar a conta (<code>SignInManager.SignInAsync</code>), e assim ficava aberta a sessão de uma conta Pendente. Agora a página volta ao login com "Conta criada. Só pode entrar depois de um administrador a aprovar." O <code>RedirectToWithStatus</code> guarda a mensagem num cookie e o <code>StatusMessage</code> do login mostra-a (a verde, porque não começa por "Error").</p>
+<p class="lbl note"><strong>Nota.</strong> A conta fica sem perfil. É o administrador que decide se a pessoa é funcionária (secção 4, filtro Sem perfil).</p>
+<h2 id="3-sessoes">3. As sessões abertas</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">A.9.3</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Components/Account/IdentityRevalidatingAuthenticationStateProvider.cs</code></div><div class="k">Como lá chegar</div><div class="v">duplo clique no ficheiro. Acrescentar o <code>else if</code> do estado</div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Account/IdentityRevalidatingAuthenticationStateProvider.cs</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">System.Security.Claims</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">GestaoHoteis.Data</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Microsoft.AspNetCore.Components.Authorization</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Microsoft.AspNetCore.Components.Server</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Microsoft.AspNetCore.Identity</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Microsoft.Extensions.Options</span><span class="p">;</span>
+
+<span class="k">namespace</span><span class="w"> </span><span class="nn">GestaoHoteis.Components.Account</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// This is a server-side AuthenticationStateProvider that revalidates the security stamp for the connected user</span>
+<span class="w">    </span><span class="c1">// every 30 minutes an interactive circuit is connected.</span>
+<span class="w">    </span><span class="k">internal</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nf">IdentityRevalidatingAuthenticationStateProvider</span><span class="p">(</span>
+<span class="w">            </span><span class="n">ILoggerFactory</span><span class="w"> </span><span class="n">loggerFactory</span><span class="p">,</span>
+<span class="w">            </span><span class="n">IServiceScopeFactory</span><span class="w"> </span><span class="n">scopeFactory</span><span class="p">,</span>
+<span class="w">            </span><span class="n">IOptions</span><span class="o">&lt;</span><span class="n">IdentityOptions</span><span class="o">&gt;</span><span class="w"> </span><span class="n">options</span><span class="p">)</span>
+<span class="w">        </span><span class="p">:</span><span class="w"> </span><span class="n">RevalidatingServerAuthenticationStateProvider</span><span class="p">(</span><span class="n">loggerFactory</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">protected</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="n">TimeSpan</span><span class="w"> </span><span class="n">RevalidationInterval</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="mi">30</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">protected</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ValidateAuthenticationStateAsync</span><span class="p">(</span>
+<span class="w">            </span><span class="n">AuthenticationState</span><span class="w"> </span><span class="n">authenticationState</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// Get the user manager from a new scope to ensure it fetches fresh data</span>
+<span class="w">            </span><span class="k">await</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">scope</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scopeFactory</span><span class="p">.</span><span class="n">CreateAsyncScope</span><span class="p">();</span>
+<span class="w">            </span><span class="kt">var</span><span class="w"> </span><span class="n">userManager</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scope</span><span class="p">.</span><span class="n">ServiceProvider</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">UserManager</span><span class="o">&lt;</span><span class="n">ApplicationUser</span><span class="o">&gt;&gt;</span><span class="p">();</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nf">ValidateSecurityStampAsync</span><span class="p">(</span><span class="n">userManager</span><span class="p">,</span><span class="w"> </span><span class="n">authenticationState</span><span class="p">.</span><span class="n">User</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="k">private</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ValidateSecurityStampAsync</span><span class="p">(</span><span class="n">UserManager</span><span class="o">&lt;</span><span class="n">ApplicationUser</span><span class="o">&gt;</span><span class="w"> </span><span class="n">userManager</span><span class="p">,</span><span class="w"> </span><span class="n">ClaimsPrincipal</span><span class="w"> </span><span class="n">principal</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="kt">var</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">userManager</span><span class="p">.</span><span class="n">GetUserAsync</span><span class="p">(</span><span class="n">principal</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">user</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="p">)</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="k">false</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="c1">// RN57: uma conta desativada (ou de novo pendente) perde a sessão na próxima verificação.</span>
+<span class="w">            </span><span class="k">else</span><span class="w"> </span><span class="nf">if</span><span class="w"> </span><span class="p">(</span><span class="n">user</span><span class="p">.</span><span class="n">Estado</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">EstadoUtilizador</span><span class="p">.</span><span class="n">Ativo</span><span class="p">)</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="k">false</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">else</span><span class="w"> </span><span class="nf">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">userManager</span><span class="p">.</span><span class="n">SupportsUserSecurityStamp</span><span class="p">)</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="k">true</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">else</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="kt">var</span><span class="w"> </span><span class="n">principalStamp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">principal</span><span class="p">.</span><span class="n">FindFirstValue</span><span class="p">(</span><span class="n">options</span><span class="p">.</span><span class="n">Value</span><span class="p">.</span><span class="n">ClaimsIdentity</span><span class="p">.</span><span class="n">SecurityStampClaimType</span><span class="p">);</span>
+<span class="w">                </span><span class="kt">var</span><span class="w"> </span><span class="n">userStamp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">userManager</span><span class="p">.</span><span class="n">GetSecurityStampAsync</span><span class="p">(</span><span class="n">user</span><span class="p">);</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="n">principalStamp</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">userStamp</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p class="lbl why"><strong>Porquê.</strong> Este fornecedor (do template) volta a validar, de 30 em 30 minutos, a sessão de quem tem uma página interativa aberta. Até aqui comparava só o "carimbo de segurança" (<code>SecurityStamp</code>). A página nova muda o carimbo quando desativa alguém, e a linha nova verifica também o estado. Assim a sessão cai mesmo que a conta tenha sido desativada de outra maneira (por exemplo, com um UPDATE na base de dados).</p>
+<p class="lbl note"><strong>Nota.</strong> Não é imediato: pode demorar até 30 minutos. Para a ficha chega, e é o mesmo comportamento da A.9. O login seguinte já é recusado logo.</p>
+<h2 id="4-pagina">4. A página Gerir Utilizadores</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">A.9.3</div><div class="k">Ação</div><div class="v"><span class="badge b-criar">Criar ficheiros</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Components/Pages/UtilizadorPages</code></div><div class="k">Como lá chegar</div><div class="v">botão direito em Components/Pages, Adicionar, Nova Pasta: <code>UtilizadorPages</code>; depois botão direito na pasta, Adicionar, Componente Razor (e Adicionar, Novo Item, Folha de Estilos para o <code>.razor.css</code>), nome <code>Index.razor</code></div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Pages/UtilizadorPages/Index.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code>@page "/utilizadores"
+@* Gerir Utilizadores: aprovar, desativar e reativar contas, e dar o perfil Funcionário.
+   As regras de negócio que esta página cumpre:
+   - RN56: cada utilizador está Pendente, Ativo ou Inativo;
+   - RN61: administradores e funcionários alteram o estado dos clientes;
+   - RN60: só o administrador altera o estado dos funcionários e lhes dá ou retira o perfil;
+   - RN62: ninguém desativa a sua própria conta.
+   A página é interativa: por isso fica em /utilizadores e NÃO em /Account/... (as páginas
+   de /Account são estáticas, o App.razor desliga-lhes a interatividade, e os botões não
+   fariam nada lá). *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@* Quem pode abrir: Administrador ou Funcionario. O que cada um pode fazer lá dentro
+   é decidido em cada ação (ver PodeAlterar, no @code). *@
+@attribute [Authorize(Roles = "Administrador,Funcionario")]
+@inject IDbContextFactory<span class="p">&lt;</span><span class="nt">ApplicationDbContext</span><span class="p">&gt;</span> DbFactory
+@inject IServiceScopeFactory ScopeFactory
+@inject AuthenticationStateProvider EstadoAutenticacao
+
+<span class="p">&lt;</span><span class="nt">PageTitle</span><span class="p">&gt;</span>Gerir Utilizadores<span class="p">&lt;/</span><span class="nt">PageTitle</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Gerir Utilizadores<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-muted"</span><span class="p">&gt;</span>
+    Quem se regista no MyHotels fica <span class="p">&lt;</span><span class="nt">strong</span><span class="p">&gt;</span>Pendente<span class="p">&lt;/</span><span class="nt">strong</span><span class="p">&gt;</span> e só entra depois de aprovado.
+    @if (pendentes &gt; 0)
+    {
+        <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"estado estado-pendente ms-1"</span><span class="p">&gt;</span>@pendentes a aguardar aprovação<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+    }
+<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+@if (sucesso is not null)
+{
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"alert alert-success alert-dismissible"</span> <span class="na">role</span><span class="o">=</span><span class="s">"status"</span><span class="p">&gt;</span>
+        @sucesso
+        <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn-close"</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Fechar"</span> <span class="err">@</span><span class="na">onclick</span><span class="o">=</span><span class="s">"() =&gt; sucesso = null"</span><span class="p">&gt;&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+}
+<span class="p">&lt;</span><span class="nt">Aviso</span> <span class="na">Erro</span><span class="o">=</span><span class="s">"@erro"</span> <span class="p">/&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"row g-3 mb-3"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-sm-4 col-lg-3"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"perfil"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-label"</span><span class="p">&gt;</span>Perfil<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        @* @bind:after: depois de mudar o filtro, volta a carregar a lista. *@
+        <span class="p">&lt;</span><span class="nt">select</span> <span class="na">id</span><span class="o">=</span><span class="s">"perfil"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-select"</span> <span class="err">@</span><span class="na">bind</span><span class="o">=</span><span class="s">"perfil"</span> <span class="err">@</span><span class="na">bind:after</span><span class="o">=</span><span class="s">"MudarFiltroAsync"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"@PerfilCliente"</span><span class="p">&gt;</span>Clientes<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+            @* Os funcionários e as contas sem perfil só interessam ao administrador (RN60). *@
+            @if (souAdministrador)
+            {
+                <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"@PerfilFuncionario"</span><span class="p">&gt;</span>Funcionários<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"@SemPerfil"</span><span class="p">&gt;</span>Sem perfil (registados na Gestão)<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+            }
+        <span class="p">&lt;/</span><span class="nt">select</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-sm-4 col-lg-3"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"estado"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-label"</span><span class="p">&gt;</span>Estado<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">select</span> <span class="na">id</span><span class="o">=</span><span class="s">"estado"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-select"</span> <span class="err">@</span><span class="na">bind</span><span class="o">=</span><span class="s">"estado"</span> <span class="err">@</span><span class="na">bind:after</span><span class="o">=</span><span class="s">"MudarFiltroAsync"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">""</span><span class="p">&gt;</span>Todos<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"@EstadoUtilizador.Pendente"</span><span class="p">&gt;</span>Pendentes<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"@EstadoUtilizador.Ativo"</span><span class="p">&gt;</span>Ativos<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"@EstadoUtilizador.Inativo"</span><span class="p">&gt;</span>Inativos<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">select</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-sm-4 col-lg-4"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"procurar"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-label"</span><span class="p">&gt;</span>Procurar<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        @* oninput: procura enquanto se escreve, sem ter de sair da caixa. *@
+        <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"procurar"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-control"</span> <span class="na">placeholder</span><span class="o">=</span><span class="s">"Nome, email ou NIF"</span>
+               <span class="err">@</span><span class="na">bind</span><span class="o">=</span><span class="s">"procurar"</span> <span class="err">@</span><span class="na">bind:event</span><span class="o">=</span><span class="s">"oninput"</span> <span class="err">@</span><span class="na">bind:after</span><span class="o">=</span><span class="s">"MudarFiltroAsync"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+@if (utilizadores is null)
+{
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;&lt;</span><span class="nt">em</span><span class="p">&gt;</span>A carregar...<span class="p">&lt;/</span><span class="nt">em</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+}
+else if (utilizadores.Count == 0)
+{
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Não há utilizadores com estes filtros.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+}
+else
+{
+    @* table-responsive (Bootstrap): numa janela estreita, a tabela ganha uma barra de deslocamento horizontal. *@
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"table-responsive"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">table</span> <span class="na">class</span><span class="o">=</span><span class="s">"table align-middle"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">thead</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Nome<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Email<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>NIF<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Registo<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Estado<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">thead</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">tbody</span><span class="p">&gt;</span>
+            @foreach (var u in utilizadores)
+            {
+                <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span>@NomeDe(u)<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span>@u.Email<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span>@u.NIF<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    @* A data é guardada em UTC (RN63); ToLocalTime mostra-a na hora do servidor. *@
+                    <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span>@DateTime.SpecifyKind(u.DataRegisto, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm")<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"estado @ClasseDoEstado(u.Estado)"</span><span class="p">&gt;</span>@u.Estado<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end text-nowrap"</span><span class="p">&gt;</span>
+                        @if (u.Id == meuId)
+                        {
+                            <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-muted small"</span><span class="p">&gt;</span>a sua conta<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+                        }
+                        else
+                        {
+                            @if (perfil == SemPerfil)
+                            {
+                                <span class="p">&lt;</span><span class="nt">button</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn btn-sm btn-outline-primary me-1"</span> <span class="err">@</span><span class="na">onclick</span><span class="o">=</span><span class="s">"() =&gt; DarPerfilFuncionarioAsync(u)"</span><span class="p">&gt;</span>Tornar funcionário<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+                            }
+                            @if (u.Estado == EstadoUtilizador.Pendente <span class="err">&amp;&amp;</span> perfil != SemPerfil)
+                            {
+                                <span class="p">&lt;</span><span class="nt">button</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn btn-sm btn-success"</span> <span class="err">@</span><span class="na">onclick</span><span class="o">=</span><span class="s">"() =&gt; MudarEstadoAsync(u, EstadoUtilizador.Ativo)"</span><span class="p">&gt;</span>Aprovar<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+                            }
+                            else if (u.Estado == EstadoUtilizador.Ativo)
+                            {
+                                <span class="p">&lt;</span><span class="nt">button</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn btn-sm btn-outline-danger"</span> <span class="err">@</span><span class="na">onclick</span><span class="o">=</span><span class="s">"() =&gt; PedirDesativar(u)"</span><span class="p">&gt;</span>Desativar<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+                            }
+                            else if (u.Estado == EstadoUtilizador.Inativo)
+                            {
+                                <span class="p">&lt;</span><span class="nt">button</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn btn-sm btn-outline-success"</span> <span class="err">@</span><span class="na">onclick</span><span class="o">=</span><span class="s">"() =&gt; MudarEstadoAsync(u, EstadoUtilizador.Ativo)"</span><span class="p">&gt;</span>Reativar<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+                            }
+                            @if (perfil == PerfilFuncionario)
+                            {
+                                <span class="p">&lt;</span><span class="nt">button</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn btn-sm btn-outline-secondary ms-1"</span> <span class="err">@</span><span class="na">onclick</span><span class="o">=</span><span class="s">"() =&gt; PedirRetirarPerfil(u)"</span><span class="p">&gt;</span>Retirar perfil<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+                            }
+                        }
+                    <span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+            }
+        <span class="p">&lt;/</span><span class="nt">tbody</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">table</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+}
+
+@* O mesmo componente de confirmação das páginas Apagar. Serve as duas ações que
+   tiram o acesso a alguém: desativar e retirar o perfil Funcionário. *@
+<span class="p">&lt;</span><span class="nt">Confirmacao</span> <span class="na">Visivel</span><span class="o">=</span><span class="s">"pedido is not null"</span>
+             <span class="na">Titulo</span><span class="o">=</span><span class="s">"@pedido?.Titulo"</span>
+             <span class="na">Texto</span><span class="o">=</span><span class="s">"@pedido?.Texto"</span>
+             <span class="na">TextoConfirmar</span><span class="o">=</span><span class="s">"@(pedido?.Botao ?? "</span><span class="na">Confirmar</span><span class="err">")"</span>
+             <span class="na">OnConfirmar</span><span class="o">=</span><span class="s">"ConfirmarAsync"</span>
+             <span class="na">OnCancelar</span><span class="o">=</span><span class="s">"() =&gt; pedido = null"</span> <span class="p">/&gt;</span>
+
+@code {
+    // Os nomes dos roles, escritos num só sítio (são os do Inicializacao.cs).
+    private const string PerfilAdministrador = "Administrador";
+    private const string PerfilFuncionario = "Funcionario";
+    private const string PerfilCliente = "Cliente";
+    // Um valor do filtro que não é um role: as contas sem nenhum role.
+    private const string SemPerfil = "-";
+
+    private List<span class="p">&lt;</span><span class="nt">ApplicationUser</span><span class="p">&gt;</span>? utilizadores;
+    private int pendentes;
+
+    // Os filtros. Por omissão, os clientes em todos os estados (os pendentes aparecem primeiro).
+    private string perfil = PerfilCliente;
+    private string estado = "";
+    private string procurar = "";
+
+    private string? sucesso;
+    private string? erro;
+
+    // Quem está a usar a página: o Id (RN62) e se é administrador (RN60).
+    private string? meuId;
+    private bool souAdministrador;
+
+    // Uma ação à espera de confirmação: o texto da janela e o que fazer no "sim".
+    private record Pedido(string Titulo, string Texto, string Botao, Func<span class="p">&lt;</span><span class="nt">Task</span><span class="p">&gt;</span> Acao);
+    private Pedido? pedido;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // O utilizador da sessão vem do cookie: o Id na claim NameIdentifier e os roles.
+        var sessao = (await EstadoAutenticacao.GetAuthenticationStateAsync()).User;
+        meuId = sessao.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        souAdministrador = sessao.IsInRole(PerfilAdministrador);
+
+        await CarregarAsync();
+    }
+
+    // Ao mudar um filtro, a mensagem da ação anterior já não diz respeito à lista nova.
+    private Task MudarFiltroAsync()
+    {
+        sucesso = null;
+        erro = null;
+        return CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        // Um contexto curto, só para esta consulta (como nas outras listagens com filtros).
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        // Um funcionário só vê clientes, mesmo que mude o filtro à mão (RN60).
+        if (!souAdministrador)
+            perfil = PerfilCliente;
+
+        // As tabelas do Identity também estão no contexto: Users, Roles e UserRoles
+        // (a ligação muitos-para-muitos entre utilizadores e roles).
+        IQueryable<span class="p">&lt;</span><span class="nt">ApplicationUser</span><span class="p">&gt;</span> consulta;
+        if (perfil == SemPerfil)
+        {
+            consulta = db.Users.Where(u =&gt; !db.UserRoles.Any(ur =&gt; ur.UserId == u.Id));
+        }
+        else
+        {
+            var roleId = db.Roles.Where(r =&gt; r.Name == perfil).Select(r =&gt; r.Id);
+            consulta = db.Users.Where(u =&gt; db.UserRoles.Any(ur =&gt; ur.UserId == u.Id <span class="err">&amp;&amp;</span> roleId.Contains(ur.RoleId)));
+        }
+
+        // Conta os pendentes antes dos filtros de estado e de texto: é o número do aviso no topo.
+        pendentes = await consulta.CountAsync(u =&gt; u.Estado == EstadoUtilizador.Pendente);
+
+        if (estado != "")
+            consulta = consulta.Where(u =&gt; u.Estado == estado);
+
+        if (!string.IsNullOrWhiteSpace(procurar))
+        {
+            var texto = procurar.Trim();
+            consulta = consulta.Where(u =&gt;
+                (u.Nome + " " + u.Apelido).Contains(texto) ||
+                u.Email!.Contains(texto) ||
+                (u.NIF != null <span class="err">&amp;&amp;</span> u.NIF.ToString()!.Contains(texto)));
+        }
+
+        // AsNoTracking: só para mostrar. As alterações são feitas pelo UserManager (ver Alterar).
+        utilizadores = await consulta
+            .AsNoTracking()
+            .OrderBy(u =&gt; u.Estado == EstadoUtilizador.Pendente ? 0 : 1)   // os pendentes primeiro
+            .ThenBy(u =&gt; u.Nome)
+            .ThenBy(u =&gt; u.Email)
+            .ToListAsync();
+    }
+
+    // Aprovar e reativar (Ativo) não pedem confirmação; desativar (Inativo) pede.
+    private Task MudarEstadoAsync(ApplicationUser alvo, string novoEstado) =&gt;
+        AlterarAsync(alvo, async (um, u) =&gt;
+        {
+            u.Estado = novoEstado;
+            var resultado = await um.UpdateAsync(u);
+            if (!resultado.Succeeded)
+                return resultado;
+
+            // Ao desativar, muda o "carimbo de segurança" da conta: uma sessão que a pessoa
+            // tenha aberta na Gestão deixa de valer na próxima verificação. Nas apps do
+            // cliente, a API recusa renovar o token de quem não está Ativo (RN57).
+            if (novoEstado != EstadoUtilizador.Ativo)
+                await um.UpdateSecurityStampAsync(u);
+
+            return resultado;
+        },
+        novoEstado switch
+        {
+            EstadoUtilizador.Ativo when alvo.Estado == EstadoUtilizador.Pendente =&gt; $"A conta de {NomeDe(alvo)} foi aprovada e já pode entrar.",
+            EstadoUtilizador.Ativo =&gt; $"A conta de {NomeDe(alvo)} foi reativada.",
+            _ =&gt; $"A conta de {NomeDe(alvo)} foi desativada e já não pode entrar."
+        });
+
+    private void PedirDesativar(ApplicationUser alvo) =&gt;
+        pedido = new Pedido(
+            "Desativar conta",
+            $"{NomeDe(alvo)} deixa de poder entrar. As reservas e os dados da conta ficam guardados, e pode reativá-la mais tarde.",
+            "Desativar",
+            () =&gt; MudarEstadoAsync(alvo, EstadoUtilizador.Inativo));
+
+    // RN60: dar o perfil Funcionário a quem se registou na Gestão. A conta continua no
+    // estado em que estava: se estiver Pendente, aparece depois em Funcionários para aprovar.
+    private Task DarPerfilFuncionarioAsync(ApplicationUser alvo) =&gt;
+        AlterarAsync(alvo, (um, u) =&gt; um.AddToRoleAsync(u, PerfilFuncionario),
+            $"{NomeDe(alvo)} tem agora o perfil Funcionário. Para poder entrar, aprove a conta em Perfil: Funcionários.");
+
+    private void PedirRetirarPerfil(ApplicationUser alvo) =&gt;
+        pedido = new Pedido(
+            "Retirar o perfil Funcionário",
+            $"{NomeDe(alvo)} deixa de ter acesso à Gestão de Hotéis. A conta passa para \"Sem perfil\".",
+            "Retirar perfil",
+            () =&gt; AlterarAsync(alvo, async (um, u) =&gt;
+            {
+                var resultado = await um.RemoveFromRoleAsync(u, PerfilFuncionario);
+                if (resultado.Succeeded)
+                    await um.UpdateSecurityStampAsync(u);
+                return resultado;
+            },
+            $"{NomeDe(alvo)} já não tem o perfil Funcionário."));
+
+    private async Task ConfirmarAsync()
+    {
+        var acao = pedido!.Acao;
+        pedido = null;
+        await acao();
+    }
+
+    // O caminho comum a todas as ações: verifica as regras, faz a alteração e recarrega a lista.
+    private async Task AlterarAsync(ApplicationUser alvo,
+        Func<span class="p">&lt;</span><span class="nt">UserManager</span><span class="err">&lt;</span><span class="na">ApplicationUser</span><span class="p">&gt;</span>, ApplicationUser, Task<span class="p">&lt;</span><span class="nt">IdentityResult</span><span class="p">&gt;</span>&gt; alteracao,
+        string mensagemSucesso)
+    {
+        sucesso = null;
+        erro = null;
+
+        // Um UserManager novo para cada ação. O que a página receberia com @inject vive
+        // tanto como o circuito (a página aberta) e guarda os utilizadores que já leu:
+        // se entretanto o cliente mudasse os dados na app, a gravação falhava por
+        // "concorrência". Um scope novo lê sempre o utilizador como está agora.
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        var um = scope.ServiceProvider.GetRequiredService<span class="p">&lt;</span><span class="nt">UserManager</span><span class="err">&lt;</span><span class="na">ApplicationUser</span><span class="p">&gt;</span>&gt;();
+
+        var u = await um.FindByIdAsync(alvo.Id);
+        if (u is null)
+        {
+            erro = "Esta conta já não existe.";
+        }
+        else if (await PodeAlterar(um, u) is string recusa)
+        {
+            erro = recusa;
+        }
+        else
+        {
+            var resultado = await alteracao(um, u);
+            if (resultado.Succeeded)
+                sucesso = mensagemSucesso;
+            else
+                erro = "Não foi possível guardar: " + string.Join(" ", resultado.Errors.Select(e =&gt; e.Description));
+        }
+
+        await CarregarAsync();
+    }
+
+    // As regras de quem pode alterar quem. Devolve null se pode, ou a frase da recusa.
+    // Os botões já só aparecem a quem pode, mas a página volta a verificar aqui:
+    // a regra vale mesmo que alguém chame a ação por outro caminho.
+    private async Task<span class="p">&lt;</span><span class="nt">string</span><span class="err">?</span><span class="p">&gt;</span> PodeAlterar(UserManager<span class="p">&lt;</span><span class="nt">ApplicationUser</span><span class="p">&gt;</span> um, ApplicationUser u)
+    {
+        if (u.Id == meuId)
+            return "Não pode alterar a sua própria conta.";                                    // RN62
+
+        var roles = await um.GetRolesAsync(u);
+        if (roles.Contains(PerfilAdministrador))
+            return "As contas de administrador não se alteram nesta página.";
+
+        var soCliente = roles.Count == 1 <span class="err">&amp;&amp;</span> roles[0] == PerfilCliente;
+        if (!soCliente <span class="err">&amp;&amp;</span> !souAdministrador)
+            return "Só um administrador pode alterar contas de funcionários.";                 // RN60
+
+        return null;
+    }
+
+    private static string NomeDe(ApplicationUser u)
+    {
+        var nome = $"{u.Nome} {u.Apelido}".Trim();
+        return nome == "" ? u.Email ?? "(sem nome)" : nome;
+    }
+
+    // A classe da etiqueta de cada estado (as cores estão no Index.razor.css, com a paleta do app.css).
+    private static string ClasseDoEstado(string estado) =&gt; estado switch
+    {
+        EstadoUtilizador.Ativo =&gt; "estado-ativo",
+        EstadoUtilizador.Pendente =&gt; "estado-pendente",
+        _ =&gt; "estado-inativo"
+    };
+}
+</code></pre></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Pages/UtilizadorPages/Index.razor.css</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code><span class="c">/* As etiquetas do estado de cada conta. O Bootstrap desta aplicação é o 5.1,</span>
+<span class="c">   que ainda não tem as classes text-bg-*: as cores vêm da paleta do app.css. */</span>
+<span class="p">.</span><span class="nc">estado</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">inline-block</span><span class="p">;</span>
+<span class="w">    </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.2</span><span class="kt">rem</span><span class="w"> </span><span class="mf">0.6</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">    </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">999</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">    </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.8</span><span class="kt">rem</span><span class="p">;</span>
+<span class="w">    </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">600</span><span class="p">;</span>
+<span class="w">    </span><span class="k">white-space</span><span class="p">:</span><span class="w"> </span><span class="kc">nowrap</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">estado-ativo</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-sucesso</span><span class="p">);</span>
+<span class="w">    </span><span class="k">background-color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-fundo-sucesso</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">estado-pendente</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-aviso</span><span class="p">);</span>
+<span class="w">    </span><span class="k">background-color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-fundo-aviso</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">estado-inativo</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-texto-secundario</span><span class="p">);</span>
+<span class="w">    </span><span class="k">background-color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-divisoria</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="4a-quem">4.a Quem vê o quê</h3>
+<div class="tw"><table><thead><tr><th></th><th>Administrador</th><th>Funcionário</th></tr></thead><tbody><tr><td>Abrir a página</td><td>sim</td><td>sim</td></tr><tr><td>Filtro Clientes: Aprovar, Desativar, Reativar</td><td>sim</td><td>sim (RN61)</td></tr><tr><td>Filtro Funcionários: Aprovar, Desativar, Reativar, Retirar perfil</td><td>sim</td><td>não aparece (RN60)</td></tr><tr><td>Filtro Sem perfil: Tornar funcionário</td><td>sim</td><td>não aparece (RN60)</td></tr><tr><td>Contas de administrador</td><td>não aparecem</td><td>não aparecem</td></tr><tr><td>A própria conta</td><td>sem botões (RN62)</td><td>sem botões (RN62)</td></tr></tbody></table></div>
+<p class="lbl why"><strong>Porquê.</strong> Esconder os botões não basta: o <code>PodeAlterar</code> volta a verificar as regras em cada ação. É a mesma ideia do menu e do <code>[Authorize]</code> das páginas (Etapa 3): esconder e proteger andam juntos.</p>
+<h3 id="4b-consulta">4.b A consulta</h3>
+<p>As tabelas do Identity fazem parte do <code>ApplicationDbContext</code> (que herda de <code>IdentityDbContext</code>): <code>Users</code>, <code>Roles</code> e <code>UserRoles</code>, a tabela de ligação entre utilizadores e roles. A consulta escolhe os utilizadores com uma linha em <code>UserRoles</code> para o role escolhido (ou sem nenhuma, no filtro Sem perfil) e depois aplica o estado e o texto. Os pendentes vêm primeiro.</p>
+<p class="lbl note"><strong>Nota.</strong> O número "N a aguardar aprovação" conta os pendentes do perfil escolhido, antes dos filtros de estado e de texto.</p>
+<h3 id="4c-scope">4.c Um UserManager novo em cada ação</h3>
+<p>A ficha faz <code>@inject UserManager</code> na página. Numa página interativa, esse <code>UserManager</code> (e o contexto que ele usa) vive tanto como o circuito, ou seja, enquanto a página estiver aberta, e guarda os utilizadores que já leu. Se o cliente mudar os dados em A minha conta (na app, através da API) com a página aberta, o <code>UpdateAsync</code> seguinte falha com um erro de concorrência: o <code>ConcurrencyStamp</code> guardado já não é o da base de dados. Por isso cada ação cria um scope novo (<code>IServiceScopeFactory.CreateAsyncScope</code>) e lê o utilizador como ele está nesse momento. É o mesmo padrão do <code>IdentityRevalidatingAuthenticationStateProvider</code> da secção 3.</p>
+<h3 id="4d-acoes">4.d As ações</h3>
+<div class="tw"><table><thead><tr><th>Botão</th><th>O que faz</th><th>Confirmação</th></tr></thead><tbody><tr><td>Aprovar</td><td><code>Estado = Ativo</code></td><td>não</td></tr><tr><td>Desativar</td><td><code>Estado = Inativo</code> e <code>UpdateSecurityStampAsync</code></td><td>sim (componente <code>Confirmacao</code>)</td></tr><tr><td>Reativar</td><td><code>Estado = Ativo</code></td><td>não</td></tr><tr><td>Tornar funcionário</td><td><code>AddToRoleAsync(u, "Funcionario")</code>; o estado não muda</td><td>não</td></tr><tr><td>Retirar perfil</td><td><code>RemoveFromRoleAsync(u, "Funcionario")</code> e <code>UpdateSecurityStampAsync</code></td><td>sim</td></tr></tbody></table></div>
+<p class="lbl why"><strong>Porquê.</strong> Só pedem confirmação as ações que tiram o acesso a alguém. Nada se apaga: desativar guarda a conta e as reservas, e pode desfazer-se com Reativar.</p>
+<p class="lbl note"><strong>Nota.</strong> As cores das etiquetas estão no <code>Index.razor.css</code>. O Bootstrap da Gestão é o 5.1, que ainda não tem as classes <code>text-bg-*</code> usadas na ficha: com elas, as etiquetas ficavam invisíveis.</p>
+<h2 id="5-menu">5. O menu</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">A.9.4</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Components/Layout/NavMenu.razor</code></div><div class="k">Como lá chegar</div><div class="v">duplo clique em <code>NavMenu.razor</code>. A secção Administração passa a ter dois <code>AuthorizeView</code></div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Layout/NavMenu.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code>@* O menu vertical. Aparece em todas as páginas porque o MainLayout o inclui. *@
+
+<span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"top-row ps-3"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"container-fluid"</span><span class="p">&gt;</span>
+        @* O nome da aplicação vem da classe AppConfig (Etapa 1, alínea 3.h). *@
+        <span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"logo-span"</span> <span class="na">href</span><span class="o">=</span><span class="s">""</span><span class="p">&gt;</span>@AppConfig.tituloHomePage<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">input</span> <span class="na">type</span><span class="o">=</span><span class="s">"checkbox"</span> <span class="na">title</span><span class="o">=</span><span class="s">"Menu"</span> <span class="na">class</span><span class="o">=</span><span class="s">"navbar-toggler"</span> <span class="p">/&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-scrollable"</span> <span class="na">onclick</span><span class="o">=</span><span class="s">"document.querySelector('.navbar-toggler').click()"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">nav</span> <span class="na">class</span><span class="o">=</span><span class="s">"flex-column"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">""</span> <span class="na">Match</span><span class="o">=</span><span class="s">"NavLinkMatch.All"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-house-door-fill-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Gestão de Hotéis
+            <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+        @* AuthorizeView COM Roles: só o Administrador e o Funcionario veem estas entradas.
+           São os mesmos roles do [Authorize] das páginas: quem não pode abrir uma página
+           também não vê a ligação para ela. Esconder (aqui) e proteger (o [Authorize] de
+           cada página) andam juntos: sem sessão, ou só com o role Cliente, o menu fica
+           apenas com "Gestão de Hotéis". *@
+        <span class="p">&lt;</span><span class="nt">AuthorizeView</span> <span class="na">Roles</span><span class="o">=</span><span class="s">"Administrador,Funcionario"</span><span class="p">&gt;</span>
+            @* As entradas estão arrumadas em secções, cada uma com um título (.nav-section).
+               Cada href é o @page de uma página Index. *@
+
+            @* Oferta: o que a empresa tem para reservar. *@
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-section"</span><span class="p">&gt;</span>Oferta<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"hoteis"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-unidades-hoteleiras-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Unidades hoteleiras
+                <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"alojamentos"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-alojamentos-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Alojamentos
+                <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+            @* Classificação: as listas que descrevem cada alojamento. *@
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-section"</span><span class="p">&gt;</span>Classificação<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"categorias"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-categorias-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Categorias
+                <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"caracteristicas"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-caracteristicas-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Características
+                <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"regimes"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-regimes-alimentares-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Regimes alimentares
+                <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"modos"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-disponibilizacao-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Disponibilização
+                <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+            @* Comercial: os preços por período e as reservas dos clientes. *@
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-section"</span><span class="p">&gt;</span>Comercial<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"campanhas"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-campanhas-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Campanhas
+                <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+            @* A página das reservas ainda não existe: é feita numa etapa mais à frente. *@
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"gerereservas"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-gerir-reservas-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Gerir Reservas
+                <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">AuthorizeView</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">nav</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"bottom-row"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">nav</span> <span class="na">class</span><span class="o">=</span><span class="s">"flex-column"</span><span class="p">&gt;</span>
+        @* Gerir Utilizadores: o administrador e os funcionários aprovam e desativam
+           clientes (RN61); o resto (funcionários e contas sem perfil) só o administrador
+           vê, dentro da própria página (RN60). *@
+        <span class="p">&lt;</span><span class="nt">AuthorizeView</span> <span class="na">Roles</span><span class="o">=</span><span class="s">"Administrador,Funcionario"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-section"</span><span class="p">&gt;</span>Administração<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"utilizadores"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-gerir-utilizadores-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Gerir Utilizadores
+                <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">AuthorizeView</span><span class="p">&gt;</span>
+        @* AuthorizeView COM Roles: só o Administrador gere os roles.
+           Esta página ainda não existe. *@
+        <span class="p">&lt;</span><span class="nt">AuthorizeView</span> <span class="na">Roles</span><span class="o">=</span><span class="s">"Administrador"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"Account/GereRoles"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-gerir-roles-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Gerir Roles
+                <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">AuthorizeView</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">nav</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+</code></pre></div>
+
+<p class="lbl why"><strong>Porquê.</strong> A entrada Gerir Utilizadores apontava para <code>Account/GereUser</code>, uma página que nunca existiu, e só o administrador a via. Agora aponta para <code>utilizadores</code> e aparece também aos funcionários (RN61). Gerir Roles continua só para o administrador, e ainda não existe.</p>
+<h2 id="6-testar">6. Compilar e testar</h2>
+<h3 id="6a-compilar">6.a Compilar e arrancar</h3>
+<div class="hl"><pre><span></span><code><span class="nb">cd </span><span class="n">GestaoHoteis</span>
+<span class="n">dotnet</span> <span class="n">build</span> <span class="n">GestaoHoteis</span><span class="p">.</span><span class="n">sln</span>
+<span class="nb">cd </span><span class="n">GestaoHoteis</span>
+<span class="n">dotnet</span> <span class="n">run</span> <span class="p">-</span><span class="n">-launch-profile</span> <span class="n">https</span>
+</code></pre></div>
+
+<p>Abrir <code>https://localhost:7291</code>. Deve compilar com 0 erros e 0 avisos. Não há migrations: as colunas <code>Estado</code> e <code>DataRegisto</code> já existem desde a Etapa 2.</p>
+<h3 id="6b-lista">6.b Lista de verificação</h3>
+<p>Precisa de um cliente Pendente: registe um nas apps MyHotels (Etapa 7) ou use um que já exista.</p>
+<ol><li>Sem sessão, abrir <code>/utilizadores</code>: vai para o login.</li><li>Registar uma conta na Gestão (Registar, no topo): volta ao login com "Conta criada. Só pode entrar depois de um administrador a aprovar." e sem sessão.</li><li>Entrar com essa conta: "A sua conta foi criada e aguarda aprovação de um administrador."</li><li>Entrar com a mesma conta e uma palavra-passe errada: só "Invalid login attempt."</li><li>Entrar com o administrador (<code>admin@localhost.com</code>) e abrir Administração, Gerir Utilizadores: os clientes, com os pendentes primeiro e "N a aguardar aprovação".</li><li>Aprovar o cliente: "A conta de ... foi aprovada e já pode entrar." Na app MyHotels, o cliente já entra.</li><li>Desativar: abre a confirmação; depois de confirmar, a etiqueta passa a Inativo e o botão a Reativar. Na app, o cliente deixa de conseguir entrar, e uma sessão aberta cai na renovação seguinte do token (até 5 minutos).</li><li>Reativar: volta a Ativo.</li><li>Procurar por parte do nome, do email ou do NIF: a lista filtra enquanto se escreve; um texto sem resultados mostra "Não há utilizadores com estes filtros."</li><li>Filtro Sem perfil: aparece a conta registada no passo 2. Tornar funcionário, e depois em Funcionários, Aprovar.</li><li>Sair e entrar com essa conta: entra. O menu mostra Gerir Utilizadores mas não Gerir Roles; na página, o filtro Perfil só tem Clientes; os botões dos clientes funcionam.</li><li>Entrar com um cliente na Gestão: "A Gestão de Hotéis é só para funcionários. Os clientes usam a aplicação MyHotels."</li><li>De volta ao administrador, em Funcionários: Retirar perfil abre a confirmação e a conta passa para Sem perfil.</li></ol>
+<h3 id="6c-fora">6.c O que fica de fora</h3>
+<ul><li><strong>Atribuir ou retirar o perfil Cliente</strong> (parte da RN61): o registo nas apps já dá o perfil Cliente, e para tirar o acesso a um cliente usa-se Desativar. Pode juntar-se mais tarde à página Gerir Roles.</li><li><strong>Gerir Roles</strong>: continua no menu do administrador, ainda sem página.</li><li><strong>Fim imediato da sessão na Gestão</strong>: quem é desativado com a Gestão aberta perde a sessão na verificação seguinte (até 30 minutos), não no momento.</li><li><strong>Textos do template</strong> no login e no registo da Gestão ("Log in", "Register"): continuam em inglês, como desde a Etapa 1; só as mensagens novas estão em português.</li></ul>
+<h3 id="6d-erros">6.d Erros frequentes</h3>
+<div class="tw"><table><thead><tr><th>Sintoma</th><th>Causa provável</th></tr></thead><tbody><tr><td>Os botões Aprovar e Desativar não fazem nada</td><td>A página está em <code>/Account/...</code>: essas páginas não são interativas (App.razor). Tem de ficar em <code>/utilizadores</code>.</td></tr><tr><td>As etiquetas do estado não aparecem</td><td>Usou-se <code>text-bg-*</code> (Bootstrap 5.2 ou mais recente); a Gestão tem o 5.1. As cores vêm do <code>Index.razor.css</code>.</td></tr><tr><td>"Optimistic concurrency failure" ao aprovar</td><td>O <code>UserManager</code> da página leu o utilizador antes de ele mudar os dados na app: usar um scope novo por ação (4.c).</td></tr><tr><td>O funcionário aprovado continua sem entrar</td><td>Falta o perfil: em Sem perfil, Tornar funcionário, e depois aprovar em Funcionários.</td></tr><tr><td>Depois de desativar, a pessoa continua com a Gestão aberta</td><td>Esperado até 30 minutos (secção 3); o login seguinte já é recusado.</td></tr></tbody></table></div>
+<h3 id="6e-seguir">6.e O que vem a seguir</h3>
+<p>A Etapa 8 (parte C da ficha 8): finalizar a reserva com datas, regimes, hóspedes, verificação da disponibilidade e pagamento simulado, e "As minhas reservas"; e na Gestão, Gerir Reservas (confirmar e rejeitar, RN78).</p>
+</main>
+</div>
+<script>
+document.querySelectorAll('.hl').forEach(function (box) {
+  var wrap = document.createElement('div');
+  wrap.className = 'codebox';
+  box.parentNode.insertBefore(wrap, box);
+  wrap.appendChild(box);
+  var b = document.createElement('button');
+  b.className = 'copy'; b.type = 'button'; b.textContent = 'Copiar';
+  b.addEventListener('click', function () {
+    var txt = box.querySelector('pre').textContent.replace(/\n$/, '');
+    var done = function () { b.textContent = 'Copiado'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1500); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(done);
+    } else {
+      var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+  wrap.appendChild(b);
+});
+var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
+var heads = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+function mark() {
+  var i = heads.length - 1;
+  while (i > 0 && (!heads[i] || heads[i].getBoundingClientRect().top > 80)) i--;
+  links.forEach(function (a, k) { a.classList.toggle('active', k === i); });
+}
+document.addEventListener('scroll', mark, { passive: true }); mark();
+</script>
+</body>
+</html>

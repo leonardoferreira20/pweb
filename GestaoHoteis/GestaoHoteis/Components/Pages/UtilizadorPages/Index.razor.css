@@ -1,0 +1,25 @@
+/* As etiquetas do estado de cada conta. O Bootstrap desta aplicação é o 5.1,
+   que ainda não tem as classes text-bg-*: as cores vêm da paleta do app.css. */
+.estado {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.estado-ativo {
+    color: var(--cor-sucesso);
+    background-color: var(--cor-fundo-sucesso);
+}
+
+.estado-pendente {
+    color: var(--cor-aviso);
+    background-color: var(--cor-fundo-aviso);
+}
+
+.estado-inativo {
+    color: var(--cor-texto-secundario);
+    background-color: var(--cor-divisoria);
+}

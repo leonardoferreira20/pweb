@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using GestaoHoteis.Data;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server;
@@ -30,6 +30,11 @@ namespace GestaoHoteis.Components.Account
         {
             var user = await userManager.GetUserAsync(principal);
             if (user is null)
+            {
+                return false;
+            }
+            // RN57: uma conta desativada (ou de novo pendente) perde a sessão na próxima verificação.
+            else if (user.Estado != EstadoUtilizador.Ativo)
             {
                 return false;
             }

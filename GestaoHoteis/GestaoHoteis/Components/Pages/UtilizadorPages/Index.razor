@@ -1,0 +1,367 @@
+@page "/utilizadores"
+@* Gerir Utilizadores: aprovar, desativar e reativar contas, e dar o perfil Funcionário.
+   As regras de negócio que esta página cumpre:
+   - RN56: cada utilizador está Pendente, Ativo ou Inativo;
+   - RN61: administradores e funcionários alteram o estado dos clientes;
+   - RN60: só o administrador altera o estado dos funcionários e lhes dá ou retira o perfil;
+   - RN62: ninguém desativa a sua própria conta.
+   A página é interativa: por isso fica em /utilizadores e NÃO em /Account/... (as páginas
+   de /Account são estáticas, o App.razor desliga-lhes a interatividade, e os botões não
+   fariam nada lá). *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@* Quem pode abrir: Administrador ou Funcionario. O que cada um pode fazer lá dentro
+   é decidido em cada ação (ver PodeAlterar, no @code). *@
+@attribute [Authorize(Roles = "Administrador,Funcionario")]
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject IServiceScopeFactory ScopeFactory
+@inject AuthenticationStateProvider EstadoAutenticacao
+
+<PageTitle>Gerir Utilizadores</PageTitle>
+
+<h1>Gerir Utilizadores</h1>
+<p class="text-muted">
+    Quem se regista no MyHotels fica <strong>Pendente</strong> e só entra depois de aprovado.
+    @if (pendentes > 0)
+    {
+        <span class="estado estado-pendente ms-1">@pendentes a aguardar aprovação</span>
+    }
+</p>
+
+@if (sucesso is not null)
+{
+    <div class="alert alert-success alert-dismissible" role="status">
+        @sucesso
+        <button type="button" class="btn-close" aria-label="Fechar" @onclick="() => sucesso = null"></button>
+    </div>
+}
+<Aviso Erro="@erro" />
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-4 col-lg-3">
+        <label for="perfil" class="form-label">Perfil</label>
+        @* @bind:after: depois de mudar o filtro, volta a carregar a lista. *@
+        <select id="perfil" class="form-select" @bind="perfil" @bind:after="MudarFiltroAsync">
+            <option value="@PerfilCliente">Clientes</option>
+            @* Os funcionários e as contas sem perfil só interessam ao administrador (RN60). *@
+            @if (souAdministrador)
+            {
+                <option value="@PerfilFuncionario">Funcionários</option>
+                <option value="@SemPerfil">Sem perfil (registados na Gestão)</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-4 col-lg-3">
+        <label for="estado" class="form-label">Estado</label>
+        <select id="estado" class="form-select" @bind="estado" @bind:after="MudarFiltroAsync">
+            <option value="">Todos</option>
+            <option value="@EstadoUtilizador.Pendente">Pendentes</option>
+            <option value="@EstadoUtilizador.Ativo">Ativos</option>
+            <option value="@EstadoUtilizador.Inativo">Inativos</option>
+        </select>
+    </div>
+    <div class="col-sm-4 col-lg-4">
+        <label for="procurar" class="form-label">Procurar</label>
+        @* oninput: procura enquanto se escreve, sem ter de sair da caixa. *@
+        <input id="procurar" class="form-control" placeholder="Nome, email ou NIF"
+               @bind="procurar" @bind:event="oninput" @bind:after="MudarFiltroAsync" />
+    </div>
+</div>
+
+@if (utilizadores is null)
+{
+    <p><em>A carregar...</em></p>
+}
+else if (utilizadores.Count == 0)
+{
+    <p>Não há utilizadores com estes filtros.</p>
+}
+else
+{
+    @* table-responsive (Bootstrap): numa janela estreita, a tabela ganha uma barra de deslocamento horizontal. *@
+    <div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>NIF</th>
+                <th>Registo</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in utilizadores)
+            {
+                <tr>
+                    <td>@NomeDe(u)</td>
+                    <td>@u.Email</td>
+                    <td>@u.NIF</td>
+                    @* A data é guardada em UTC (RN63); ToLocalTime mostra-a na hora do servidor. *@
+                    <td>@DateTime.SpecifyKind(u.DataRegisto, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td><span class="estado @ClasseDoEstado(u.Estado)">@u.Estado</span></td>
+                    <td class="text-end text-nowrap">
+                        @if (u.Id == meuId)
+                        {
+                            <span class="text-muted small">a sua conta</span>
+                        }
+                        else
+                        {
+                            @if (perfil == SemPerfil)
+                            {
+                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => DarPerfilFuncionarioAsync(u)">Tornar funcionário</button>
+                            }
+                            @if (u.Estado == EstadoUtilizador.Pendente && perfil != SemPerfil)
+                            {
+                                <button class="btn btn-sm btn-success" @onclick="() => MudarEstadoAsync(u, EstadoUtilizador.Ativo)">Aprovar</button>
+                            }
+                            else if (u.Estado == EstadoUtilizador.Ativo)
+                            {
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => PedirDesativar(u)">Desativar</button>
+                            }
+                            else if (u.Estado == EstadoUtilizador.Inativo)
+                            {
+                                <button class="btn btn-sm btn-outline-success" @onclick="() => MudarEstadoAsync(u, EstadoUtilizador.Ativo)">Reativar</button>
+                            }
+                            @if (perfil == PerfilFuncionario)
+                            {
+                                <button class="btn btn-sm btn-outline-secondary ms-1" @onclick="() => PedirRetirarPerfil(u)">Retirar perfil</button>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+}
+
+@* O mesmo componente de confirmação das páginas Apagar. Serve as duas ações que
+   tiram o acesso a alguém: desativar e retirar o perfil Funcionário. *@
+<Confirmacao Visivel="pedido is not null"
+             Titulo="@pedido?.Titulo"
+             Texto="@pedido?.Texto"
+             TextoConfirmar="@(pedido?.Botao ?? "Confirmar")"
+             OnConfirmar="ConfirmarAsync"
+             OnCancelar="() => pedido = null" />
+
+@code {
+    // Os nomes dos roles, escritos num só sítio (são os do Inicializacao.cs).
+    private const string PerfilAdministrador = "Administrador";
+    private const string PerfilFuncionario = "Funcionario";
+    private const string PerfilCliente = "Cliente";
+    // Um valor do filtro que não é um role: as contas sem nenhum role.
+    private const string SemPerfil = "-";
+
+    private List<ApplicationUser>? utilizadores;
+    private int pendentes;
+
+    // Os filtros. Por omissão, os clientes em todos os estados (os pendentes aparecem primeiro).
+    private string perfil = PerfilCliente;
+    private string estado = "";
+    private string procurar = "";
+
+    private string? sucesso;
+    private string? erro;
+
+    // Quem está a usar a página: o Id (RN62) e se é administrador (RN60).
+    private string? meuId;
+    private bool souAdministrador;
+
+    // Uma ação à espera de confirmação: o texto da janela e o que fazer no "sim".
+    private record Pedido(string Titulo, string Texto, string Botao, Func<Task> Acao);
+    private Pedido? pedido;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // O utilizador da sessão vem do cookie: o Id na claim NameIdentifier e os roles.
+        var sessao = (await EstadoAutenticacao.GetAuthenticationStateAsync()).User;
+        meuId = sessao.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        souAdministrador = sessao.IsInRole(PerfilAdministrador);
+
+        await CarregarAsync();
+    }
+
+    // Ao mudar um filtro, a mensagem da ação anterior já não diz respeito à lista nova.
+    private Task MudarFiltroAsync()
+    {
+        sucesso = null;
+        erro = null;
+        return CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        // Um contexto curto, só para esta consulta (como nas outras listagens com filtros).
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        // Um funcionário só vê clientes, mesmo que mude o filtro à mão (RN60).
+        if (!souAdministrador)
+            perfil = PerfilCliente;
+
+        // As tabelas do Identity também estão no contexto: Users, Roles e UserRoles
+        // (a ligação muitos-para-muitos entre utilizadores e roles).
+        IQueryable<ApplicationUser> consulta;
+        if (perfil == SemPerfil)
+        {
+            consulta = db.Users.Where(u => !db.UserRoles.Any(ur => ur.UserId == u.Id));
+        }
+        else
+        {
+            var roleId = db.Roles.Where(r => r.Name == perfil).Select(r => r.Id);
+            consulta = db.Users.Where(u => db.UserRoles.Any(ur => ur.UserId == u.Id && roleId.Contains(ur.RoleId)));
+        }
+
+        // Conta os pendentes antes dos filtros de estado e de texto: é o número do aviso no topo.
+        pendentes = await consulta.CountAsync(u => u.Estado == EstadoUtilizador.Pendente);
+
+        if (estado != "")
+            consulta = consulta.Where(u => u.Estado == estado);
+
+        if (!string.IsNullOrWhiteSpace(procurar))
+        {
+            var texto = procurar.Trim();
+            consulta = consulta.Where(u =>
+                (u.Nome + " " + u.Apelido).Contains(texto) ||
+                u.Email!.Contains(texto) ||
+                (u.NIF != null && u.NIF.ToString()!.Contains(texto)));
+        }
+
+        // AsNoTracking: só para mostrar. As alterações são feitas pelo UserManager (ver Alterar).
+        utilizadores = await consulta
+            .AsNoTracking()
+            .OrderBy(u => u.Estado == EstadoUtilizador.Pendente ? 0 : 1)   // os pendentes primeiro
+            .ThenBy(u => u.Nome)
+            .ThenBy(u => u.Email)
+            .ToListAsync();
+    }
+
+    // Aprovar e reativar (Ativo) não pedem confirmação; desativar (Inativo) pede.
+    private Task MudarEstadoAsync(ApplicationUser alvo, string novoEstado) =>
+        AlterarAsync(alvo, async (um, u) =>
+        {
+            u.Estado = novoEstado;
+            var resultado = await um.UpdateAsync(u);
+            if (!resultado.Succeeded)
+                return resultado;
+
+            // Ao desativar, muda o "carimbo de segurança" da conta: uma sessão que a pessoa
+            // tenha aberta na Gestão deixa de valer na próxima verificação. Nas apps do
+            // cliente, a API recusa renovar o token de quem não está Ativo (RN57).
+            if (novoEstado != EstadoUtilizador.Ativo)
+                await um.UpdateSecurityStampAsync(u);
+
+            return resultado;
+        },
+        novoEstado switch
+        {
+            EstadoUtilizador.Ativo when alvo.Estado == EstadoUtilizador.Pendente => $"A conta de {NomeDe(alvo)} foi aprovada e já pode entrar.",
+            EstadoUtilizador.Ativo => $"A conta de {NomeDe(alvo)} foi reativada.",
+            _ => $"A conta de {NomeDe(alvo)} foi desativada e já não pode entrar."
+        });
+
+    private void PedirDesativar(ApplicationUser alvo) =>
+        pedido = new Pedido(
+            "Desativar conta",
+            $"{NomeDe(alvo)} deixa de poder entrar. As reservas e os dados da conta ficam guardados, e pode reativá-la mais tarde.",
+            "Desativar",
+            () => MudarEstadoAsync(alvo, EstadoUtilizador.Inativo));
+
+    // RN60: dar o perfil Funcionário a quem se registou na Gestão. A conta continua no
+    // estado em que estava: se estiver Pendente, aparece depois em Funcionários para aprovar.
+    private Task DarPerfilFuncionarioAsync(ApplicationUser alvo) =>
+        AlterarAsync(alvo, (um, u) => um.AddToRoleAsync(u, PerfilFuncionario),
+            $"{NomeDe(alvo)} tem agora o perfil Funcionário. Para poder entrar, aprove a conta em Perfil: Funcionários.");
+
+    private void PedirRetirarPerfil(ApplicationUser alvo) =>
+        pedido = new Pedido(
+            "Retirar o perfil Funcionário",
+            $"{NomeDe(alvo)} deixa de ter acesso à Gestão de Hotéis. A conta passa para \"Sem perfil\".",
+            "Retirar perfil",
+            () => AlterarAsync(alvo, async (um, u) =>
+            {
+                var resultado = await um.RemoveFromRoleAsync(u, PerfilFuncionario);
+                if (resultado.Succeeded)
+                    await um.UpdateSecurityStampAsync(u);
+                return resultado;
+            },
+            $"{NomeDe(alvo)} já não tem o perfil Funcionário."));
+
+    private async Task ConfirmarAsync()
+    {
+        var acao = pedido!.Acao;
+        pedido = null;
+        await acao();
+    }
+
+    // O caminho comum a todas as ações: verifica as regras, faz a alteração e recarrega a lista.
+    private async Task AlterarAsync(ApplicationUser alvo,
+        Func<UserManager<ApplicationUser>, ApplicationUser, Task<IdentityResult>> alteracao,
+        string mensagemSucesso)
+    {
+        sucesso = null;
+        erro = null;
+
+        // Um UserManager novo para cada ação. O que a página receberia com @inject vive
+        // tanto como o circuito (a página aberta) e guarda os utilizadores que já leu:
+        // se entretanto o cliente mudasse os dados na app, a gravação falhava por
+        // "concorrência". Um scope novo lê sempre o utilizador como está agora.
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        var um = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+        var u = await um.FindByIdAsync(alvo.Id);
+        if (u is null)
+        {
+            erro = "Esta conta já não existe.";
+        }
+        else if (await PodeAlterar(um, u) is string recusa)
+        {
+            erro = recusa;
+        }
+        else
+        {
+            var resultado = await alteracao(um, u);
+            if (resultado.Succeeded)
+                sucesso = mensagemSucesso;
+            else
+                erro = "Não foi possível guardar: " + string.Join(" ", resultado.Errors.Select(e => e.Description));
+        }
+
+        await CarregarAsync();
+    }
+
+    // As regras de quem pode alterar quem. Devolve null se pode, ou a frase da recusa.
+    // Os botões já só aparecem a quem pode, mas a página volta a verificar aqui:
+    // a regra vale mesmo que alguém chame a ação por outro caminho.
+    private async Task<string?> PodeAlterar(UserManager<ApplicationUser> um, ApplicationUser u)
+    {
+        if (u.Id == meuId)
+            return "Não pode alterar a sua própria conta.";                                    // RN62
+
+        var roles = await um.GetRolesAsync(u);
+        if (roles.Contains(PerfilAdministrador))
+            return "As contas de administrador não se alteram nesta página.";
+
+        var soCliente = roles.Count == 1 && roles[0] == PerfilCliente;
+        if (!soCliente && !souAdministrador)
+            return "Só um administrador pode alterar contas de funcionários.";                 // RN60
+
+        return null;
+    }
+
+    private static string NomeDe(ApplicationUser u)
+    {
+        var nome = $"{u.Nome} {u.Apelido}".Trim();
+        return nome == "" ? u.Email ?? "(sem nome)" : nome;
+    }
+
+    // A classe da etiqueta de cada estado (as cores estão no Index.razor.css, com a paleta do app.css).
+    private static string ClasseDoEstado(string estado) => estado switch
+    {
+        EstadoUtilizador.Ativo => "estado-ativo",
+        EstadoUtilizador.Pendente => "estado-pendente",
+        _ => "estado-inativo"
+    };
+}
