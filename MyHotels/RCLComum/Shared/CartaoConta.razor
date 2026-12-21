@@ -1,0 +1,29 @@
+@* O cartão branco, ao centro, das páginas da conta: Entrar (Web e MAUI), Registar e A minha conta.
+   Só desenha a moldura (ícone, título, subtítulo e o conteúdo que vier dentro): o formulário é de cada página.
+   Componente de apresentação: não injeta serviços, só recebe parâmetros. *@
+<section class="cartao-conta @(Largo ? "largo" : null)">
+    <header class="cartao-conta-topo">
+        @if (IconeNome is not null)
+        {
+            <Icone Nome="@IconeNome" Tamanho="32" Titulo="" />
+        }
+        <h1>@Titulo</h1>
+    </header>
+    @if (Subtitulo is not null)
+    {
+        <p class="cartao-conta-subtitulo">@Subtitulo</p>
+    }
+    @ChildContent
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter] public string? Subtitulo { get; set; }
+
+    // O ícone ao lado do título ("login", "registar", "perfil"...).
+    [Parameter] public string? IconeNome { get; set; }
+
+    // Largo: para formulários com mais campos (Registar, A minha conta), que ficam em duas colunas.
+    [Parameter] public bool Largo { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

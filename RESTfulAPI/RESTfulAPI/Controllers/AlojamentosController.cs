@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using RESTfulAPI.Autenticacao;
 using RESTfulAPI.DTOs;
 using RESTfulAPI.Services;
 
@@ -10,6 +12,11 @@ namespace RESTfulAPI.Controllers;
 /// <summary>Os alojamentos (tipologias de quarto ou apartamento) das unidades hoteleiras.</summary>
 [ApiController]
 [Route("api/alojamentos")]
+// Etapa 7 (ficha 8, parte B): a classe inteira só para funcionários e administradores: POST, PUT e DELETE.
+// Os GET abrem uma exceção com [AllowAnonymous]: o catálogo é público, qualquer visitante o vê.
+// Assim, um método novo que alguém acrescente fica fechado por omissão, até se decidir o contrário.
+// (Os clientes usam só a aplicação frontend, e só leem o catálogo: RN59.)
+[Authorize(Roles = Perfis.Funcionarios)]
 public class AlojamentosController(IAlojamentoService service) : ApiControllerBase
 {
     // GET /api/alojamentos?hotelId=1&categoriaId=2&estrelas=4&localidade=Porto&pesquisa=suite
@@ -24,6 +31,7 @@ public class AlojamentosController(IAlojamentoService service) : ApiControllerBa
     /// <response code="200">A lista (pode vir vazia).</response>
     /// <response code="400">DADOS_INVALIDOS: um filtro com um valor que não serve (por exemplo estrelas=abc).</response>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<List<AlojamentoDto>>> GetAll(
         [FromQuery] int? hotelId,
         [FromQuery] int? categoriaId,
@@ -40,6 +48,7 @@ public class AlojamentosController(IAlojamentoService service) : ApiControllerBa
     /// <response code="200">O alojamento.</response>
     /// <response code="404">ALOJAMENTO_NAO_ENCONTRADO.</response>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AlojamentoDto>> GetById(int id)
     {

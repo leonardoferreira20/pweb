@@ -1,0 +1,124 @@
+@page "/conta/perfil"
+@* A minha conta (Etapa 7). Partilhada pela Web e pelo MAUI.
+   [Authorize]: só com sessão iniciada. Sem sessão, o <AuthorizeRouteView> do Routes.razor
+   mostra o <IrParaEntrar />, que manda para Entrar e volta aqui depois.
+   É a primeira página que usa o token: o IContaApi junta-o aos pedidos e, se ele tiver expirado,
+   renova-o sem a página dar por isso (ApiClienteBase). *@
+@attribute [Authorize]
+@inject IContaApi ContaApi
+@inject INotificacoes Notificacoes
+
+<PageTitle>A minha conta · @Empresa.Nome</PageTitle>
+
+<Voltar />
+
+@if (dados is null && erro is not null)
+{
+    <ErroApi Mensagem="@erro" AoTentar="CarregarAsync" />
+}
+else if (dados is null)
+{
+    <Carregando Texto="A carregar a sua conta..." />
+}
+else
+{
+    <CartaoConta Titulo="A minha conta" IconeNome="perfil" Subtitulo="@subtitulo" Largo="true">
+        <EditForm Model="dados" OnValidSubmit="GuardarAsync">
+            <DataAnnotationsValidator />
+
+            @if (erro is not null)
+            {
+                <div class="alert alert-danger" role="alert">@erro</div>
+            }
+
+            <div class="row g-2 mb-2">
+                <div class="col-sm-6">
+                    <label class="form-label" for="nome">Nome</label>
+                    <InputText id="nome" @bind-Value="dados.Nome" class="form-control" autocomplete="given-name" />
+                    <ValidationMessage For="() => dados.Nome" />
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="apelido">Apelido</label>
+                    <InputText id="apelido" @bind-Value="dados.Apelido" class="form-control" autocomplete="family-name" />
+                    <ValidationMessage For="() => dados.Apelido" />
+                </div>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-sm-4">
+                    <label class="form-label" for="telemovel">Telemóvel</label>
+                    <InputText id="telemovel" type="tel" @bind-Value="dados.Telemovel" class="form-control" autocomplete="tel" />
+                    <ValidationMessage For="() => dados.Telemovel" />
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label" for="nif">NIF</label>
+                    <InputNumber id="nif" @bind-Value="dados.NIF" class="form-control" />
+                    <ValidationMessage For="() => dados.NIF" />
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label" for="matricula">Matrícula <span class="texto-secundario">(opcional)</span></label>
+                    <InputText id="matricula" @bind-Value="dados.MatriculaVeiculo" class="form-control" placeholder="AA-00-AA" />
+                    <ValidationMessage For="() => dados.MatriculaVeiculo" />
+                </div>
+            </div>
+
+            <h2 class="cartao-conta-seccao"><Icone Nome="morada" Tamanho="20" Titulo="" /> Morada</h2>
+            <FormMorada Morada="dados.Morada" />
+
+            <button type="submit" class="btn btn-primary w-100 mt-4 btn-icone justify-content-center" disabled="@aGravar">
+                <Icone Nome="gravar" Tamanho="20" Titulo="" /> @(aGravar ? "A guardar..." : "Guardar")
+            </button>
+        </EditForm>
+    </CartaoConta>
+}
+
+@code {
+    private AtualizarContaDto? dados;
+    private string? subtitulo;
+    private string? erro;
+    private bool aGravar;
+
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    // GET /api/auth/me: os dados da conta, para preencher o formulário.
+    private async Task CarregarAsync()
+    {
+        erro = null;
+        var resultado = await ContaApi.ObterAsync();
+        if (!resultado.Sucesso)
+        {
+            erro = resultado.Mensagem;
+            return;
+        }
+
+        var conta = resultado.Dados!;
+        // O email não se muda (é o nome de utilizador); a data de registo só se lê (RN63).
+        // A data é guardada em UTC, mas a base de dados devolve-a sem o "Z": SpecifyKind diz que é UTC.
+        var registo = DateTime.SpecifyKind(conta.DataRegisto, DateTimeKind.Utc).ToLocalTime();
+        subtitulo = $"{conta.Email} · cliente desde {registo:dd/MM/yyyy}";
+        dados = new AtualizarContaDto
+        {
+            Nome = conta.Nome ?? "",
+            Apelido = conta.Apelido ?? "",
+            Telemovel = conta.Telemovel ?? "",
+            NIF = conta.NIF,
+            MatriculaVeiculo = conta.MatriculaVeiculo,
+            Morada = conta.Morada ?? new MoradaDto()
+        };
+    }
+
+    // PUT /api/auth/me.
+    private async Task GuardarAsync()
+    {
+        aGravar = true;
+        erro = null;
+
+        var resultado = await ContaApi.AtualizarAsync(dados!);
+        aGravar = false;
+
+        if (resultado.Sucesso)
+            Notificacoes.Sucesso("Os seus dados foram guardados.");
+        else
+            erro = resultado.Mensagem;
+    }
+}

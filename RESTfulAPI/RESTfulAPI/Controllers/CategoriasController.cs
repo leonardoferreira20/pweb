@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using RESTfulAPI.Autenticacao;
 using RESTfulAPI.DTOs;
 using RESTfulAPI.Services;
 
@@ -12,6 +14,11 @@ namespace RESTfulAPI.Controllers;
 /// <summary>As categorias (tipologias) dos alojamentos.</summary>
 [ApiController]
 [Route("api/categorias")]
+// Etapa 7 (ficha 8, parte B): a classe inteira só para funcionários e administradores: POST, PUT e DELETE.
+// Os GET abrem uma exceção com [AllowAnonymous]: o catálogo é público, qualquer visitante o vê.
+// Assim, um método novo que alguém acrescente fica fechado por omissão, até se decidir o contrário.
+// (Os clientes usam só a aplicação frontend, e só leem o catálogo: RN59.)
+[Authorize(Roles = Perfis.Funcionarios)]
 public class CategoriasController(ICategoriaService service) : ApiControllerBase
 {
     // GET /api/categorias
@@ -19,6 +26,7 @@ public class CategoriasController(ICategoriaService service) : ApiControllerBase
     /// <summary>Lista as categorias ativas, pelo nome.</summary>
     /// <response code="200">A lista (pode vir vazia).</response>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<List<CategoriaDto>>> GetAll()
     {
         return Ok(await service.GetAllAsync());
@@ -32,6 +40,7 @@ public class CategoriasController(ICategoriaService service) : ApiControllerBase
     /// <response code="200">A categoria.</response>
     /// <response code="404">CATEGORIA_NAO_ENCONTRADA.</response>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CategoriaDto>> GetById(int id)
     {
@@ -48,6 +57,7 @@ public class CategoriasController(ICategoriaService service) : ApiControllerBase
     /// <response code="200">Os alojamentos (pode vir vazia).</response>
     /// <response code="404">CATEGORIA_NAO_ENCONTRADA.</response>
     [HttpGet("{id:int}/alojamentos")]
+    [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<List<AlojamentoDto>>> GetAlojamentos(int id)
     {

@@ -15,6 +15,10 @@ public static class ErrosApi
     // HttpContext.Items é uma "mochila" que acompanha o pedido do princípio ao fim.
     public const string ChaveCodigo = "codigoErro";
 
+    // Etapa 7: o mesmo, para o "detail". Usado por quem responde sem passar por um
+    // controller, como o JwtBearer no Program.cs ("o token de acesso expirou").
+    public const string ChaveDetalhe = "detalheErro";
+
     // Chamado pelo ASP.NET Core sempre que vai sair uma resposta de erro.
     // Recebe o ProblemDetails já montado (com o status) e acaba de o preencher.
     public static void Personalizar(ProblemDetailsContext contexto)
@@ -40,6 +44,10 @@ public static class ErrosApi
 
         // O título é sempre o nosso, em português.
         pd.Title = titulo;
+
+        // Um detalhe deixado na "mochila" do pedido (o JwtBearer, por exemplo) substitui o texto por omissão.
+        if (contexto.HttpContext.Items[ChaveDetalhe] is string detalheDoPedido)
+            detalhe = detalheDoPedido;
 
         // O detalhe: o que veio (a mensagem do Service), ou o texto por omissão.
         // Num 500 nunca se mostra o que veio: podia revelar detalhes internos. O erro real fica na consola.

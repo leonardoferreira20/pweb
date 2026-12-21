@@ -1,7 +1,11 @@
 ﻿using System.Reflection;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using RESTfulAPI.Autenticacao;
 using RESTfulAPI.Data;
 using RESTfulAPI.Erros;
 using RESTfulAPI.Repositories;
@@ -38,6 +42,91 @@ builder.Services.AddScoped<IRegimeAlimentarService, RegimeAlimentarService>();
 builder.Services.AddScoped<ICaracteristicaService, CaracteristicaService>();
 builder.Services.AddScoped<IAlojamentoService, AlojamentoService>();
 
+// ---------- Etapa 7 (ficha 8, parte B): quem és e o que podes ----------
+
+// 1. As opções dos tokens: a secção "Jwt" do appsettings.json.
+//    Lê-se aqui (para configurar o JwtBearer, abaixo) e regista-se (para o TokenService e o AuthService).
+var opcoesJwt = builder.Configuration.GetSection("Jwt").Get<OpcoesJwt>()
+    ?? throw new InvalidOperationException("Falta a secção 'Jwt' no appsettings.json.");
+builder.Services.Configure<OpcoesJwt>(builder.Configuration.GetSection("Jwt"));
+
+// 2. As chaves: lidas da pasta Chaves, ou criadas no primeiro arranque.
+//    Singleton: um só objeto para a API inteira (as chaves não mudam enquanto a API corre).
+var chaves = ChavesJwt.CarregarOuCriar(Path.Combine(builder.Environment.ContentRootPath, opcoesJwt.PastaChaves));
+builder.Services.AddSingleton(chaves);
+
+// 3. O Identity, para a API poder procurar utilizadores e verificar palavras-passe (UserManager).
+//    AddIdentityCore (e não AddIdentity): só os serviços, sem os cookies da Gestão de Hotéis.
+//    As regras da palavra-passe são as de omissão, as mesmas da Gestão de Hotéis.
+builder.Services.AddIdentityCore<ApplicationUser>()
+    .AddRoles<IdentityRole>()
+    .AddErrorDescriber<ErrosIdentityPt>()
+    .AddEntityFrameworkStores<AppDbContext>();
+
+// 4. A autenticação: em cada pedido, o JwtBearer lê o header "Authorization: Bearer <token>"
+//    e verifica o token. Se estiver tudo certo, as claims passam a ser o "User" do pedido.
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        // Usar os nomes das claims como estão no token ("sub", "role"), sem os trocar pelos nomes longos.
+        options.MapInboundClaims = false;
+
+        // O que se verifica em cada token. Basta uma coisa falhar para o pedido levar 401.
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            // A assinatura, com a chave PÚBLICA: se alguém mudou uma letra do token, não confere.
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = chaves.Publica,
+            // Só RS256: recusa tokens com "alg": "none" ou com outro algoritmo (um truque conhecido).
+            ValidAlgorithms = [SecurityAlgorithms.RsaSha256],
+
+            // Quem o emitiu ("iss") e para quem é ("aud").
+            ValidateIssuer = true,
+            ValidIssuer = opcoesJwt.Emissor,
+            ValidateAudience = true,
+            ValidAudience = opcoesJwt.Audiencia,
+
+            // A validade ("exp"), com a tolerância do appsettings.json (sem isto seriam 5 minutos).
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(opcoesJwt.SegundosTolerancia),
+
+            // Que claims são o nome e os perfis (para User.Identity.Name e para o [Authorize(Roles = ...)]).
+            NameClaimType = NomesClaims.Nome,
+            RoleClaimType = NomesClaims.Role
+        };
+
+        // OnChallenge corre quando um pedido precisa de token e não traz um válido (vai sair um 401).
+        // Deixa na "mochila" do pedido o código e a explicação; o ErrosApi põe-nos no ProblemDetails.
+        options.Events = new JwtBearerEvents
+        {
+            OnChallenge = contexto =>
+            {
+                var (codigo, detalhe) = contexto.AuthenticateFailure switch
+                {
+                    // Não veio token nenhum.
+                    null => (CodigosErro.NaoAutenticado,
+                        "É preciso iniciar sessão: o pedido não traz o header Authorization: Bearer <token>."),
+                    // Veio, e estava bem, mas passou da hora ("exp").
+                    SecurityTokenExpiredException => (CodigosErro.TokenExpirado,
+                        "O token de acesso expirou. Peça um novo com o refresh token (POST /api/auth/renovar)."),
+                    // Veio, mas não se aceita: assinatura que não confere, outro emissor, mal formado...
+                    _ => (CodigosErro.TokenInvalido,
+                        "O token não é válido: foi alterado, não foi emitido por esta API, ou não é para esta aplicação.")
+                };
+                contexto.HttpContext.Items[ErrosApi.ChaveCodigo] = codigo;
+                contexto.HttpContext.Items[ErrosApi.ChaveDetalhe] = detalhe;
+                return Task.CompletedTask;
+            }
+        };
+    });
+
+// 5. A autorização: o que cada um pode fazer ([Authorize], [Authorize(Roles = ...)]).
+builder.Services.AddAuthorization();
+
+// 6. Os nossos serviços de contas e de tokens.
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
 // Os controllers. O fornecedor de metadados faz os erros de validação usarem
 // os nomes do JSON ("precoNoite") em vez dos nomes do C# ("PrecoNoite").
 builder.Services.AddControllers(options =>
@@ -71,10 +160,22 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "RESTfulAPI · MyHotels",
         Version = "v1",
-        Description = "Unidades hoteleiras, alojamentos, categorias, modos de disponibilização, regimes alimentares e características, em JSON. Os erros vêm em ProblemDetails, com um \"codigo\"."
+        Description = "Unidades hoteleiras, alojamentos, categorias, modos de disponibilização, regimes alimentares, características e contas de cliente (com token JWT), em JSON. Os erros vêm em ProblemDetails, com um \"codigo\"."
     });
     var ficheiroXml = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
     options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, ficheiroXml));
+
+    // Etapa 7: o botão Authorize. Cola-se lá o tokenAcesso que o POST /api/auth/entrar devolve,
+    // e o Swagger passa a mandar "Authorization: Bearer <token>" nos pedidos com cadeado.
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Cole aqui o tokenAcesso (só o token, sem a palavra Bearer)."
+    });
+    // O cadeado só nos endpoints que pedem token (ver Autenticacao/CadeadoSwagger.cs).
+    options.OperationFilter<CadeadoSwagger>();
 });
 
 // A partir daqui já não se registam serviços: a aplicação fica montada.
@@ -100,7 +201,11 @@ if (app.Environment.IsDevelopment())
 // Um pedido por http:// é reencaminhado para https://.
 app.UseHttpsRedirection();
 
-// Verifica as permissões ([Authorize]). Ainda não há nenhuma: entram na etapa seguinte.
+// Etapa 7: QUEM és. Lê o token do header Authorization e, se for válido, preenche o User.
+// Tem de vir antes do UseAuthorization: primeiro sabe-se quem é, depois o que pode.
+app.UseAuthentication();
+
+// O QUE podes. Vê o [Authorize] do endpoint: sem token válido → 401; sem o perfil pedido → 403.
 app.UseAuthorization();
 
 // Liga cada pedido ao método do controller certo, pelas rotas ([Route], [HttpGet]...).

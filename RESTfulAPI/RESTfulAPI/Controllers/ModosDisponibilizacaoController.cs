@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using RESTfulAPI.Autenticacao;
 using RESTfulAPI.DTOs;
 using RESTfulAPI.Services;
 
@@ -10,12 +12,18 @@ namespace RESTfulAPI.Controllers;
 /// <summary>Os modos de disponibilização (Listagem e Reserva).</summary>
 [ApiController]
 [Route("api/modos-disponibilizacao")]
+// Etapa 7 (ficha 8, parte B): a classe inteira só para funcionários e administradores: POST, PUT e DELETE.
+// Os GET abrem uma exceção com [AllowAnonymous]: o catálogo é público, qualquer visitante o vê.
+// Assim, um método novo que alguém acrescente fica fechado por omissão, até se decidir o contrário.
+// (Os clientes usam só a aplicação frontend, e só leem o catálogo: RN59.)
+[Authorize(Roles = Perfis.Funcionarios)]
 public class ModosDisponibilizacaoController(IModoDisponibilizacaoService service) : ApiControllerBase
 {
     // GET /api/modos-disponibilizacao → 200 com a lista.
     /// <summary>Lista os modos de disponibilização, pelo nome.</summary>
     /// <response code="200">A lista (pode vir vazia).</response>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<List<ModoDisponibilizacaoDto>>> GetAll()
     {
         return Ok(await service.GetAllAsync());
@@ -27,6 +35,7 @@ public class ModosDisponibilizacaoController(IModoDisponibilizacaoService servic
     /// <response code="200">O modo.</response>
     /// <response code="404">MODO_NAO_ENCONTRADO.</response>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ModoDisponibilizacaoDto>> GetById(int id)
     {

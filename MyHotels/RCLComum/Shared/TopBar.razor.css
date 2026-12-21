@@ -1,4 +1,4 @@
-/* CSS isolado: só se aplica ao TopBar.razor. As cores vêm das variáveis do app.css. */
+﻿/* CSS isolado: só se aplica ao TopBar.razor. As cores vêm das variáveis do app.css. */
 
 .topbar {
     position: sticky;            /* fica visível quando se desce na página */
@@ -101,6 +101,22 @@
     .topbar-registar:hover {
         filter: brightness(1.08);
         color: var(--cor-topo);
+    }
+
+/* Etapa 7: o Sair é um <button> (não um link): tira o aspeto de botão do browser. */
+button.topbar-botao {
+    background-color: transparent;
+    cursor: pointer;
+}
+
+/* "Olá, Ana": o nome a dourado. */
+.topbar-ola {
+    color: var(--cor-dourado);
+    font-weight: 600;
+}
+
+    .topbar-ola:hover {
+        color: var(--cor-dourado);
     }
 
 /* O número ao lado da lista de reserva. */

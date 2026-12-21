@@ -12,9 +12,9 @@ public static class CodigosErro
     public const string DadosInvalidos = "DADOS_INVALIDOS";
     // 400: o corpo do pedido nem sequer é JSON válido.
     public const string JsonInvalido = "JSON_INVALIDO";
-    // 401: falta o login (etapa seguinte).
+    // 401: o pedido não traz token (header Authorization: Bearer ...).
     public const string NaoAutenticado = "NAO_AUTENTICADO";
-    // 403: há login, mas sem permissão (etapa seguinte).
+    // 403: o token é válido, mas o utilizador não tem o perfil que o endpoint pede.
     public const string SemPermissao = "SEM_PERMISSAO";
     // 404: o endereço não existe.
     public const string NaoEncontrado = "NAO_ENCONTRADO";
@@ -69,4 +69,25 @@ public static class CodigosErro
     public const string ImagemDemasiadoGrande = "IMAGEM_DEMASIADO_GRANDE";
     // 409: a base de dados recusou a gravação (raro: dois pedidos ao mesmo tempo, por exemplo).
     public const string GravacaoRecusada = "GRAVACAO_RECUSADA";
+
+    // ---------- Etapa 7: autenticação (ficha 8, parte B) ----------
+    // 401: o token de acesso passou da validade ("exp"). A app pede outro com o refresh token.
+    public const string TokenExpirado = "TOKEN_EXPIRADO";
+    // 401: o token não é válido: foi alterado (a assinatura não confere), não foi emitido por esta API,
+    // ou não é para esta aplicação. Pedir outro não adianta: é preciso entrar outra vez.
+    public const string TokenInvalido = "TOKEN_INVALIDO";
+    // 401: email ou palavra-passe errados (de propósito, não se diz qual dos dois).
+    public const string CredenciaisInvalidas = "CREDENCIAIS_INVALIDAS";
+    // 401: o refresh token já não vale (expirou, já foi usado, ou a sessão foi terminada).
+    public const string SessaoExpirada = "SESSAO_EXPIRADA";
+    // 403: a conta existe, mas ainda não foi aprovada por um funcionário (estado Pendente, RN57 e RN58).
+    public const string ContaPendente = "CONTA_PENDENTE";
+    // 403: a conta foi desativada (estado Inativo, RN57).
+    public const string ContaInativa = "CONTA_INATIVA";
+    // 404: o token é válido, mas a conta já foi apagada.
+    public const string ContaNaoEncontrada = "CONTA_NAO_ENCONTRADA";
+    // 409: já existe uma conta com este email.
+    public const string EmailRepetido = "EMAIL_REPETIDO";
+    // 400: a palavra-passe não cumpre as regras do Identity.
+    public const string PasswordFraca = "PASSWORD_FRACA";
 }

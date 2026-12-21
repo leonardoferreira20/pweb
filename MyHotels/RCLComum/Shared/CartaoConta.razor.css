@@ -1,0 +1,56 @@
+/* O cartão das páginas da conta: branco, ao centro, com a faixa verde em cima.
+   As cores vêm das variáveis do app.css (as mesmas da Gestão de Hotéis). */
+.cartao-conta {
+    max-width: 30rem;
+    margin: 2rem auto;
+    padding: 1.75rem 2rem;
+    border-top: 6px solid var(--cor-primaria);
+    border-radius: var(--raio);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra);
+}
+
+    .cartao-conta.largo {
+        max-width: 44rem;
+    }
+
+.cartao-conta-topo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.25rem;
+    color: var(--cor-primaria);
+}
+
+    .cartao-conta-topo h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        color: var(--cor-primaria-escura);
+    }
+
+.cartao-conta-subtitulo {
+    margin-bottom: 1.25rem;
+    color: var(--cor-texto-secundario);
+}
+
+/* ::deep: os títulos das secções estão no formulário da página (outro componente);
+   sem ::deep, este CSS não lhes chegava. */
+.cartao-conta ::deep .cartao-conta-seccao {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 1.25rem 0 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--cor-divisoria);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--cor-primaria-escura);
+}
+
+/* No telemóvel o cartão ocupa a largura toda. */
+@media (max-width: 640px) {
+    .cartao-conta {
+        margin: 1rem 0;
+        padding: 1.25rem;
+    }
+}

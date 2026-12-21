@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using RESTfulAPI.Autenticacao;
 using RESTfulAPI.Erros;
 using RESTfulAPI.Services;
 
@@ -10,7 +11,13 @@ namespace RESTfulAPI.Controllers;
 // Assim a tradução está escrita uma vez, em vez de repetida em cada método.
 public abstract class ApiControllerBase : ControllerBase
 {
-    // NaoEncontrado → 404, Conflito → 409, Invalido → 400.
+    // Etapa 7: o id de quem fez o pedido, lido do token (a claim "sub").
+    // Só tem valor nos endpoints com [Authorize] (nos outros pode não haver token).
+    // O utilizador vem SEMPRE daqui, nunca do endereço: um /api/contas/{id}
+    // deixava qualquer pessoa ler a conta de outra, só mudando o id no URL.
+    protected string UtilizadorId => User.FindFirst(NomesClaims.Id)?.Value ?? "";
+
+    // NaoEncontrado → 404, Conflito → 409, NaoAutenticado → 401, Proibido → 403, Invalido → 400.
     // protected: só os controllers que herdam desta classe o podem chamar.
     protected ActionResult Erro(Resultado resultado)
     {
@@ -19,11 +26,13 @@ public abstract class ApiControllerBase : ControllerBase
         {
             TipoErro.NaoEncontrado => StatusCodes.Status404NotFound,
             TipoErro.Conflito => StatusCodes.Status409Conflict,
+            TipoErro.NaoAutenticado => StatusCodes.Status401Unauthorized,
+            TipoErro.Proibido => StatusCodes.Status403Forbidden,
             _ => StatusCodes.Status400BadRequest
         };
 
         // O código específico do Service (ex.: "ALOJAMENTO_NOME_REPETIDO") fica no pedido,
-        // para o ErrosApi o pôr na resposta (e, com o Extra de logging, no log).
+        // para o ErrosApi o pôr na resposta (e no log).
         HttpContext.Items[ErrosApi.ChaveCodigo] = resultado.Codigo;
 
         // Problem() cria a resposta em ProblemDetails, com a mensagem do Service no "detail".

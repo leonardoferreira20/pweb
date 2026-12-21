@@ -1,4 +1,6 @@
+﻿using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.Logging;
+using MyHotelsMAUI.Sessao;
 using RCLAPI;
 using RCLAPI.Servicos;
 using RCLComum.Servicos;
@@ -39,6 +41,23 @@ public static class MauiProgram
 		builder.Services.AddScoped<IListaReservaEstado, ListaReservaLocal>();
 
 		builder.Services.AddScoped<INotificacoes, ServicoNotificacoes>();
+
+		// ---------- Etapa 7 (ficha 8, parte B): a sessão no MAUI ----------
+		// Sem servidor do frontend: a app fala diretamente com a API e guarda os tokens no SecureStorage.
+
+		// Os pedidos de /api/auth (registar, entrar, renovar, sair) e "a minha conta" (com token).
+		builder.Services.AddScoped<IAutenticacaoApi, AutenticacaoApi>();
+		builder.Services.AddScoped<IContaApi, ContaApi>();
+
+		// A sessão: um só objeto, pedido por dois nomes. A página Entrar pede SessaoMaui (para o EntrarAsync);
+		// o ApiClienteBase e o TopBar pedem ISessaoUtilizador. As duas linhas dão o MESMO objeto.
+		builder.Services.AddScoped<SessaoMaui>();
+		builder.Services.AddScoped<ISessaoUtilizador>(servicos => servicos.GetRequiredService<SessaoMaui>());
+
+		// Quem é o utilizador, para o <AuthorizeView> (na Web, o ASP.NET Core já traz um; aqui é o nosso).
+		builder.Services.AddScoped<AuthenticationStateProvider, EstadoAutenticacaoMaui>();
+		builder.Services.AddAuthorizationCore();
+		builder.Services.AddCascadingAuthenticationState();
 
 #if DEBUG
 		builder.Services.AddBlazorWebViewDeveloperTools();

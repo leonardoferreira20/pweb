@@ -13,11 +13,11 @@
     @* O ícone do separador do browser: o símbolo do MyHotels (RCLComum). *@
     <link rel="icon" type="image/png" href="_content/RCLComum/favicon.png" />
 
-    <HeadOutlet @rendermode="semPrerender" />
+    <HeadOutlet @rendermode="ModoDaPagina" />
 </head>
 
 <body>
-    <Routes @rendermode="semPrerender" />
+    <Routes @rendermode="ModoDaPagina" />
     <script src="_framework/blazor.web.js"></script>
 </body>
 
@@ -30,4 +30,13 @@
     // lista de reserva de quem não tem conta fica no localStorage do browser.
     // Sem prerender, a página só é desenhada quando o browser já está ligado.
     private static readonly IComponentRenderMode semPrerender = new InteractiveServerRenderMode(prerender: false);
+
+    // Etapa 7: o pedido HTTP que está a ser respondido (aqui há sempre: o App.razor nunca é interativo).
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    // Todas as páginas são interativas, menos a Entrar: essa tem de responder a um POST normal para
+    // poder criar o cookie (ver Pages/Conta/Entrar.razor). null quer dizer "sem interatividade".
+    // É o mesmo que a Gestão de Hotéis faz com as páginas /Account.
+    private IComponentRenderMode? ModoDaPagina =>
+        HttpContext.Request.Path.StartsWithSegments("/conta/entrar") ? null : semPrerender;
 }

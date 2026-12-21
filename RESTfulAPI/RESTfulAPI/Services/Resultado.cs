@@ -12,7 +12,11 @@ public enum TipoErro
     // Os dados não servem (por exemplo, uma categoria que não existe) → 400.
     Invalido,
     // Choca com os dados que já existem (nome repetido, categoria com alojamentos) → 409.
-    Conflito
+    Conflito,
+    // Etapa 7: não se sabe quem é (palavra-passe errada, refresh token que já não vale) → 401.
+    NaoAutenticado,
+    // Etapa 7: sabe-se quem é, mas não pode (conta Pendente ou Inativa) → 403.
+    Proibido
 }
 
 // O resultado de uma operação sem valor de retorno (PUT, DELETE).
@@ -36,6 +40,8 @@ public class Resultado
     public static Resultado NaoEncontrado(string codigo, string mensagem) => new() { Erro = TipoErro.NaoEncontrado, Codigo = codigo, Mensagem = mensagem };
     public static Resultado Invalido(string codigo, string mensagem) => new() { Erro = TipoErro.Invalido, Codigo = codigo, Mensagem = mensagem };
     public static Resultado Conflito(string codigo, string mensagem) => new() { Erro = TipoErro.Conflito, Codigo = codigo, Mensagem = mensagem };
+    public static Resultado NaoAutenticado(string codigo, string mensagem) => new() { Erro = TipoErro.NaoAutenticado, Codigo = codigo, Mensagem = mensagem };
+    public static Resultado Proibido(string codigo, string mensagem) => new() { Erro = TipoErro.Proibido, Codigo = codigo, Mensagem = mensagem };
 }
 
 // O resultado de uma operação que devolve um valor (GET, POST): o DTO, se correu bem.
@@ -52,4 +58,6 @@ public class Resultado<T> : Resultado
     public static new Resultado<T> NaoEncontrado(string codigo, string mensagem) => new() { Erro = TipoErro.NaoEncontrado, Codigo = codigo, Mensagem = mensagem };
     public static new Resultado<T> Invalido(string codigo, string mensagem) => new() { Erro = TipoErro.Invalido, Codigo = codigo, Mensagem = mensagem };
     public static new Resultado<T> Conflito(string codigo, string mensagem) => new() { Erro = TipoErro.Conflito, Codigo = codigo, Mensagem = mensagem };
+    public static new Resultado<T> NaoAutenticado(string codigo, string mensagem) => new() { Erro = TipoErro.NaoAutenticado, Codigo = codigo, Mensagem = mensagem };
+    public static new Resultado<T> Proibido(string codigo, string mensagem) => new() { Erro = TipoErro.Proibido, Codigo = codigo, Mensagem = mensagem };
 }

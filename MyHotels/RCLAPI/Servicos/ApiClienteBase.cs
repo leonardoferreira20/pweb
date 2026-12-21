@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -12,33 +13,58 @@ namespace RCLAPI.Servicos;
 //   demorou demasiado  → Falha SEM_RESPOSTA.
 // Assim, nenhuma exceção chega às páginas.
 // abstract: não se usa sozinha; os serviços herdam dela.
-public abstract class ApiClienteBase(IHttpClientFactory fabrica)
+//
+// Etapa 7 (ficha 8, parte B): os serviços que precisam de sessão ("a minha conta" e, na Etapa 8,
+// as reservas) passam também a ISessaoUtilizador. Com ela, esta classe:
+//   1. junta o token a cada pedido: "Authorization: Bearer eyJ...";
+//   2. se a API responder 401 (o token expirou), pede um par novo à sessão e repete o pedido, UMA vez;
+//   3. se não for possível renovar, devolve "A sessão terminou. Entre outra vez."
+// Os serviços do catálogo (hotéis, alojamentos, categorias) não passam a sessão: o catálogo é público.
+// (ISessaoUtilizador? sessao = null): o "= null" deixa os serviços sem sessão como estavam.
+public abstract class ApiClienteBase(IHttpClientFactory fabrica, ISessaoUtilizador? sessao = null)
 {
     // GET: devolve os dados (T) lidos do JSON da resposta.
     protected Task<ResultadoApi<T>> GetAsync<T>(string endereco) =>
-        EnviarAsync<T>(new HttpRequestMessage(HttpMethod.Get, endereco));
+        EnviarAsync<T>(() => new HttpRequestMessage(HttpMethod.Get, endereco));
+
+    // POST, PUT e DELETE (Etapa 7). O corpo, se houver, vai em JSON.
+    // JsonContent.Create: converte o objeto em JSON, com as regras da Web ("Nome" → "nome").
+    protected Task<ResultadoApi<T>> PostAsync<T>(string endereco, object? corpo) =>
+        EnviarAsync<T>(() => new HttpRequestMessage(HttpMethod.Post, endereco) { Content = JsonContent.Create(corpo) });
+
+    protected Task<ResultadoApi<T>> PutAsync<T>(string endereco, object? corpo) =>
+        EnviarAsync<T>(() => new HttpRequestMessage(HttpMethod.Put, endereco) { Content = JsonContent.Create(corpo) });
+
+    protected Task<ResultadoApi<T>> DeleteAsync<T>(string endereco) =>
+        EnviarAsync<T>(() => new HttpRequestMessage(HttpMethod.Delete, endereco));
 
     // O coração da classe: envia um pedido e traduz a resposta.
-    // Na Etapa 7 é aqui que se acrescenta o token (Authorization: Bearer ...), uma vez para todos os serviços.
-    protected async Task<ResultadoApi<T>> EnviarAsync<T>(HttpRequestMessage pedido)
+    // Recebe uma "receita" do pedido (Func<HttpRequestMessage>) e não o pedido já feito:
+    // um HttpRequestMessage só se pode enviar uma vez, e depois de renovar o token é preciso outro igual.
+    protected async Task<ResultadoApi<T>> EnviarAsync<T>(Func<HttpRequestMessage> criarPedido)
     {
         // O HttpClient com o endereço da API e o header do Dev Tunnel (registado no Program.cs / MauiProgram.cs).
         var http = fabrica.CreateClient(AppConfig.ApiClientName);
 
         try
         {
-            using var resposta = await http.SendAsync(pedido);
+            // 1. Com sessão iniciada, o pedido leva o token de acesso.
+            var token = sessao is null ? null : await sessao.ObterTokenAsync();
+            using var resposta = await EnviarComTokenAsync(http, criarPedido, token);
 
-            if (!resposta.IsSuccessStatusCode)
-                return await FalhaDaRespostaAsync<T>(resposta);
+            // 2. 401 num pedido que levava token: o token expirou (TOKEN_EXPIRADO) ou deixou de valer.
+            //    A sessão pede um par novo à API (com o refresh token) e o pedido repete-se, uma vez.
+            if (resposta.StatusCode == HttpStatusCode.Unauthorized && sessao is not null && token is not null)
+            {
+                var renovacao = await sessao.RenovarAsync(token);
+                if (!renovacao.Sucesso)
+                    return ResultadoApi<T>.Falha(renovacao.Codigo!, renovacao.Mensagem!);
 
-            // 204 No Content: correu bem, mas não há corpo para ler.
-            if (resposta.StatusCode == HttpStatusCode.NoContent)
-                return ResultadoApi<T>.Ok(default!);
+                using var repetida = await EnviarComTokenAsync(http, criarPedido, await sessao.ObterTokenAsync());
+                return await LerRespostaAsync<T>(repetida);
+            }
 
-            // ReadFromJsonAsync: lê o JSON para um T. Usa as regras da Web: "nome" no JSON → Nome no C#.
-            var dados = await resposta.Content.ReadFromJsonAsync<T>();
-            return ResultadoApi<T>.Ok(dados!);
+            return await LerRespostaAsync<T>(resposta);
         }
         catch (HttpRequestException)
         {
@@ -57,6 +83,30 @@ public abstract class ApiClienteBase(IHttpClientFactory fabrica)
         }
     }
 
+    // Cria o pedido a partir da receita e, se houver token, junta o header Authorization.
+    private static Task<HttpResponseMessage> EnviarComTokenAsync(HttpClient http, Func<HttpRequestMessage> criarPedido, string? token)
+    {
+        var pedido = criarPedido();
+        if (token is not null)
+            pedido.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return http.SendAsync(pedido);
+    }
+
+    // A resposta (de sucesso ou de erro) traduzida num ResultadoApi.
+    private static async Task<ResultadoApi<T>> LerRespostaAsync<T>(HttpResponseMessage resposta)
+    {
+        if (!resposta.IsSuccessStatusCode)
+            return await FalhaDaRespostaAsync<T>(resposta);
+
+        // 204 No Content: correu bem, mas não há corpo para ler.
+        if (resposta.StatusCode == HttpStatusCode.NoContent)
+            return ResultadoApi<T>.Ok(default!);
+
+        // ReadFromJsonAsync: lê o JSON para um T. Usa as regras da Web: "nome" no JSON → Nome no C#.
+        var dados = await resposta.Content.ReadFromJsonAsync<T>();
+        return ResultadoApi<T>.Ok(dados!);
+    }
+
     // Uma resposta de erro da API: lê o ProblemDetails e fica com o "codigo" e o "detail".
     private static async Task<ResultadoApi<T>> FalhaDaRespostaAsync<T>(HttpResponseMessage resposta)
     {
@@ -72,7 +122,14 @@ public abstract class ApiClienteBase(IHttpClientFactory fabrica)
 
         // Sem "codigo" (não era a nossa API a responder): um código a partir do status.
         var codigo = erro?.Codigo ?? CodigoDoStatus(resposta.StatusCode);
-        return ResultadoApi<T>.Falha(codigo, MensagensErro.Traduzir(codigo, erro?.Detail));
+
+        // Etapa 7: num 400 de validação, as frases de cada campo ("errors": { "nif": ["O NIF é inválido."] })
+        // explicam melhor do que o "detail" geral ("Corrija os campos assinalados...").
+        var detalhe = erro?.Errors is { Count: > 0 } erros
+            ? string.Join(" ", erros.Values.SelectMany(frases => frases))
+            : erro?.Detail;
+
+        return ResultadoApi<T>.Falha(codigo, MensagensErro.Traduzir(codigo, detalhe));
     }
 
     private static ResultadoApi<T> Falha<T>(string codigo) =>
@@ -92,5 +149,6 @@ public abstract class ApiClienteBase(IHttpClientFactory fabrica)
     {
         public string? Codigo { get; set; }
         public string? Detail { get; set; }
+        public Dictionary<string, string[]>? Errors { get; set; }
     }
 }
