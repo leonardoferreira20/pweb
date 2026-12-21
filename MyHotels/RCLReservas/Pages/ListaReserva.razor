@@ -1,0 +1,179 @@
+@page "/lista-reserva"
+@* A lista de reserva (na ficha 8: o Carrinho). Funciona SEM conta: fica guardada no dispositivo.
+   Mostra a unidade hoteleira, cada alojamento com as unidades (− +), o preço por noite,
+   e os botões para tirar um alojamento ou esvaziar a lista (com confirmação).
+   Ao abrir, a lista é comparada com a API: se um alojamento deixou de se poder reservar
+   ou tem menos unidades, a lista é corrigida e aparece o aviso (RN96, RN97).
+   "Finalizar reserva" exige sessão iniciada como Cliente (RN67): chega nas Etapas 7 e 8. *@
+@implements IDisposable
+@inject IListaReservaEstado Lista
+@inject INotificacoes Notificacoes
+
+<PageTitle>Lista de reserva · @Empresa.Nome</PageTitle>
+
+<Voltar Texto="Continuar a escolher" />
+
+<h1 class="lista-titulo">
+    <Icone Nome="lista-reserva" Tamanho="30" Titulo="" /> Lista de reserva
+</h1>
+
+@if (erro is not null)
+{
+    <ErroApi Mensagem="@erro" AoTentar="CarregarAsync" />
+}
+else if (detalhe is null)
+{
+    <Carregando Texto="A preparar a sua lista..." />
+}
+else
+{
+    @foreach (var aviso in detalhe.Avisos)
+    {
+        <div class="alert alert-warning" role="alert">@aviso</div>
+    }
+
+    @if (detalhe.Itens.Count == 0)
+    {
+        <div class="lista-vazia caixa">
+            <Icone Nome="lista-reserva-vazia" Tamanho="56" Titulo="" />
+            <p>A sua lista de reserva está vazia.</p>
+            <a class="btn btn-primary" href="">Escolher alojamentos</a>
+        </div>
+    }
+    else
+    {
+        <div class="lista">
+            <section class="caixa lista-itens">
+                <p class="lista-hotel">
+                    <Icone Nome="hotel" Tamanho="20" Titulo="" />
+                    <a href="hotel/@Lista.Hotel?.Id">@Lista.Hotel?.Nome</a>
+                </p>
+
+                @foreach (var item in detalhe.Itens)
+                {
+                    <article @key="item.Alojamento.Id" class="lista-item">
+                        <a class="lista-item-imagem" href="alojamento/@item.Alojamento.Id">
+                            <Imagem Bytes="item.Alojamento.Imagem" Alt="@item.Alojamento.Nome" />
+                        </a>
+                        <div class="lista-item-texto">
+                            <a class="lista-item-nome" href="alojamento/@item.Alojamento.Id">@item.Alojamento.Nome</a>
+                            <span class="texto-secundario small">
+                                <Preco Valor="item.Alojamento.PrecoNoite" /> por unidade · até @item.Alojamento.Capacidade pessoas
+                            </span>
+                        </div>
+                        <SeletorQuantidade Valor="item.Quantidade" Maximo="IListaReservaEstado.Maximo(item.Alojamento)"
+                                           ValorChanged="q => MudarAsync(item, q)" />
+                        <Preco Classe="lista-item-subtotal" Valor="item.PorNoite" />
+                        <button type="button" class="botao-redondo" title="Tirar da lista" @onclick="() => aRemover = item">
+                            <Icone Nome="apagar" Tamanho="20" Titulo="Tirar da lista" />
+                        </button>
+                    </article>
+                }
+
+                <div class="lista-esvaziar">
+                    <button type="button" class="btn btn-link text-danger" @onclick="() => esvaziar = true">Esvaziar a lista</button>
+                </div>
+            </section>
+
+            <aside class="caixa lista-resumo">
+                <h2>Resumo</h2>
+                <dl>
+                    <dt>Alojamentos</dt>
+                    <dd>@detalhe.Itens.Count</dd>
+                    <dt>Unidades</dt>
+                    <dd>@detalhe.Itens.Sum(i => i.Quantidade)</dd>
+                    <dt>Até</dt>
+                    <dd>@detalhe.Itens.Sum(i => i.Quantidade * i.Alojamento.Capacidade) pessoas</dd>
+                </dl>
+                <p class="lista-total">
+                    <span>Por noite</span>
+                    <Preco Valor="detalhe.PorNoite" />
+                </p>
+                <p class="small texto-secundario">
+                    Sem refeições e sem campanhas. As datas, os regimes alimentares, o número de hóspedes
+                    e a disponibilidade escolhem-se ao finalizar a reserva.
+                </p>
+                @* RN67: finalizar exige sessão iniciada como Cliente (Etapa 7: entrar; Etapa 8: reservar e pagar). *@
+                <button type="button" class="btn btn-primary w-100 btn-icone justify-content-center" disabled
+                        title="Entre como cliente para finalizar a reserva">
+                    <Icone Nome="reservar" Tamanho="20" Titulo="" /> Finalizar reserva
+                </button>
+                <p class="small texto-secundario mt-2 mb-0">
+                    Para finalizar, <a href="conta/entrar">entre</a> ou <a href="conta/registar">registe-se</a> como cliente.
+                </p>
+            </aside>
+        </div>
+    }
+}
+
+<ModalConfirmacao Aberto="@(aRemover is not null)" Titulo="Tirar da lista"
+                  Mensagem="@($"Tirar {aRemover?.Alojamento.Nome} da lista de reserva?")" TextoConfirmar="Tirar"
+                  AoConfirmar="RemoverAsync" AoCancelar="() => aRemover = null" />
+
+<ModalConfirmacao Aberto="esvaziar" Titulo="Esvaziar a lista"
+                  Mensagem="Tirar todos os alojamentos da lista de reserva?" TextoConfirmar="Esvaziar"
+                  AoConfirmar="EsvaziarAsync" AoCancelar="() => esvaziar = false" />
+
+@code {
+    private ListaDetalhe? detalhe;
+    private string? erro;
+
+    // O alojamento que se pediu para tirar (abre o modal de confirmação) e o pedido de esvaziar.
+    private ItemLista? aRemover;
+    private bool esvaziar;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Se a lista mudar noutro sítio (por exemplo, noutra parte da página), volta a desenhar.
+        Lista.Mudou += Atualizar;
+        await CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        erro = null;
+        detalhe = null;
+
+        var resultado = await Lista.ObterDetalheAsync();
+        if (resultado.Sucesso)
+            detalhe = resultado.Dados;
+        else
+            erro = resultado.Mensagem;
+    }
+
+    // O − ou o + de uma linha: guarda já a nova quantidade.
+    private async Task MudarAsync(ItemLista item, int quantidade)
+    {
+        var resultado = await Lista.DefinirAsync(item.Alojamento, quantidade);
+        if (!resultado.Sucesso)
+        {
+            Notificacoes.Erro(resultado.Mensagem!);
+            return;
+        }
+
+        // Troca a linha por uma nova (o record é imutável: "with" faz uma cópia com a quantidade nova).
+        var itens = detalhe!.Itens.Select(i => i.Alojamento.Id == item.Alojamento.Id ? i with { Quantidade = quantidade } : i).ToList();
+        detalhe = detalhe with { Itens = itens };
+    }
+
+    private async Task RemoverAsync()
+    {
+        var item = aRemover!;
+        aRemover = null;
+        await Lista.RemoverAsync(item.Alojamento.Id);
+        detalhe = detalhe! with { Itens = detalhe.Itens.Where(i => i.Alojamento.Id != item.Alojamento.Id).ToList(), Avisos = [] };
+        Notificacoes.Sucesso($"{item.Alojamento.Nome} saiu da lista de reserva.");
+    }
+
+    private async Task EsvaziarAsync()
+    {
+        esvaziar = false;
+        await Lista.EsvaziarAsync();
+        detalhe = new ListaDetalhe([], []);
+        Notificacoes.Info("A lista de reserva foi esvaziada.");
+    }
+
+    private void Atualizar() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Lista.Mudou -= Atualizar;
+}

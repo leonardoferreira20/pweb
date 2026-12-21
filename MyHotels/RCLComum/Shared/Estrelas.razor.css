@@ -1,0 +1,6 @@
+.estrelas {
+    display: inline-flex;
+    gap: 1px;
+    color: #C9922F;             /* um dourado mais escuro, para se ver bem em fundo branco */
+    vertical-align: middle;
+}

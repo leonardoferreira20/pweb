@@ -1,0 +1,34 @@
+.detalhe-rapido {
+    display: grid;
+    grid-template-columns: 14rem 1fr;
+    gap: 1rem;
+    align-items: start;
+}
+
+.detalhe-rapido-imagem {
+    height: 10rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.detalhe-rapido-dados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-bottom: 0;
+}
+
+    .detalhe-rapido-dados span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+.detalhe-rapido-titulo {
+    margin: 1.1rem 0 0.5rem;
+    font-size: 1.05rem;
+}
+
+@media (max-width: 640px) {
+    .detalhe-rapido { grid-template-columns: 1fr; }
+}

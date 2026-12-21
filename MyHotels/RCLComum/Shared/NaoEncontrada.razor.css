@@ -1,0 +1,15 @@
+.nao-encontrada {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 30rem;
+    margin: 2rem auto;
+    padding: 2.5rem 1rem;
+    color: var(--cor-texto-secundario);
+    text-align: center;
+}
+
+    .nao-encontrada h1 {
+        color: var(--cor-texto);
+    }

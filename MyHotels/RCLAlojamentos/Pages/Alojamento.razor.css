@@ -1,0 +1,57 @@
+/* A fotografia à esquerda e o texto à direita; no telemóvel, um por baixo do outro. */
+.alojamento {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1rem;
+    border-radius: var(--raio);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra);
+}
+
+.alojamento-imagem {
+    min-height: 18rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.alojamento-preco {
+    font-size: 1.3rem;
+}
+
+.alojamento-dados {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+    .alojamento-dados li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0;
+        color: var(--cor-texto-secundario);
+    }
+
+.alojamento-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* Características e regimes: duas caixas lado a lado. */
+.alojamento-extra {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+    .alojamento-extra h2 {
+        font-size: 1.15rem;
+    }
+
+@media (max-width: 800px) {
+    .alojamento, .alojamento-extra { grid-template-columns: 1fr; }
+    .alojamento-imagem { min-height: 13rem; }
+}

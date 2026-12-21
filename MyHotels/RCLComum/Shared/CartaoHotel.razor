@@ -1,0 +1,39 @@
+@* O cartão de uma unidade hoteleira, no 1.º friso da Home: a fotografia, o nome, as estrelas,
+   o tipo e a localidade.
+   É um componente "de apresentação": recebe o hotel e desenha-o. Não fala com a API.
+   Clicar no cartão ESCOLHE o hotel (a Home mostra os alojamentos dele no 2.º friso);
+   a lupa abre a página do hotel. *@
+<article class="cartao-hotel @(Escolhido ? "escolhido" : "")">
+    <button type="button" class="cartao-hotel-escolher" @onclick="AoEscolher" aria-pressed="@(Escolhido ? "true" : "false")"
+            title="Ver os alojamentos do @Hotel.Nome">
+        <span class="cartao-hotel-imagem">
+            <Imagem Bytes="Hotel.Imagem" Alt="@Hotel.Nome" />
+            <span class="etiqueta cartao-hotel-tipo">
+                <Icone Nome="@(Hotel.Tipo == "Aparthotel" ? "aparthotel" : "hotel")" Tamanho="14" Titulo="" />
+                @Hotel.Tipo
+            </span>
+        </span>
+        <span class="cartao-hotel-texto">
+            <span class="cartao-hotel-nome">@Hotel.Nome</span>
+            <Estrelas Numero="Hotel.Estrelas" />
+            <span class="cartao-hotel-local texto-secundario">
+                <Icone Nome="localizacao" Tamanho="14" Titulo="" />
+                @Hotel.Morada.Localidade
+            </span>
+        </span>
+    </button>
+
+    <a class="botao-redondo cartao-hotel-lupa" href="hotel/@Hotel.Id" title="Ver a página do @Hotel.Nome">
+        <Icone Nome="pesquisar" Tamanho="18" Titulo="Ver o hotel" />
+    </a>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public HotelDto Hotel { get; set; } = default!;
+
+    // É o hotel escolhido no friso? (fica realçado)
+    [Parameter] public bool Escolhido { get; set; }
+
+    // O que fazer quando o cliente clica no cartão (a Home muda o 2.º friso).
+    [Parameter] public EventCallback AoEscolher { get; set; }
+}

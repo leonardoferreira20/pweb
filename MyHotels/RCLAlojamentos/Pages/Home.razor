@@ -1,0 +1,129 @@
+@page "/"
+@* A página inicial: os "frisos deslizantes" do enunciado (ponto 7) e o alojamento em destaque.
+   1.º friso: as unidades hoteleiras. Escolher uma muda o 2.º friso.
+   2.º friso: os alojamentos da unidade escolhida (com ⓘ e "juntar à lista de reserva").
+   3.º friso: as categorias (cada uma leva aos seus alojamentos).
+   No fundo: um alojamento em destaque, escolhido ao acaso entre os ativos (RN13).
+   Está na RCLAlojamentos, por isso é a MESMA página na Web e no MAUI.
+   Só a página fala com a API (pelas interfaces); os componentes só recebem dados. *@
+@inject IHoteisApi HoteisApi
+@inject IAlojamentosApi AlojamentosApi
+@inject ICategoriasApi CategoriasApi
+
+<PageTitle>@Empresa.Nome</PageTitle>
+
+@if (erro is not null)
+{
+    <ErroApi Mensagem="@erro" AoTentar="CarregarAsync" />
+}
+else if (hoteis is null || categorias is null || porHotel is null)
+{
+    <Carregando Texto="A abrir o MyHotels..." />
+}
+else
+{
+    @* 1.º friso: as unidades hoteleiras. *@
+    <Carrossel Itens="hoteis" Titulo="Os nossos hotéis e aparthotéis">
+        <ItemTemplate Context="hotel">
+            <CartaoHotel Hotel="hotel" Escolhido="@(hotel.Id == escolhido?.Id)" AoEscolher="() => Escolher(hotel)" />
+        </ItemTemplate>
+        <Vazio>
+            <p class="texto-secundario">Ainda não há unidades hoteleiras disponíveis. Volte mais tarde.</p>
+        </Vazio>
+    </Carrossel>
+
+    @* 2.º friso: os alojamentos da unidade escolhida. *@
+    @if (escolhido is not null)
+    {
+        <Carrossel Itens="alojamentosEscolhido" Titulo="@($"Alojamentos do {escolhido.Nome}")" MostrarIndicadores="true">
+            <Cabecalho>
+                <a href="hotel/@escolhido.Id" class="small">Ver o hotel</a>
+            </Cabecalho>
+            <ItemTemplate Context="alojamento">
+                <CartaoAlojamento Alojamento="alojamento" MostrarHotel="false" />
+            </ItemTemplate>
+            <Vazio>
+                <p class="texto-secundario">Este hotel ainda não tem alojamentos disponíveis.</p>
+            </Vazio>
+        </Carrossel>
+    }
+
+    @* 3.º friso: as categorias. *@
+    <Carrossel Itens="categorias" Titulo="Procurar por tipo de alojamento">
+        <Cabecalho>
+            <a href="alojamentos" class="small">Todos os alojamentos</a>
+        </Cabecalho>
+        <ItemTemplate Context="categoria">
+            <CartaoCategoria Categoria="categoria" />
+        </ItemTemplate>
+    </Carrossel>
+
+    @if (destaque is not null)
+    {
+        <Destaque Alojamento="destaque" Hotel="@hoteis.FirstOrDefault(h => h.Id == destaque.Hotel.Id)" />
+    }
+}
+
+@code {
+    private List<HotelDto>? hoteis;
+    private List<CategoriaDto>? categorias;
+
+    // Os alojamentos, já separados por hotel (id do hotel → os seus alojamentos).
+    // Assim, escolher outro hotel no 1.º friso não faz outro pedido à API.
+    private Dictionary<int, List<AlojamentoDto>>? porHotel;
+
+    private HotelDto? escolhido;
+    private List<AlojamentoDto> alojamentosEscolhido = [];
+    private AlojamentoDto? destaque;
+    private string? erro;
+
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    private async Task CarregarAsync()
+    {
+        erro = null;
+        hoteis = null;
+        categorias = null;
+        porHotel = null;
+
+        // Os três pedidos ao mesmo tempo: arrancam os três, e só depois se espera por eles.
+        // (Um a seguir ao outro demorava a soma dos três tempos.)
+        var pedidoHoteis = HoteisApi.ObterTodosAsync();
+        var pedidoAlojamentos = AlojamentosApi.ObterTodosAsync();
+        var pedidoCategorias = CategoriasApi.ObterTodasAsync();
+        await Task.WhenAll(pedidoHoteis, pedidoAlojamentos, pedidoCategorias);
+
+        var rHoteis = pedidoHoteis.Result;
+        var rAlojamentos = pedidoAlojamentos.Result;
+        var rCategorias = pedidoCategorias.Result;
+
+        // O primeiro que falhou dá a mensagem (já em português, do catálogo MensagensErro).
+        var falhou = new ResultadoApi[] { rHoteis, rAlojamentos, rCategorias }.FirstOrDefault(r => !r.Sucesso);
+        if (falhou is not null)
+        {
+            erro = falhou.Mensagem;
+            return;
+        }
+
+        var alojamentos = rAlojamentos.Dados!;
+        porHotel = alojamentos.GroupBy(a => a.Hotel.Id).ToDictionary(g => g.Key, g => g.ToList());
+        hoteis = rHoteis.Dados!;
+        categorias = rCategorias.Dados!;
+
+        // Começa com o primeiro hotel que tem alojamentos (para o 2.º friso não abrir vazio).
+        var primeiro = hoteis.FirstOrDefault(h => porHotel.ContainsKey(h.Id)) ?? hoteis.FirstOrDefault();
+        if (primeiro is not null)
+            Escolher(primeiro);
+
+        // RN13: o destaque é sorteado entre TODOS os alojamentos ativos (a API só manda os ativos).
+        // Random.Shared: o gerador de números ao acaso do .NET, pronto a usar.
+        destaque = alojamentos.Count == 0 ? null : alojamentos[Random.Shared.Next(alojamentos.Count)];
+    }
+
+    // Clicar num hotel do 1.º friso: o 2.º friso passa a mostrar os alojamentos dele.
+    private void Escolher(HotelDto hotel)
+    {
+        escolhido = hotel;
+        alojamentosEscolhido = porHotel!.GetValueOrDefault(hotel.Id) ?? [];
+    }
+}

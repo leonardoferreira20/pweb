@@ -1,17 +1,13 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+@* O layout da versão MAUI: o mesmo da Web, com as mesmas peças da RCLComum. *@
+<div class="montra">
+    <TopBar />
 
-    <main>
-        <div class="top-row px-4">
-            <span>MyHotels: reservas de alojamento</span>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
+    <main class="montra-conteudo">
+        @Body
     </main>
 </div>
+
+@* As notificações (sucesso, erro, aviso), por cima de tudo, no canto do ecrã. *@
+<Notificacoes />

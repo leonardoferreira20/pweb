@@ -1,0 +1,20 @@
+/* Em "pílulas", lado a lado, que passam para a linha seguinte quando não cabem. */
+.caracteristicas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+    .caracteristicas li {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.3rem 0.7rem;
+        border-radius: 2rem;
+        background-color: var(--cor-realce);
+        color: var(--cor-primaria-escura);
+        font-size: 0.9rem;
+    }

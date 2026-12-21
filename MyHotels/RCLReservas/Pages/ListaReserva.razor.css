@@ -1,0 +1,115 @@
+.lista-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Os alojamentos à esquerda e o resumo à direita; no telemóvel, um por baixo do outro. */
+.lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 1rem;
+    align-items: start;
+}
+
+.lista-hotel {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    color: var(--cor-primaria);
+}
+
+.lista-item {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) auto 7rem auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--cor-divisoria);
+}
+
+.lista-item-imagem {
+    height: 4.5rem;
+    border-radius: 0.4rem;
+    overflow: hidden;
+}
+
+.lista-item-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.lista-item-nome {
+    font-weight: 700;
+    color: var(--cor-texto);
+    text-decoration: none;
+}
+
+::deep .lista-item-subtotal {
+    text-align: right;
+}
+
+.lista-esvaziar {
+    border-top: 1px solid var(--cor-divisoria);
+    padding-top: 0.5rem;
+    text-align: right;
+}
+
+/* O resumo fica à vista quando se desce na página (por baixo da barra de topo). */
+.lista-resumo {
+    position: sticky;
+    top: calc(var(--altura-topo) + 1rem);
+}
+
+    .lista-resumo h2 {
+        font-size: 1.2rem;
+    }
+
+    .lista-resumo dl {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.25rem 1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .lista-resumo dd {
+        margin: 0;
+        text-align: right;
+        font-weight: 600;
+    }
+
+.lista-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--cor-divisoria);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.lista-vazia {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1rem;
+    color: var(--cor-texto-secundario);
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .lista { grid-template-columns: 1fr; }
+    .lista-resumo { position: static; }
+}
+
+/* Telemóvel: a imagem e o texto em cima; as unidades, o preço e o lixo por baixo. */
+@media (max-width: 560px) {
+    .lista-item {
+        grid-template-columns: 5rem minmax(0, 1fr) auto;
+    }
+
+    .lista-item-imagem { height: 4rem; }
+}

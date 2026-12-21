@@ -1,0 +1,21 @@
+.juntar {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 1rem;
+    align-items: start;
+}
+
+.juntar-imagem {
+    height: 8rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.juntar-subtotal {
+    margin: 0.75rem 0 0.5rem;
+    font-weight: 700;
+}
+
+@media (max-width: 480px) {
+    .juntar { grid-template-columns: 1fr; }
+}

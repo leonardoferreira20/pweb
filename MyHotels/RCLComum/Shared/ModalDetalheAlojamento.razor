@@ -1,0 +1,37 @@
+@* O detalhe rápido de um alojamento, num modal (botão ⓘ dos cartões):
+   fotografia, descrição, capacidade, unidades, características e regimes com o preço.
+   Não fala com a API: o cartão já tem o alojamento completo. *@
+<Modal Titulo="@Alojamento.Nome" Aberto="Aberto" AoFechar="AoFechar" Largo="true">
+    <ChildContent>
+        <div class="detalhe-rapido">
+            <div class="detalhe-rapido-imagem">
+                <Imagem Bytes="Alojamento.Imagem" Alt="@Alojamento.Nome" />
+            </div>
+            <div>
+                <p class="mb-1"><a href="hotel/@Alojamento.Hotel.Id">@Alojamento.Hotel.Nome</a> · @Alojamento.Categoria.Nome</p>
+                <p class="mb-2"><Preco Valor="Alojamento.PrecoNoite" /></p>
+                <p>@Alojamento.Descricao</p>
+                <p class="detalhe-rapido-dados texto-secundario">
+                    <span><Icone Nome="capacidade" Tamanho="18" Titulo="" /> Até @Alojamento.Capacidade pessoas por unidade</span>
+                    <span><Icone Nome="unidades" Tamanho="18" Titulo="" /> @Empresa.Unidades(Alojamento.NumUnidades)</span>
+                </p>
+            </div>
+        </div>
+
+        <h3 class="detalhe-rapido-titulo">Características</h3>
+        <ListaCaracteristicas Caracteristicas="Alojamento.Caracteristicas" />
+
+        <h3 class="detalhe-rapido-titulo">Regimes alimentares (preço por noite)</h3>
+        <ListaRegimes Regimes="Alojamento.Regimes" PrecoNoite="Alojamento.PrecoNoite" />
+    </ChildContent>
+    <Rodape>
+        <a class="btn btn-outline-primary" href="alojamento/@Alojamento.Id">Ver página</a>
+        <button type="button" class="btn btn-secondary" @onclick="AoFechar">Fechar</button>
+    </Rodape>
+</Modal>
+
+@code {
+    [Parameter, EditorRequired] public AlojamentoDto Alojamento { get; set; } = default!;
+    [Parameter] public bool Aberto { get; set; }
+    [Parameter] public EventCallback AoFechar { get; set; }
+}

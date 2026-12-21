@@ -1,0 +1,93 @@
+@page "/hotel/{Id:int}"
+@* A página de uma unidade hoteleira: fotografia, tipo, estrelas, descrição, morada (RN03)
+   e a grelha com todos os seus alojamentos.
+   Dois pedidos ao mesmo tempo: o hotel e os alojamentos dele. *@
+@inject IHoteisApi HoteisApi
+
+<PageTitle>@(hotel?.Nome ?? "Hotel") · @Empresa.Nome</PageTitle>
+
+<Voltar />
+
+@if (erro is not null)
+{
+    <ErroApi Mensagem="@erro" />
+}
+else if (hotel is null || alojamentos is null)
+{
+    <Carregando />
+}
+else
+{
+    <article class="hotel">
+        <div class="hotel-imagem">
+            <Imagem Bytes="hotel.Imagem" Alt="@hotel.Nome" />
+        </div>
+        <div class="hotel-texto">
+            <p class="mb-1">
+                <span class="etiqueta">
+                    <Icone Nome="@(hotel.Tipo == "Aparthotel" ? "aparthotel" : "hotel")" Tamanho="14" Titulo="" /> @hotel.Tipo
+                </span>
+            </p>
+            <h1 class="mb-1">@hotel.Nome</h1>
+            <p><Estrelas Numero="hotel.Estrelas" Tamanho="20" /></p>
+            <p>@hotel.Descricao</p>
+            <p class="hotel-morada texto-secundario">
+                <Icone Nome="localizacao" Tamanho="20" Titulo="Morada" />
+                <span>
+                    @hotel.Morada.Rua<br />
+                    @hotel.Morada.CodigoPostal @hotel.Morada.Localidade<br />
+                    @hotel.Morada.Distrito, @hotel.Morada.Pais
+                </span>
+            </p>
+        </div>
+    </article>
+
+    <h2 class="hotel-titulo">Alojamentos</h2>
+    @if (alojamentos.Count == 0)
+    {
+        <p class="texto-secundario">Esta unidade ainda não tem alojamentos disponíveis.</p>
+    }
+    else
+    {
+        <div class="grelha">
+            @foreach (var alojamento in alojamentos)
+            {
+                <CartaoAlojamento @key="alojamento.Id" Alojamento="alojamento" MostrarHotel="false" />
+            }
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private HotelDto? hotel;
+    private List<AlojamentoDto>? alojamentos;
+    private string? erro;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        hotel = null;
+        alojamentos = null;
+        erro = null;
+
+        var pedidoHotel = HoteisApi.ObterAsync(Id);
+        var pedidoAlojamentos = HoteisApi.ObterAlojamentosAsync(Id);
+        await Task.WhenAll(pedidoHotel, pedidoAlojamentos);
+
+        // Um hotel inativo ou apagado não aparece (RN04): a API responde HOTEL_NAO_ENCONTRADO.
+        if (!pedidoHotel.Result.Sucesso)
+        {
+            erro = pedidoHotel.Result.Mensagem;
+            return;
+        }
+        if (!pedidoAlojamentos.Result.Sucesso)
+        {
+            erro = pedidoAlojamentos.Result.Mensagem;
+            return;
+        }
+
+        hotel = pedidoHotel.Result.Dados;
+        alojamentos = pedidoAlojamentos.Result.Dados!.OrderBy(a => a.PrecoNoite).ToList();
+    }
+}

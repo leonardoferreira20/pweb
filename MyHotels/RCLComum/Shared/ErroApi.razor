@@ -1,0 +1,18 @@
+@* A caixa de erro quando a API falha: a mensagem (já em português, do catálogo MensagensErro)
+   e o botão "Tentar outra vez". Igual em todas as páginas.
+   Uso: <ErroApi Mensagem="@erro" AoTentar="CarregarAsync" /> *@
+<div class="alert alert-danger d-flex align-items-center gap-3" role="alert">
+    <Icone Nome="sem-ligacao" Tamanho="28" />
+    <span class="flex-grow-1">@Mensagem</span>
+    @if (AoTentar.HasDelegate)
+    {
+        <button type="button" class="btn btn-outline-danger" @onclick="AoTentar">Tentar outra vez</button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Mensagem { get; set; } = "";
+
+    // Opcional: o que fazer no "Tentar outra vez" (normalmente, voltar a pedir à API).
+    [Parameter] public EventCallback AoTentar { get; set; }
+}

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#512BD4</color>
-    <color name="colorPrimaryDark">#2B0B98</color>
-    <color name="colorAccent">#2B0B98</color>
+    <!-- As cores da barra de estado do Android: o verde da barra de topo do MyHotels. -->
+    <color name="colorPrimary">#123633</color>
+    <color name="colorPrimaryDark">#123633</color>
+    <color name="colorAccent">#17645A</color>
 </resources>

@@ -1,0 +1,5 @@
+.preco {
+    font-weight: 700;
+    color: var(--cor-primaria);
+    white-space: nowrap;
+}

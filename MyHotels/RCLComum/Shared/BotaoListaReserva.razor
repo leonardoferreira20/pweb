@@ -1,0 +1,49 @@
+@* O botão "juntar à lista de reserva" de um alojamento: abre o modal para escolher as unidades.
+   Desativado (com o motivo) se o alojamento está só em listagem (RN28).
+   Se o alojamento já estiver na lista, o botão fica cheio.
+   Com Texto, aparece como botão normal com texto (na página do alojamento e no destaque). *@
+@implements IDisposable
+@inject IListaReservaEstado Lista
+
+@if (Texto is null)
+{
+    <button type="button" class="botao-redondo @(naLista ? "ativo" : "")"
+            title="@titulo" disabled="@(!Alojamento.PodeReservar)" @onclick="() => aberto = true">
+        <Icone Nome="juntar-a-reserva" Titulo="@titulo" />
+    </button>
+}
+else
+{
+    <button type="button" class="btn btn-primary btn-icone" title="@titulo"
+            disabled="@(!Alojamento.PodeReservar)" @onclick="() => aberto = true">
+        <Icone Nome="juntar-a-reserva" Tamanho="20" Titulo="" />
+        @(naLista ? "Mudar na lista" : Texto)
+    </button>
+}
+
+<ModalJuntarLista Alojamento="Alojamento" Aberto="aberto" AoFechar="() => aberto = false" />
+
+@code {
+    [Parameter, EditorRequired] public AlojamentoDto Alojamento { get; set; } = default!;
+
+    // Com texto ("Juntar à lista de reserva"): botão grande. Sem texto: botão redondo dos cartões.
+    [Parameter] public string? Texto { get; set; }
+
+    private bool aberto;
+
+    private bool naLista => Lista.QuantidadeDe(Alojamento.Id) > 0;
+
+    private string titulo => !Alojamento.PodeReservar ? "Só listagem: não pode ser reservado"
+                           : naLista ? "Já está na lista de reserva: mudar as unidades"
+                           : "Juntar à lista de reserva";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Lista.Mudou += Atualizar;
+        await Lista.CarregarAsync();
+    }
+
+    private void Atualizar() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Lista.Mudou -= Atualizar;
+}

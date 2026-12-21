@@ -1,0 +1,22 @@
+@* As características (comodidades) de um alojamento, com o ícone de cada uma (RN23).
+   Usada no detalhe rápido (modal) e na página do alojamento. *@
+@if (Caracteristicas.Count == 0)
+{
+    <p class="texto-secundario mb-0">Sem características indicadas.</p>
+}
+else
+{
+    <ul class="caracteristicas">
+        @foreach (var c in Caracteristicas)
+        {
+            <li>
+                <IconeCatalogo Grupo="@Recursos.Catalogo.Caracteristicas" Nome="@c.Icone" Imagem="@c.IconeImagem" Tamanho="20" />
+                <span>@c.Nome</span>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public List<CaracteristicaDto> Caracteristicas { get; set; } = [];
+}

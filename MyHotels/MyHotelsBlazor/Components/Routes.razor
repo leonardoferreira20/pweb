@@ -1,6 +1,16 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="new[] { typeof(RCLComum._Imports).Assembly, typeof(RCLAlojamentos._Imports).Assembly, typeof(RCLReservas._Imports).Assembly }">
+﻿<Router AppAssembly="typeof(Program).Assembly"
+        AdditionalAssemblies="new[] {
+            typeof(RCLComum._Imports).Assembly,
+            typeof(RCLAlojamentos._Imports).Assembly,
+            typeof(RCLReservas._Imports).Assembly }">
     <Found Context="routeData">
         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
+    @* Um endereço que nenhuma página tem (por exemplo, "Entrar" antes da Etapa 7). *@
+    <NotFound>
+        <LayoutView Layout="typeof(Layout.MainLayout)">
+            <NaoEncontrada />
+        </LayoutView>
+    </NotFound>
 </Router>

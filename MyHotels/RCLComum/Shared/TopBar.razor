@@ -1,0 +1,57 @@
+@* A barra de topo do MyHotels, igual na Web e no MAUI (por isso vive na RCLComum).
+   Três grupos: a marca (volta ao início), a montra (Alojamentos e Lista de reserva, com contador)
+   e a conta (Entrar e Registar, com aspeto de botão).
+   No telemóvel só se veem os ícones (os textos escondem-se no CSS).
+   O contador atualiza-se sozinho: a barra ouve o evento Mudou da lista de reserva.
+   As páginas Entrar e Registar, o nome do cliente e o Sair chegam na Etapa 7. *@
+@implements IDisposable
+@inject IListaReservaEstado Lista
+
+<header class="topbar">
+    @* 1. A marca: o símbolo e o nome (voltam ao início). *@
+    <a class="topbar-marca" href="">
+        <img class="topbar-logo" src="@Recursos.Marca.SimboloClaro" alt="" />
+        <span>@Empresa.Nome</span>
+    </a>
+
+    @* 2. A montra: todos os alojamentos (com filtros) e a lista de reserva, com contador. *@
+    <nav class="topbar-grupo">
+        <a class="topbar-acao" href="alojamentos">
+            <Icone Nome="pesquisar" Titulo="Alojamentos" />
+            <span class="topbar-texto">Alojamentos</span>
+        </a>
+        <a class="topbar-acao" href="lista-reserva">
+            <Icone Nome="lista-reserva" Titulo="Lista de reserva" />
+            <span class="topbar-texto">Lista de reserva</span>
+            @if (Lista.Total > 0)
+            {
+                <span class="topbar-contador">@Lista.Total</span>
+            }
+        </a>
+    </nav>
+
+    @* 3. A conta: separada por uma linha, com aspeto de botão. *@
+    <nav class="topbar-grupo topbar-conta">
+        <a class="topbar-botao topbar-entrar" href="conta/entrar">
+            <Icone Nome="login" Tamanho="20" Titulo="Entrar" />
+            <span class="topbar-texto">Entrar</span>
+        </a>
+        <a class="topbar-botao topbar-registar" href="conta/registar">
+            <Icone Nome="registar" Tamanho="20" Titulo="Registar" />
+            <span class="topbar-texto">Registar</span>
+        </a>
+    </nav>
+</header>
+
+@code {
+    // No arranque: começa a ouvir e lê a lista guardada no dispositivo.
+    protected override async Task OnInitializedAsync()
+    {
+        Lista.Mudou += Atualizar;
+        await Lista.CarregarAsync();
+    }
+
+    private void Atualizar() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Lista.Mudou -= Atualizar;
+}

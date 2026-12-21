@@ -1,23 +1,23 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+@* O layout da versão Web. Só junta peças da RCLComum:
+   a barra de topo (TopBar), a área onde aparece cada página (@Body) e as notificações.
+   Sem menu lateral: o esquema do enunciado (ponto 6) tem só a barra de topo.
+   As cores, o fundo e as medidas estão no app.css da RCLComum. *@
+<div class="montra">
+    <TopBar />
 
-    <main>
-        <div class="top-row px-4">
-            <span>MyHotels: reservas de alojamento</span>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
+    <main class="montra-conteudo">
+        @Body
     </main>
 </div>
 
+@* As notificações (sucesso, erro, aviso), por cima de tudo, no canto do ecrã. *@
+<Notificacoes />
+
+@* Aparece se houver um erro inesperado no servidor (a ligação SignalR cai). *@
 <div id="blazor-error-ui">
-    An unhandled error has occurred.
-    <a href="" class="reload">Reload</a>
+    Ocorreu um erro inesperado.
+    <a href="" class="reload">Recarregar</a>
     <a class="dismiss">🗙</a>
 </div>

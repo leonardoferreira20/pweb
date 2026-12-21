@@ -1,0 +1,41 @@
+@* O cartão de um alojamento (2.º friso da Home e grelhas): a fotografia, o nome, o hotel,
+   o preço por noite, a capacidade e os botões ⓘ (detalhe rápido) e lista de reserva.
+   Recebe o alojamento e desenha-o; não fala com a API.
+   Os botões têm comportamento próprio (o da lista pede o IListaReservaEstado). *@
+<article class="cartao-alojamento @(Alojamento.PodeReservar ? "" : "so-listagem")">
+    <a class="cartao-alojamento-imagem" href="alojamento/@Alojamento.Id">
+        <Imagem Bytes="Alojamento.Imagem" Alt="@Alojamento.Nome" />
+        @if (!Alojamento.PodeReservar)
+        {
+            @* RN28: em modo Listagem aparece, mas não se pode reservar. *@
+            <span class="etiqueta etiqueta-aviso cartao-alojamento-aviso">
+                <Icone Nome="modo-listagem" Tamanho="14" Titulo="" /> Só listagem
+            </span>
+        }
+    </a>
+
+    <div class="cartao-alojamento-texto">
+        <a class="cartao-alojamento-nome" href="alojamento/@Alojamento.Id">@Alojamento.Nome</a>
+        @if (MostrarHotel)
+        {
+            <span class="texto-secundario cartao-alojamento-hotel">@Alojamento.Hotel.Nome</span>
+        }
+        <span class="cartao-alojamento-dados texto-secundario">
+            <span title="Pessoas por unidade"><Icone Nome="capacidade" Tamanho="16" Titulo="" /> @Alojamento.Capacidade</span>
+            <span>@Alojamento.Categoria.Nome</span>
+        </span>
+        <Preco Valor="Alojamento.PrecoNoite" />
+    </div>
+
+    <footer class="cartao-alojamento-botoes">
+        <BotaoInfo Alojamento="Alojamento" />
+        <BotaoListaReserva Alojamento="Alojamento" />
+    </footer>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public AlojamentoDto Alojamento { get; set; } = default!;
+
+    // Mostrar o nome do hotel? Não, no friso de um hotel (já se sabe qual é); sim nas grelhas.
+    [Parameter] public bool MostrarHotel { get; set; } = true;
+}

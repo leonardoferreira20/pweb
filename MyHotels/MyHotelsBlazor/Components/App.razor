@@ -5,16 +5,29 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
+    @* O CSS vem todo da RCLComum (_content/RCLComum/...): a app não tem CSS próprio. *@
     <link rel="stylesheet" href="_content/RCLComum/bootstrap/bootstrap.min.css" />
     <link rel="stylesheet" href="_content/RCLComum/app.css" />
+    @* O CSS isolado dos componentes (TopBar.razor.css, ...), incluindo o das RCL. *@
     <link rel="stylesheet" href="MyHotelsBlazor.styles.css" />
+    @* O ícone do separador do browser: o símbolo do MyHotels (RCLComum). *@
     <link rel="icon" type="image/png" href="_content/RCLComum/favicon.png" />
-    <HeadOutlet @rendermode="InteractiveServer" />
+
+    <HeadOutlet @rendermode="semPrerender" />
 </head>
 
 <body>
-    <Routes @rendermode="InteractiveServer" />
+    <Routes @rendermode="semPrerender" />
     <script src="_framework/blazor.web.js"></script>
 </body>
 
 </html>
+
+@code {
+    // Interatividade no servidor, como na Etapa 5, mas SEM prerender (ficha 8, parte A).
+    // Com prerender, cada página é desenhada duas vezes: uma no servidor, antes de haver
+    // ligação ao browser, e outra depois. Na primeira não se pode chamar JavaScript, e a
+    // lista de reserva de quem não tem conta fica no localStorage do browser.
+    // Sem prerender, a página só é desenhada quando o browser já está ligado.
+    private static readonly IComponentRenderMode semPrerender = new InteractiveServerRenderMode(prerender: false);
+}

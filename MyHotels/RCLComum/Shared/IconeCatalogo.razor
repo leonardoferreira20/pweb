@@ -1,0 +1,30 @@
+@* O ícone de uma categoria, característica ou regime alimentar (os mesmos da Gestão de Hotéis).
+   Uso: <IconeCatalogo Grupo="@Recursos.Catalogo.Caracteristicas" Nome="@c.Icone" Imagem="@c.IconeImagem" />
+   Se o item tem um ícone carregado na Gestão (Imagem), mostra-o; senão, o ícone da lista com esse nome;
+   sem nenhum dos dois, o genérico do grupo.
+   Também é uma máscara (como o Icone): fica da cor do texto à volta.
+   alt vazio: o nome do item já está escrito ao lado; o ícone é só decoração. *@
+@if (Imagem is { Length: > 0 })
+{
+    <Imagem Bytes="Imagem" Classe="icone-catalogo-imagem" Alt="" Estilo="@($"width:{Tamanho}px;height:{Tamanho}px")" />
+}
+else
+{
+    <span class="icone-catalogo" aria-hidden="true"
+          style="width:@(Tamanho)px; height:@(Tamanho)px; -webkit-mask-image:url('@caminho'); mask-image:url('@caminho');"></span>
+}
+
+@code {
+    // A pasta: Recursos.Catalogo.Categorias, .Caracteristicas ou .Regimes.
+    [Parameter, EditorRequired] public string Grupo { get; set; } = "";
+
+    // O valor da coluna Icone (por exemplo "wifi"). Pode ser null.
+    [Parameter] public string? Nome { get; set; }
+
+    // O ícone carregado na Gestão (coluna IconeImagem), ou null.
+    [Parameter] public byte[]? Imagem { get; set; }
+
+    [Parameter] public int Tamanho { get; set; } = 22;
+
+    private string caminho => Recursos.Catalogo.Caminho(Grupo, Nome);
+}

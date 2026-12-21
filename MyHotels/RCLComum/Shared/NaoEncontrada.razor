@@ -1,0 +1,14 @@
+@page "/nao-encontrada"
+@* "Página não encontrada": um endereço que nenhuma página tem (por exemplo, "Entrar" antes da Etapa 7).
+   Aparece de duas maneiras:
+   - ao navegar DENTRO da app (clicar numa ligação): pelo <NotFound> do Routes.razor das duas apps;
+   - ao ESCREVER o endereço no browser (só na Web): o servidor responde 404 e o Program.cs
+     (UseStatusCodePagesWithReExecute) mostra esta página em vez de uma página em branco. *@
+<PageTitle>Página não encontrada · @Empresa.Nome</PageTitle>
+
+<div class="caixa nao-encontrada">
+    <Icone Nome="sem-resultados" Tamanho="56" Titulo="" />
+    <h1>Página não encontrada</h1>
+    <p>Ainda não há nada neste endereço.</p>
+    <a class="btn btn-primary" href="">Voltar ao início</a>
+</div>

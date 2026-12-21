@@ -1,0 +1,40 @@
+@* "Em destaque": um alojamento escolhido ao acaso entre os ativos (RN13), no fundo da Home
+   (na ficha 8: Sugestao). A Home escolhe o alojamento e passa-o aqui.
+   Reutiliza Imagem, Preco, Estrelas e os botões dos cartões. *@
+<section class="destaque">
+    <h2 class="destaque-titulo">
+        <Icone Nome="destaque-cheio" Tamanho="26" Titulo="" /> Em destaque
+    </h2>
+    <div class="destaque-cartao">
+        <a class="destaque-imagem" href="alojamento/@Alojamento.Id">
+            <Imagem Bytes="Alojamento.Imagem" Alt="@Alojamento.Nome" />
+        </a>
+        <div class="destaque-texto">
+            <h3>@Alojamento.Nome</h3>
+            <p class="mb-1">
+                <a href="hotel/@Alojamento.Hotel.Id">@Alojamento.Hotel.Nome</a>
+                @if (Hotel is not null)
+                {
+                    <span class="ms-2"><Estrelas Numero="Hotel.Estrelas" /></span>
+                    <span class="texto-secundario ms-2">@Hotel.Morada.Localidade</span>
+                }
+            </p>
+            <p class="mb-2">@Alojamento.Descricao</p>
+            <p class="mb-0">
+                <span class="texto-secundario">desde</span> <Preco Valor="Alojamento.PrecoNoite" />
+                <span class="texto-secundario ms-2">até @Alojamento.Capacidade pessoas</span>
+            </p>
+        </div>
+        <div class="destaque-botoes">
+            <BotaoInfo Alojamento="Alojamento" />
+            <BotaoListaReserva Alojamento="Alojamento" Texto="Juntar à lista" />
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public AlojamentoDto Alojamento { get; set; } = default!;
+
+    // O hotel do alojamento (para as estrelas e a localidade). Opcional.
+    [Parameter] public HotelDto? Hotel { get; set; }
+}

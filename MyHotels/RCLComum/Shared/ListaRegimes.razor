@@ -1,0 +1,37 @@
+@* Os regimes alimentares de um alojamento e o preço por noite com cada um.
+   RN45: preço com regime = preço por noite + a percentagem do regime.
+   (As campanhas, RN48 a RN53, dependem das datas: só se aplicam ao finalizar a reserva, Etapa 8.) *@
+@if (Regimes.Count == 0)
+{
+    <p class="texto-secundario mb-0">Sem regimes alimentares indicados.</p>
+}
+else
+{
+    <ul class="regimes">
+        @foreach (var r in Regimes.OrderBy(r => r.Percentagem))
+        {
+            <li>
+                <IconeCatalogo Grupo="@Recursos.Catalogo.Regimes" Nome="@r.Icone" Imagem="@r.IconeImagem" Tamanho="22" />
+                <span class="regimes-nome">
+                    @r.Nome
+                    @if (r.Percentagem > 0)
+                    {
+                        <small class="texto-secundario ms-1">(+@r.Percentagem.ToString("0.##", Empresa.Portugues)%)</small>
+                    }
+                </span>
+                <Preco Valor="ComRegime(r)" />
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public List<RegimeAlimentarDto> Regimes { get; set; } = [];
+
+    // O preço por noite do alojamento, sem regime.
+    [Parameter, EditorRequired] public decimal PrecoNoite { get; set; }
+
+    // Arredondado aos cêntimos, como será guardado na reserva.
+    private decimal ComRegime(RegimeAlimentarDto r) =>
+        Math.Round(PrecoNoite * (1 + r.Percentagem / 100m), 2, MidpointRounding.AwayFromZero);
+}

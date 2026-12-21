@@ -1,0 +1,26 @@
+/* Os filtros, lado a lado; passam para a linha seguinte quando não cabem. */
+.filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.75rem 1rem;
+    align-items: end;
+    margin-bottom: 1.25rem;
+}
+
+.filtros-pesquisa {
+    grid-column: span 2;
+}
+
+.sem-resultados {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 2rem;
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    .filtros { grid-template-columns: 1fr 1fr; }
+    .filtros-pesquisa { grid-column: span 2; }
+}

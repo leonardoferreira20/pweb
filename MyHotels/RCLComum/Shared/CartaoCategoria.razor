@@ -1,0 +1,12 @@
+@* O cartão de uma categoria, no 3.º friso da Home: o ícone e o nome.
+   Clicar leva aos alojamentos dessa categoria (RN19: consultar por categoria). *@
+<a class="cartao-categoria" href="alojamentos?categoria=@Categoria.Id">
+    <span class="cartao-categoria-icone">
+        <IconeCatalogo Grupo="@Recursos.Catalogo.Categorias" Nome="@Categoria.Icone" Imagem="@Categoria.IconeImagem" Tamanho="36" />
+    </span>
+    <span class="cartao-categoria-nome">@Categoria.Nome</span>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public CategoriaDto Categoria { get; set; } = default!;
+}

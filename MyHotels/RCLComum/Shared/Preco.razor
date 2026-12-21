@@ -1,0 +1,16 @@
+@* O preço à portuguesa: "120,00 €/noite".
+   Uso: <Preco Valor="alojamento.PrecoNoite" />  ou  <Preco Valor="total" Unidade="" /> (sem unidade) *@
+<span class="preco @Classe">@texto</span>
+
+@code {
+    [Parameter] public decimal Valor { get; set; }
+
+    // O que vem depois da barra. Por omissão "noite" (RN44: o preço é por unidade e por noite).
+    // Vazio: sai só "120,00 €".
+    [Parameter] public string? Unidade { get; set; } = "noite";
+
+    [Parameter] public string? Classe { get; set; }
+
+    private string texto => Valor.ToString("0.00", Empresa.Portugues) + " €"
+                            + (string.IsNullOrWhiteSpace(Unidade) ? "" : "/" + Unidade);
+}

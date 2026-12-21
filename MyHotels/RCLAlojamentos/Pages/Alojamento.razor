@@ -1,0 +1,113 @@
+@page "/alojamento/{Id:int}"
+@* O detalhe de um alojamento (enunciado, ponto 7: "têm de ser mostradas as respectivas
+   características e ser possível proceder à sua reserva"):
+   fotografia grande, hotel, categoria, capacidade, unidades, preço por noite,
+   características, regimes alimentares com o preço, e o botão "Juntar à lista de reserva". *@
+@inject IAlojamentosApi AlojamentosApi
+@inject IHoteisApi HoteisApi
+
+<PageTitle>@(alojamento?.Nome ?? "Alojamento") · @Empresa.Nome</PageTitle>
+
+@if (alojamento is not null)
+{
+    <Voltar Href="@($"hotel/{alojamento.Hotel.Id}")" Texto="@alojamento.Hotel.Nome" />
+}
+else
+{
+    <Voltar />
+}
+
+@if (erro is not null)
+{
+    <ErroApi Mensagem="@erro" />
+}
+else if (alojamento is null)
+{
+    <Carregando />
+}
+else
+{
+    <article class="alojamento">
+        <div class="alojamento-imagem">
+            <Imagem Bytes="alojamento.Imagem" Alt="@alojamento.Nome" />
+        </div>
+
+        <div class="alojamento-texto">
+            <h1>@alojamento.Nome</h1>
+            <p class="mb-1">
+                <a href="hotel/@alojamento.Hotel.Id">@alojamento.Hotel.Nome</a>
+                @if (hotel is not null)
+                {
+                    <span class="ms-2"><Estrelas Numero="hotel.Estrelas" /></span>
+                    <span class="texto-secundario ms-2">
+                        <Icone Nome="localizacao" Tamanho="16" Titulo="" /> @hotel.Morada.Localidade
+                    </span>
+                }
+            </p>
+            <p>
+                <a class="etiqueta" href="alojamentos?categoria=@alojamento.Categoria.Id">@alojamento.Categoria.Nome</a>
+            </p>
+
+            <p class="alojamento-preco"><Preco Valor="alojamento.PrecoNoite" /> <span class="texto-secundario">por unidade, sem refeições</span></p>
+            <p>@alojamento.Descricao</p>
+
+            <ul class="alojamento-dados">
+                <li><Icone Nome="capacidade" Tamanho="20" Titulo="" /> Até @alojamento.Capacidade pessoas por unidade</li>
+                <li><Icone Nome="unidades" Tamanho="20" Titulo="" /> @Empresa.Unidades(alojamento.NumUnidades) desta tipologia</li>
+                <li>
+                    <Icone Nome="@(alojamento.PodeReservar ? "modo-reserva" : "modo-listagem")" Tamanho="20" Titulo="" />
+                    @(alojamento.PodeReservar ? "Disponível para reserva" : "Só listagem: de momento não aceita reservas")
+                </li>
+            </ul>
+
+            <div class="alojamento-botoes">
+                <BotaoListaReserva Alojamento="alojamento" Texto="Juntar à lista de reserva" />
+                <a class="btn btn-outline-primary btn-icone" href="lista-reserva">
+                    <Icone Nome="lista-reserva" Tamanho="20" Titulo="" /> Ver a lista
+                </a>
+            </div>
+        </div>
+    </article>
+
+    <div class="alojamento-extra">
+        <section class="caixa">
+            <h2>Características</h2>
+            <ListaCaracteristicas Caracteristicas="alojamento.Caracteristicas" />
+        </section>
+        <section class="caixa">
+            <h2>Regimes alimentares</h2>
+            <p class="small texto-secundario">Preço por unidade e por noite, com cada regime.</p>
+            <ListaRegimes Regimes="alojamento.Regimes" PrecoNoite="alojamento.PrecoNoite" />
+        </section>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private AlojamentoDto? alojamento;
+    private HotelDto? hotel;
+    private string? erro;
+
+    // OnParametersSetAsync: de um alojamento para outro (por exemplo, a partir do destaque),
+    // o Blazor reutiliza a página e só muda o Id.
+    protected override async Task OnParametersSetAsync()
+    {
+        alojamento = null;
+        hotel = null;
+        erro = null;
+
+        var resultado = await AlojamentosApi.ObterAsync(Id);
+        if (!resultado.Sucesso)
+        {
+            erro = resultado.Mensagem;   // por exemplo: "Este alojamento já não está disponível."
+            return;
+        }
+        alojamento = resultado.Dados;
+
+        // O hotel, para as estrelas e a localidade. Se falhar, a página mostra-se na mesma.
+        var rHotel = await HoteisApi.ObterAsync(alojamento!.Hotel.Id);
+        if (rHotel.Sucesso)
+            hotel = rHotel.Dados;
+    }
+}

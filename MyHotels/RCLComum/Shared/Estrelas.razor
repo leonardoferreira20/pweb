@@ -1,0 +1,13 @@
+@* A classificação de uma unidade hoteleira (RN03): de 1 a 5 estrelas, cheias e vazias.
+   Uso: <Estrelas Numero="hotel.Estrelas" /> *@
+<span class="estrelas" role="img" aria-label="@Numero estrelas" title="@Numero estrelas">
+    @for (var i = 1; i <= 5; i++)
+    {
+        <Icone Nome="@(i <= Numero ? "estrela-cheio" : "estrela")" Tamanho="Tamanho" Titulo="" />
+    }
+</span>
+
+@code {
+    [Parameter] public int Numero { get; set; }
+    [Parameter] public int Tamanho { get; set; } = 15;
+}

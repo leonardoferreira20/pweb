@@ -1,0 +1,18 @@
+.icone-catalogo {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+    background-color: currentColor;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
+/* ::deep: a regra chega ao <img> do componente Imagem (que tem o seu próprio CSS isolado). */
+::deep .icone-catalogo-imagem {
+    flex-shrink: 0;
+    object-fit: contain;
+}

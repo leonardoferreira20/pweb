@@ -1,0 +1,192 @@
+@page "/alojamentos"
+@* Todos os alojamentos, numa grelha, com filtros (RN19: por unidade hoteleira, categoria,
+   estrelas e localização; e uma pesquisa pelo nome ou descrição).
+   Os filtros ficam no endereço (por exemplo alojamentos?categoria=3&estrelas=4):
+   assim, o friso das categorias da Home pode ligar diretamente para aqui,
+   e o botão "voltar" do browser volta aos filtros anteriores.
+   Quem filtra é a API (GET api/alojamentos?...), não a página. *@
+@inject IHoteisApi HoteisApi
+@inject ICategoriasApi CategoriasApi
+@inject IAlojamentosApi AlojamentosApi
+@inject NavigationManager Navegacao
+
+<PageTitle>Alojamentos · @Empresa.Nome</PageTitle>
+
+<Voltar />
+
+<h1>Alojamentos</h1>
+
+@* Os filtros. Cada lista muda o endereço; a página volta a pedir à API (OnParametersSetAsync). *@
+<form class="caixa filtros" @onsubmit="PesquisarAsync">
+    <div>
+        <label class="form-label" for="f-hotel">Unidade hoteleira</label>
+        <select id="f-hotel" class="form-select" value="@Hotel" @onchange="e => FiltrarAsync(hotel: Numero(e))">
+            <option value="">Todas</option>
+            @foreach (var h in hoteis)
+            {
+                <option value="@h.Id">@h.Nome</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label class="form-label" for="f-categoria">Categoria</label>
+        <select id="f-categoria" class="form-select" value="@Categoria" @onchange="e => FiltrarAsync(categoria: Numero(e))">
+            <option value="">Todas</option>
+            @foreach (var c in categorias)
+            {
+                <option value="@c.Id">@c.Nome</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label class="form-label" for="f-estrelas">Estrelas</label>
+        <select id="f-estrelas" class="form-select" value="@Estrelas" @onchange="e => FiltrarAsync(estrelas: Numero(e))">
+            <option value="">Todas</option>
+            @for (var i = 5; i >= 1; i--)
+            {
+                <option value="@i">@i @(i == 1 ? "estrela" : "estrelas")</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label class="form-label" for="f-local">Localidade</label>
+        <select id="f-local" class="form-select" value="@Localidade" @onchange="e => FiltrarAsync(localidade: e.Value?.ToString() ?? string.Empty)">
+            <option value="">Todas</option>
+            @foreach (var l in localidades)
+            {
+                <option value="@l">@l</option>
+            }
+        </select>
+    </div>
+    <div class="filtros-pesquisa">
+        <label class="form-label" for="f-pesquisa">Pesquisar</label>
+        <div class="input-group">
+            <input id="f-pesquisa" class="form-control" placeholder="Nome ou descrição" @bind="textoPesquisa" />
+            <button type="submit" class="btn btn-primary" title="Pesquisar">
+                <Icone Nome="pesquisar" Tamanho="20" Titulo="Pesquisar" />
+            </button>
+        </div>
+    </div>
+    @if (TemFiltros)
+    {
+        <div class="filtros-limpar">
+            <a class="btn btn-outline-secondary" href="alojamentos">Limpar filtros</a>
+        </div>
+    }
+</form>
+
+@if (erro is not null)
+{
+    <ErroApi Mensagem="@erro" AoTentar="ProcurarAsync" />
+}
+else if (alojamentos is null)
+{
+    <Carregando Texto="A procurar alojamentos..." />
+}
+else if (alojamentos.Count == 0)
+{
+    <div class="sem-resultados texto-secundario">
+        <Icone Nome="sem-resultados" Tamanho="48" Titulo="" />
+        <p>Não encontrámos alojamentos com estes filtros.</p>
+    </div>
+}
+else
+{
+    <p class="texto-secundario">@alojamentos.Count @(alojamentos.Count == 1 ? "alojamento" : "alojamentos")</p>
+    <div class="grelha">
+        @foreach (var alojamento in alojamentos)
+        {
+            <CartaoAlojamento @key="alojamento.Id" Alojamento="alojamento" />
+        }
+    </div>
+}
+
+@code {
+    // Os filtros vêm do endereço (?hotel=1&categoria=3...). [SupplyParameterFromQuery]: o Blazor lê-os sozinho.
+    [SupplyParameterFromQuery(Name = "hotel")] public int? Hotel { get; set; }
+    [SupplyParameterFromQuery(Name = "categoria")] public int? Categoria { get; set; }
+    [SupplyParameterFromQuery(Name = "estrelas")] public int? Estrelas { get; set; }
+    [SupplyParameterFromQuery(Name = "localidade")] public string? Localidade { get; set; }
+    [SupplyParameterFromQuery(Name = "pesquisa")] public string? Pesquisa { get; set; }
+
+    // Para encher as listas dos filtros (pedidas uma vez).
+    private List<HotelDto> hoteis = [];
+    private List<CategoriaDto> categorias = [];
+    private List<string> localidades = [];
+
+    private List<AlojamentoDto>? alojamentos;
+    private string? textoPesquisa;
+    private string? erro;
+
+    private bool TemFiltros => Hotel is not null || Categoria is not null || Estrelas is not null
+                               || !string.IsNullOrWhiteSpace(Localidade) || !string.IsNullOrWhiteSpace(Pesquisa);
+
+    // Uma vez: as unidades e as categorias para os filtros.
+    // As localidades saem das moradas das unidades (sem repetidas, por ordem alfabética).
+    protected override async Task OnInitializedAsync()
+    {
+        var pedidoHoteis = HoteisApi.ObterTodosAsync();
+        var pedidoCategorias = CategoriasApi.ObterTodasAsync();
+        await Task.WhenAll(pedidoHoteis, pedidoCategorias);
+
+        if (pedidoHoteis.Result.Sucesso)
+        {
+            hoteis = pedidoHoteis.Result.Dados!.OrderBy(h => h.Nome).ToList();
+            // Sem repetidas mesmo que mudem as maiúsculas ("Aveiro" e "aveiro" são a mesma).
+            // Ordenar primeiro de forma "Ordinal" põe "Aveiro" antes de "aveiro": fica a com maiúscula.
+            localidades = hoteis.Select(h => h.Morada.Localidade.Trim()).Where(l => l != "")
+                                .Order(StringComparer.Ordinal)
+                                .Distinct(StringComparer.CurrentCultureIgnoreCase)
+                                .Order(StringComparer.CurrentCulture).ToList();
+        }
+        if (pedidoCategorias.Result.Sucesso)
+            categorias = pedidoCategorias.Result.Dados!.OrderBy(c => c.Nome).ToList();
+    }
+
+    // Sempre que o endereço muda (outro filtro): pede outra vez à API.
+    // OnParametersSetAsync e não OnInitializedAsync: de um filtro para outro,
+    // o Blazor reutiliza a página e só muda os parâmetros.
+    protected override Task OnParametersSetAsync()
+    {
+        textoPesquisa = Pesquisa;
+        return ProcurarAsync();
+    }
+
+    private async Task ProcurarAsync()
+    {
+        erro = null;
+        alojamentos = null;
+
+        var resultado = await AlojamentosApi.ObterTodosAsync(
+            new FiltroAlojamentos(Hotel, Categoria, Estrelas, Localidade, Pesquisa));
+
+        if (resultado.Sucesso)
+            alojamentos = resultado.Dados!.OrderBy(a => a.Hotel.Nome).ThenBy(a => a.PrecoNoite).ToList();
+        else
+            erro = resultado.Mensagem;
+    }
+
+    // Muda UM filtro e mantém os outros. Os que não vêm (null) ficam como estão;
+    // 0 ou "" quer dizer "Todas" (tira o filtro do endereço).
+    private Task FiltrarAsync(int? hotel = null, int? categoria = null, int? estrelas = null, string? localidade = null)
+    {
+        var parametros = new Dictionary<string, object?>
+        {
+            ["hotel"] = hotel is null ? Hotel : (hotel == 0 ? null : hotel),
+            ["categoria"] = categoria is null ? Categoria : (categoria == 0 ? null : categoria),
+            ["estrelas"] = estrelas is null ? Estrelas : (estrelas == 0 ? null : estrelas),
+            ["localidade"] = localidade is null ? Localidade : (localidade == "" ? null : localidade),
+            ["pesquisa"] = string.IsNullOrWhiteSpace(textoPesquisa) ? null : textoPesquisa.Trim(),
+        };
+
+        // GetUriWithQueryParameters: o endereço atual com estes parâmetros (os null saem do endereço).
+        Navegacao.NavigateTo(Navegacao.GetUriWithQueryParameters(parametros));
+        return Task.CompletedTask;
+    }
+
+    // O botão da lupa (ou Enter na pesquisa).
+    private Task PesquisarAsync() => FiltrarAsync();
+
+    // O valor escolhido numa lista: um número, ou 0 se for "Todas".
+    private static int Numero(ChangeEventArgs e) => int.TryParse(e.Value?.ToString(), out var n) ? n : 0;
+}

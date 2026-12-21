@@ -1,0 +1,32 @@
+.hotel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1rem;
+    border-radius: var(--raio);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra);
+}
+
+.hotel-imagem {
+    min-height: 16rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.hotel-morada {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin-bottom: 0;
+}
+
+.hotel-titulo {
+    margin: 1.5rem 0 0.75rem;
+    font-size: 1.4rem;
+}
+
+@media (max-width: 800px) {
+    .hotel { grid-template-columns: 1fr; }
+    .hotel-imagem { min-height: 12rem; }
+}
