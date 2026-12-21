@@ -1,0 +1,82 @@
+.detalhe-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+    .detalhe-topo h1 {
+        margin: 0;
+    }
+
+/* As linhas à esquerda; o pagamento, a morada e a fatura à direita. */
+.detalhe {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 1rem;
+    align-items: start;
+}
+
+.detalhe-hotel {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.detalhe-datas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    border-radius: var(--raio);
+    background-color: var(--cor-superficie-suave);
+}
+
+    .detalhe-datas > div {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+
+    .detalhe-datas span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+.detalhe-linhas tfoot th {
+    font-size: 1.1rem;
+}
+
+.detalhe-lado {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+    .detalhe-lado h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 1.05rem;
+    }
+
+.detalhe-metodo {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+
+@media (max-width: 900px) {
+    /* minmax(0, 1fr) e não 1fr: com 1fr a coluna não encolhe abaixo da tabela e a página fica mais larga do que o ecrã. */
+    .detalhe { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+    .detalhe-datas { grid-template-columns: 1fr 1fr; }
+}

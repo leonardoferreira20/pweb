@@ -1,0 +1,446 @@
+@page "/reserva/finalizar"
+@* Finalizar a reserva (Etapa 8; na ficha 8: NovaEncomenda). Partilhada pela Web e pelo MAUI.
+   [Authorize]: RN67, só com sessão iniciada (e as apps só deixam entrar clientes, RN59).
+   Parte da lista de reserva (os alojamentos e as unidades) e pede o resto:
+   - as datas, iguais para todos os alojamentos (RN70, RN71);
+   - por alojamento: o regime alimentar (RN73) e os hóspedes (RN74); as unidades ainda se podem mudar (RN96);
+   - a morada de faturação: a da conta ou outra (RN41);
+   - o método de pagamento: cartão, MB WAY ou Multibanco (RN83). Nada mais: nenhum dado do cartão (RN84).
+   O preço e a disponibilidade vêm da API (POST /api/reservas/simular), sempre que alguma escolha muda.
+   "Pagar e reservar" faz o POST /api/reservas: a API volta a verificar tudo, finge o pagamento e grava. *@
+@attribute [Authorize]
+@inject IListaReservaEstado Lista
+@inject IReservasApi ReservasApi
+@inject IContaApi ContaApi
+@inject INotificacoes Notificacoes
+@inject NavigationManager Navegacao
+
+<PageTitle>Finalizar reserva · @Empresa.Nome</PageTitle>
+
+<Voltar Href="lista-reserva" Texto="Voltar à lista de reserva" />
+
+<h1 class="finalizar-titulo">
+    <Icone Nome="reservar" Tamanho="30" Titulo="" /> Finalizar reserva
+</h1>
+
+@if (erroCarga is not null)
+{
+    <ErroApi Mensagem="@erroCarga" AoTentar="CarregarAsync" />
+}
+else if (escolhas is null || conta is null)
+{
+    <Carregando Texto="A preparar a sua reserva..." />
+}
+else if (escolhas.Count == 0)
+{
+    <div class="finalizar-vazia caixa">
+        <Icone Nome="lista-reserva-vazia" Tamanho="56" Titulo="" />
+        <p>A sua lista de reserva está vazia: escolha primeiro os alojamentos.</p>
+        <a class="btn btn-primary" href="alojamentos">Escolher alojamentos</a>
+    </div>
+}
+else
+{
+    @foreach (var aviso in avisos)
+    {
+        <div class="alert alert-warning" role="alert">@aviso</div>
+    }
+
+    @* Um só formulário para a página toda: o FormMorada precisa dele (validação da morada nova). *@
+    @* O <form> é desenhado pelo EditForm (outro componente): o CSS isolado desta página não lhe chega.
+       Por isso a grelha fica num <div> dentro dele. *@
+    <EditForm EditContext="contexto" OnSubmit="PagarAsync">
+    <div class="finalizar">
+        <div class="finalizar-passos">
+
+            @* ---------- 1. As datas ---------- *@
+            <section class="caixa">
+                <h2><span class="finalizar-numero">1</span> Datas</h2>
+                <div class="row g-2">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="entrada"><Icone Nome="data-entrada" Tamanho="18" Titulo="" /> Entrada</label>
+                        <InputDate id="entrada" class="form-control" min="@Iso(DateTime.Today)"
+                                   @bind-Value="entrada" @bind-Value:after="AoMudarEntradaAsync" />
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="saida"><Icone Nome="data-saida" Tamanho="18" Titulo="" /> Saída</label>
+                        <InputDate id="saida" class="form-control" min="@Iso((entrada ?? DateTime.Today).AddDays(1))"
+                                   @bind-Value="saida" @bind-Value:after="SimularAsync" />
+                    </div>
+                </div>
+                @if (entrada is not null && saida is not null && saida > entrada)
+                {
+                    <p class="texto-secundario small mt-2 mb-0">
+                        <Icone Nome="noites" Tamanho="16" Titulo="" />
+                        @Formatos.Noites((saida.Value - entrada.Value).Days): de @Formatos.DataLonga(entrada.Value) a @Formatos.DataLonga(saida.Value)
+                    </p>
+                }
+            </section>
+
+            @* ---------- 2. Os alojamentos ---------- *@
+            <section class="caixa">
+                <h2><span class="finalizar-numero">2</span> Alojamentos · @Lista.Hotel?.Nome</h2>
+                @foreach (var e in escolhas)
+                {
+                    var linha = simulacao?.Linhas.FirstOrDefault(l => l.AlojamentoId == e.Alojamento.Id);
+                    <article @key="e.Alojamento.Id" class="finalizar-linha">
+                        <div class="finalizar-linha-imagem">
+                            <Imagem Bytes="e.Alojamento.Imagem" Alt="@e.Alojamento.Nome" />
+                        </div>
+                        <div class="finalizar-linha-dados">
+                            <p class="finalizar-linha-nome">@e.Alojamento.Nome</p>
+                            <p class="texto-secundario small mb-2">
+                                <Preco Valor="e.Alojamento.PrecoNoite" /> por unidade · até @e.Alojamento.Capacidade pessoas por unidade
+                            </p>
+                            <div class="finalizar-escolhas">
+                                <div>
+                                    <span class="form-label">Unidades</span>
+                                    <SeletorQuantidade Valor="e.Quantidade" Maximo="IListaReservaEstado.Maximo(e.Alojamento)"
+                                                       ValorChanged="q => MudarUnidadesAsync(e, q)" />
+                                </div>
+                                <div>
+                                    <label class="form-label" for="regime-@e.Alojamento.Id">Regime alimentar</label>
+                                    @* RN35: só os regimes ativos. RN45: o acréscimo é uma percentagem do preço por noite. *@
+                                    <InputSelect id="@($"regime-{e.Alojamento.Id}")" class="form-select" @bind-Value="e.RegimeId" @bind-Value:after="SimularAsync">
+                                        @foreach (var r in e.Regimes)
+                                        {
+                                            <option value="@r.Id">@r.Nome@(r.Percentagem > 0 ? $" (+{r.Percentagem:0.##}%)" : "")</option>
+                                        }
+                                    </InputSelect>
+                                </div>
+                                <div>
+                                    <span class="form-label">Hóspedes</span>
+                                    <SeletorQuantidade Valor="e.Hospedes" Maximo="e.MaxHospedes"
+                                                       ValorChanged="h => MudarHospedesAsync(e, h)" />
+                                </div>
+                            </div>
+                            @if (linha?.Problema is not null)
+                            {
+                                <p class="finalizar-problema"><Icone Nome="indisponivel" Tamanho="18" Titulo="" /> @Formatos.Frase(linha.Problema)</p>
+                            }
+                        </div>
+                        <div class="finalizar-linha-preco">
+                            @if (linha is not null)
+                            {
+                                <Preco Valor="linha.Subtotal" Unidade="" />
+                                <span class="texto-secundario small">@Formatos.Euros(linha.PrecoMedioNoite)/noite por unidade</span>
+                            }
+                        </div>
+                    </article>
+                }
+            </section>
+
+            @* ---------- 3. A morada de faturação ---------- *@
+            <section class="caixa">
+                <h2><span class="finalizar-numero">3</span> Morada de faturação</h2>
+                <p class="texto-secundario small">
+                    Fatura em nome de <strong>@NomeConta</strong>, NIF @conta.NIF. A morada fica guardada só nesta reserva.
+                </p>
+                @if (conta.Morada is not null)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="morada" id="morada-conta"
+                               checked="@(!outraMorada)" @onchange="() => outraMorada = false" />
+                        <label class="form-check-label" for="morada-conta">
+                            A morada da minha conta: @conta.Morada.Rua, @conta.Morada.CodigoPostal @conta.Morada.Localidade
+                        </label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="morada" id="morada-outra"
+                               checked="@outraMorada" @onchange="() => outraMorada = true" />
+                        <label class="form-check-label" for="morada-outra">Outra morada</label>
+                    </div>
+                }
+                @if (outraMorada)
+                {
+                    <FormMorada Morada="novaMorada" Prefixo="faturacao" />
+                }
+            </section>
+
+            @* ---------- 4. O pagamento ---------- *@
+            <section class="caixa">
+                <h2><span class="finalizar-numero">4</span> Pagamento</h2>
+                <div class="finalizar-metodos" role="radiogroup" aria-label="Método de pagamento">
+                    @foreach (var m in MetodosPagamento.Todos)
+                    {
+                        <button type="button" class="finalizar-metodo @(metodo == m ? "escolhido" : "")"
+                                role="radio" aria-checked="@(metodo == m ? "true" : "false")" @onclick="() => metodo = m">
+                            <Icone Nome="@Formatos.IconePagamento(m)" Tamanho="28" Titulo="" />
+                            <span>@m</span>
+                        </button>
+                    }
+                </div>
+                <p class="texto-secundario small mt-2 mb-0">
+                    <Icone Nome="informacao" Tamanho="16" Titulo="" />
+                    O pagamento é simulado: não pedimos nem guardamos dados do cartão, do telemóvel ou da conta bancária.
+                </p>
+            </section>
+        </div>
+
+        @* ---------- O resumo ---------- *@
+        <aside class="caixa finalizar-resumo">
+            <h2>Resumo</h2>
+            @if (aSimular)
+            {
+                <Carregando Texto="A calcular o preço..." />
+            }
+            else if (erroSimulacao is not null)
+            {
+                <div class="alert alert-warning mb-2" role="alert">@erroSimulacao</div>
+            }
+            else if (simulacao is null)
+            {
+                <p class="texto-secundario small">Escolha as datas para ver o preço.</p>
+            }
+            else
+            {
+                <dl>
+                    <dt>Estadia</dt>
+                    <dd>@Formatos.Noites(simulacao.Noites)</dd>
+                    @foreach (var l in simulacao.Linhas)
+                    {
+                        <dt>@l.Alojamento <span class="texto-secundario">× @l.Quantidade</span></dt>
+                        <dd>@Formatos.Euros(l.Subtotal)</dd>
+                    }
+                </dl>
+                @if (simulacao.Campanhas.Count > 0)
+                {
+                    @* RN52: a campanha muda o preço das noites que estão dentro do seu período. *@
+                    <p class="finalizar-campanha small">
+                        <Icone Nome="desconto" Tamanho="16" Titulo="" /> Inclui a campanha @string.Join(" e ", simulacao.Campanhas).
+                    </p>
+                }
+                <p class="finalizar-total">
+                    <span>Total</span>
+                    <Preco Valor="simulacao.Total" Unidade="" />
+                </p>
+                <p class="texto-secundario small">IVA incluído.</p>
+            }
+
+            @if (erroPagamento is not null)
+            {
+                <div class="alert alert-danger" role="alert">@erroPagamento</div>
+            }
+
+            <button type="submit" class="btn btn-primary w-100 btn-icone justify-content-center"
+                    disabled="@(!PodePagar)">
+                <Icone Nome="pagamento" Tamanho="20" Titulo="" />
+                @(simulacao is null ? "Pagar e reservar" : $"Pagar {Formatos.Euros(simulacao.Total)} e reservar")
+            </button>
+            @if (simulacao is not null && !simulacao.PodeReservar)
+            {
+                <p class="small texto-secundario mt-2 mb-0">Mude as datas ou as unidades: algum alojamento não tem lugar.</p>
+            }
+            else if (simulacao is not null && metodo == "")
+            {
+                <p class="small texto-secundario mt-2 mb-0">Escolha o método de pagamento.</p>
+            }
+        </aside>
+    </div>
+    </EditForm>
+}
+
+@* Enquanto o "banco" responde (cerca de 2 segundos), a página fica tapada: não se carrega duas vezes. *@
+@if (aPagar)
+{
+    <div class="finalizar-a-pagar" role="status">
+        <div class="caixa">
+            <Carregando Texto="@($"A processar o pagamento por {metodo}...")" />
+        </div>
+    </div>
+}
+
+@code {
+    // Uma linha da página: o alojamento (da API, via lista) e as escolhas do cliente.
+    private class Escolha(AlojamentoDto alojamento, int quantidade)
+    {
+        public AlojamentoDto Alojamento { get; } = alojamento;
+        public int Quantidade { get; set; } = quantidade;
+        public int RegimeId { get; set; }
+        public int Hospedes { get; set; }
+
+        // RN35: os regimes inativos não se escolhem em reservas novas.
+        public List<RegimeAlimentarDto> Regimes { get; } = alojamento.Regimes.Where(r => r.Ativo).ToList();
+
+        // RN74: a capacidade de uma unidade vezes as unidades.
+        public int MaxHospedes => Alojamento.Capacidade * Quantidade;
+    }
+
+    private List<Escolha>? escolhas;
+    private List<string> avisos = [];
+    private ContaDto? conta;
+    private string? erroCarga;
+
+    // As datas: por omissão, uma noite a partir de amanhã (o cliente muda-as).
+    private DateTime? entrada = DateTime.Today.AddDays(1);
+    private DateTime? saida = DateTime.Today.AddDays(2);
+
+    private SimulacaoDto? simulacao;
+    private string? erroSimulacao;
+    private bool aSimular;
+    // Cada simulação tem um número: se o cliente mudar duas coisas depressa, a resposta antiga é ignorada.
+    private int versao;
+
+    // A morada: a da conta, ou outra (o FormMorada escreve na novaMorada).
+    private bool outraMorada;
+    private MoradaDto novaMorada = new();
+    private EditContext contexto = default!;
+
+    private string metodo = "";
+    private bool aPagar;
+    private string? erroPagamento;
+
+    private string NomeConta => $"{conta?.Nome} {conta?.Apelido}".Trim();
+
+    private bool PodePagar => simulacao is { PodeReservar: true } && metodo != "" && !aSimular && !aPagar;
+
+    protected override async Task OnInitializedAsync()
+    {
+        contexto = new EditContext(novaMorada);
+        await CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        erroCarga = null;
+
+        // A lista (corrigida com os dados atuais da API) e a conta (nome, NIF, morada), ao mesmo tempo.
+        var pedidoLista = Lista.ObterDetalheAsync();
+        var pedidoConta = ContaApi.ObterAsync();
+        var lista = await pedidoLista;
+        var resultadoConta = await pedidoConta;
+
+        if (!lista.Sucesso || !resultadoConta.Sucesso)
+        {
+            erroCarga = lista.Mensagem ?? resultadoConta.Mensagem;
+            return;
+        }
+
+        conta = resultadoConta.Dados!;
+        // Sem morada na conta, só há uma opção: escrever outra (RN41).
+        outraMorada = conta.Morada is null;
+
+        avisos = lista.Dados!.Avisos;
+        escolhas = lista.Dados.Itens.Select(i =>
+        {
+            var e = new Escolha(i.Alojamento, i.Quantidade);
+            // O regime mais barato (normalmente "Sem refeições"); os hóspedes: 2 por unidade, se couberem.
+            e.RegimeId = e.Regimes.FirstOrDefault()?.Id ?? 0;
+            e.Hospedes = Math.Min(2, i.Alojamento.Capacidade) * i.Quantidade;
+            return e;
+        }).ToList();
+
+        await SimularAsync();
+    }
+
+    // Se a entrada passar a ser no dia da saída ou depois, a saída avança para o dia seguinte.
+    private Task AoMudarEntradaAsync()
+    {
+        if (entrada is not null && (saida is null || saida <= entrada))
+            saida = entrada.Value.AddDays(1);
+        return SimularAsync();
+    }
+
+    // RN96: as unidades ainda se podem mudar aqui; a lista guardada muda também.
+    private async Task MudarUnidadesAsync(Escolha e, int quantidade)
+    {
+        var resultado = await Lista.DefinirAsync(e.Alojamento, quantidade);
+        if (!resultado.Sucesso)
+        {
+            Notificacoes.Erro(resultado.Mensagem!);
+            return;
+        }
+        e.Quantidade = quantidade;
+        e.Hospedes = Math.Min(e.Hospedes, e.MaxHospedes);
+        await SimularAsync();
+    }
+
+    private Task MudarHospedesAsync(Escolha e, int hospedes)
+    {
+        e.Hospedes = hospedes;
+        return SimularAsync();
+    }
+
+    // O pedido com as escolhas atuais (o mesmo para simular e para finalizar).
+    private T Pedido<T>() where T : PedidoReservaDto, new() => new T
+    {
+        DataEntrada = entrada!.Value,
+        DataSaida = saida!.Value,
+        Linhas = escolhas!.Select(e => new LinhaPedidoDto
+        {
+            AlojamentoId = e.Alojamento.Id,
+            Quantidade = e.Quantidade,
+            RegimeAlimentarId = e.RegimeId,
+            NumHospedes = e.Hospedes
+        }).ToList()
+    };
+
+    // POST /api/reservas/simular. As regras (datas, regimes, hóspedes) são verificadas na API:
+    // se alguma falhar, a frase dela aparece no resumo.
+    private async Task SimularAsync()
+    {
+        simulacao = null;
+        erroSimulacao = null;
+        erroPagamento = null;
+        if (escolhas is null || escolhas.Count == 0)
+            return;
+        if (entrada is null || saida is null)
+        {
+            erroSimulacao = "Escolha a data de entrada e a de saída.";
+            return;
+        }
+
+        var minha = ++versao;
+        aSimular = true;
+        var resultado = await ReservasApi.SimularAsync(Pedido<PedidoReservaDto>());
+        if (minha != versao)
+            return;   // entretanto o cliente mudou outra coisa: vale a simulação mais recente
+        aSimular = false;
+
+        if (resultado.Sucesso)
+            simulacao = resultado.Dados;
+        else
+            erroSimulacao = resultado.Mensagem;
+    }
+
+    // POST /api/reservas: paga (simulado) e grava. A API verifica tudo outra vez.
+    private async Task PagarAsync()
+    {
+        erroPagamento = null;
+        // A morada nova só se valida se for a escolhida (o FormMorada junta as mensagens ao formulário).
+        if (outraMorada && !contexto.Validate())
+            return;
+        if (!PodePagar)
+            return;
+
+        var dados = Pedido<CriarReservaDto>();
+        dados.MetodoPagamento = metodo;
+        dados.MoradaFaturacao = outraMorada ? novaMorada : null;
+
+        aPagar = true;
+        var resultado = await ReservasApi.CriarAsync(dados);
+        aPagar = false;
+
+        if (!resultado.Sucesso)
+        {
+            erroPagamento = resultado.Mensagem;
+            // Outro cliente reservou entretanto, ou a Gestão mudou um alojamento: mostrar o estado atual.
+            if (resultado.Codigo is "SEM_DISPONIBILIDADE" or "ALOJAMENTO_NAO_RESERVAVEL")
+            {
+                var frase = erroPagamento;
+                await SimularAsync();
+                erroPagamento = frase;
+            }
+            return;
+        }
+
+        // A reserva existe: a lista de reserva já não é precisa (RN98: a reserva não se altera).
+        var reserva = resultado.Dados!;
+        await Lista.EsvaziarAsync();
+        Notificacoes.Sucesso($"Reserva {reserva.Numero} feita. Recebemos o pagamento de {Formatos.Euros(reserva.Total)}.");
+        Navegacao.NavigateTo($"reservas/{reserva.Id}");
+    }
+
+    // O formato que o <input type="date"> usa no atributo min.
+    private static string Iso(DateTime d) => d.ToString("yyyy-MM-dd");
+}

@@ -127,6 +127,9 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+// Etapa 8: as reservas dos clientes (simular, finalizar com pagamento simulado, consultar).
+builder.Services.AddScoped<IReservaService, ReservaService>();
+
 // Os controllers. O fornecedor de metadados faz os erros de validação usarem
 // os nomes do JSON ("precoNoite") em vez dos nomes do C# ("PrecoNoite").
 builder.Services.AddControllers(options =>

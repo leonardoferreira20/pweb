@@ -1,0 +1,96 @@
+@page "/reservas"
+@* As minhas reservas (Etapa 8; na ficha 8: MinhasEncomendas). RN82: o histórico das reservas do cliente.
+   [Authorize]: só com sessão. A API só devolve as do cliente do token (RN66).
+   O filtro por estado é um pedido novo à API (?estado=...). *@
+@attribute [Authorize]
+@inject IReservasApi ReservasApi
+
+<PageTitle>As minhas reservas · @Empresa.Nome</PageTitle>
+
+<Voltar />
+
+<h1 class="reservas-titulo">
+    <Icone Nome="minhas-reservas" Tamanho="30" Titulo="" /> As minhas reservas
+</h1>
+
+@* Os filtros: Todas e um por estado (RN76). *@
+<div class="reservas-filtros" role="group" aria-label="Filtrar por estado">
+    <button type="button" class="reservas-filtro @(estado is null ? "escolhido" : "")" @onclick="() => FiltrarAsync(null)">Todas</button>
+    @foreach (var e in EstadosReserva.Todos)
+    {
+        <button type="button" class="reservas-filtro @(estado == e ? "escolhido" : "")" @onclick="() => FiltrarAsync(e)">@(e)s</button>
+    }
+</div>
+
+@if (erro is not null)
+{
+    <ErroApi Mensagem="@erro" AoTentar="CarregarAsync" />
+}
+else if (reservas is null)
+{
+    <Carregando Texto="A carregar as suas reservas..." />
+}
+else if (reservas.Count == 0)
+{
+    <div class="reservas-vazia caixa">
+        <Icone Nome="sem-resultados" Tamanho="56" Titulo="" />
+        @if (estado is null)
+        {
+            <p>Ainda não fez nenhuma reserva.</p>
+            <a class="btn btn-primary" href="alojamentos">Escolher alojamentos</a>
+        }
+        else
+        {
+            <p>Não tem reservas no estado @estado.</p>
+        }
+    </div>
+}
+else
+{
+    <div class="reservas-lista">
+        @foreach (var r in reservas)
+        {
+            <a @key="r.Id" class="reservas-item caixa" href="reservas/@r.Id">
+                <div class="reservas-item-topo">
+                    <span class="reservas-numero">@r.Numero</span>
+                    <EtiquetaReserva Estado="@r.Estado" />
+                </div>
+                <p class="reservas-hotel"><Icone Nome="hotel" Tamanho="18" Titulo="" /> @r.Hotel</p>
+                <p class="texto-secundario small mb-0">
+                    @Formatos.DataLonga(r.DataEntrada) → @Formatos.DataLonga(r.DataSaida)
+                    · @Formatos.Noites((r.DataSaida - r.DataEntrada).Days)
+                    · @(r.Alojamentos == 1 ? "1 alojamento" : $"{r.Alojamentos} alojamentos")
+                </p>
+                <div class="reservas-item-fundo">
+                    <span class="texto-secundario small">Feita em @Formatos.Momento(r.DataCriacao)</span>
+                    <span class="reservas-total">@Formatos.Euros(r.Total)</span>
+                </div>
+            </a>
+        }
+    </div>
+}
+
+@code {
+    private List<ReservaResumoDto>? reservas;
+    private string? estado;
+    private string? erro;
+
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    private Task FiltrarAsync(string? novo)
+    {
+        estado = novo;
+        return CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        erro = null;
+        reservas = null;
+        var resultado = await ReservasApi.ListarAsync(estado);
+        if (resultado.Sucesso)
+            reservas = resultado.Dados;
+        else
+            erro = resultado.Mensagem;
+    }
+}

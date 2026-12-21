@@ -157,3 +157,11 @@ button.topbar-botao {
         padding: 0.35rem;
     }
 }
+
+/* Etapa 8: com sessão, a barra tem mais um ícone (As minhas reservas). Nos telemóveis estreitos
+   não cabe tudo: fica só o símbolo da marca, sem o nome. */
+@media (max-width: 420px) {
+    .topbar-marca span {
+        display: none;
+    }
+}

@@ -1,0 +1,210 @@
+.finalizar-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Os passos à esquerda e o resumo à direita (como na lista de reserva); no telemóvel, um por baixo do outro. */
+.finalizar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: 1rem;
+    align-items: start;
+}
+
+.finalizar-passos {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+    .finalizar-passos h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.15rem;
+        margin-bottom: 0.75rem;
+    }
+
+.finalizar-numero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background-color: var(--cor-primaria);
+    color: white;
+    font-size: 0.95rem;
+}
+
+.form-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+/* Uma linha por alojamento: imagem, escolhas, preço. */
+.finalizar-linha {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) 8rem;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--cor-divisoria);
+}
+
+.finalizar-linha-imagem {
+    height: 4.5rem;
+    border-radius: 0.4rem;
+    overflow: hidden;
+}
+
+.finalizar-linha-nome {
+    font-weight: 700;
+    margin-bottom: 0.1rem;
+}
+
+.finalizar-escolhas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    align-items: end;
+}
+
+    .finalizar-escolhas > div {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .finalizar-escolhas ::deep .form-select {
+        min-width: 13rem;
+    }
+
+.finalizar-problema {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.5rem 0 0;
+    color: var(--cor-erro);
+    font-weight: 600;
+}
+
+.finalizar-linha-preco {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    text-align: right;
+    font-weight: 700;
+}
+
+/* Os três métodos de pagamento, como botões grandes. */
+.finalizar-metodos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.finalizar-metodo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.85rem 0.5rem;
+    border: 2px solid var(--cor-divisoria);
+    border-radius: var(--raio);
+    background-color: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-weight: 600;
+}
+
+    .finalizar-metodo:hover {
+        border-color: var(--cor-primaria);
+    }
+
+    .finalizar-metodo.escolhido {
+        border-color: var(--cor-primaria);
+        background-color: var(--cor-realce);
+        color: var(--cor-primaria);
+    }
+
+/* O resumo fica à vista quando se desce na página. */
+.finalizar-resumo {
+    position: sticky;
+    top: calc(var(--altura-topo) + 1rem);
+}
+
+    .finalizar-resumo h2 {
+        font-size: 1.2rem;
+    }
+
+    .finalizar-resumo dl {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.25rem 1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .finalizar-resumo dt {
+        font-weight: 400;
+    }
+
+    .finalizar-resumo dd {
+        margin: 0;
+        text-align: right;
+        font-weight: 600;
+    }
+
+.finalizar-campanha {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--cor-sucesso);
+}
+
+.finalizar-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--cor-divisoria);
+    margin-bottom: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.finalizar-vazia {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1rem;
+    color: var(--cor-texto-secundario);
+    text-align: center;
+}
+
+/* Por cima de tudo, enquanto o pagamento é processado. */
+.finalizar-a-pagar {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(18, 54, 51, 0.45);
+}
+
+    .finalizar-a-pagar .caixa {
+        min-width: 18rem;
+    }
+
+@media (max-width: 900px) {
+    .finalizar { grid-template-columns: minmax(0, 1fr); }
+    .finalizar-resumo { position: static; }
+}
+
+@media (max-width: 560px) {
+    .finalizar-linha { grid-template-columns: 4.5rem minmax(0, 1fr); }
+    .finalizar-linha-preco { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; }
+    .finalizar-metodos { grid-template-columns: 1fr; }
+    .finalizar-metodo { flex-direction: row; justify-content: center; }
+}

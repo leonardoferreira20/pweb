@@ -48,6 +48,8 @@ public static class MauiProgram
 		// Os pedidos de /api/auth (registar, entrar, renovar, sair) e "a minha conta" (com token).
 		builder.Services.AddScoped<IAutenticacaoApi, AutenticacaoApi>();
 		builder.Services.AddScoped<IContaApi, ContaApi>();
+		// Etapa 8: as reservas do cliente (simular, finalizar e pagar, consultar).
+		builder.Services.AddScoped<IReservasApi, ReservasApi>();
 
 		// A sessão: um só objeto, pedido por dois nomes. A página Entrar pede SessaoMaui (para o EntrarAsync);
 		// o ApiClienteBase e o TopBar pedem ISessaoUtilizador. As duas linhas dão o MESMO objeto.

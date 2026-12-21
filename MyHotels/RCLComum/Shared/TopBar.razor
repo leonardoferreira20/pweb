@@ -4,6 +4,7 @@
    No telemóvel só se veem os ícones (os textos escondem-se no CSS).
    O contador atualiza-se sozinho: a barra ouve o evento Mudou da lista de reserva.
    Etapa 7: com sessão iniciada, a conta mostra "Olá, Ana" (abre A minha conta) e Sair.
+   Etapa 8: com sessão, também "As minhas reservas".
    O TopBar não sabe como cada app guarda a sessão (cookie na Web, SecureStorage no MAUI): o <AuthorizeView>
    pergunta "há alguém?" ao estado de autenticação, e o Sair é pedido à ISessaoUtilizador, que cada app implementa. *@
 @implements IDisposable
@@ -39,6 +40,11 @@
     <nav class="topbar-grupo topbar-conta">
         <AuthorizeView>
             <Authorized>
+                @* Etapa 8: o histórico das reservas (RN82). *@
+                <a class="topbar-acao" href="reservas" title="As minhas reservas">
+                    <Icone Nome="minhas-reservas" Tamanho="22" Titulo="As minhas reservas" />
+                    <span class="topbar-texto">As minhas reservas</span>
+                </a>
                 <a class="topbar-acao topbar-ola" href="conta/perfil" title="A minha conta">
                     <Icone Nome="perfil-cliente" Tamanho="22" Titulo="A minha conta" />
                     <span class="topbar-texto">Olá, @Identidade.PrimeiroNome(context.User)</span>

@@ -1,0 +1,160 @@
+@page "/reservas/{Id:int}"
+@* O detalhe de uma reserva (Etapa 8; na ficha 8: DetalheEncomenda). Só leitura: RN98, uma reserva
+   finalizada não se altera pelo cliente. Mostra o que ficou fixo no momento da reserva (RN75):
+   as linhas com os subtotais, o total, o pagamento e a morada de faturação (RN42).
+   A fatura aparece quando a Gestão de Hotéis confirmar a reserva (RN88). *@
+@attribute [Authorize]
+@inject IReservasApi ReservasApi
+
+<PageTitle>@(reserva?.Numero ?? "Reserva") · @Empresa.Nome</PageTitle>
+
+<Voltar Href="reservas" Texto="As minhas reservas" />
+
+@if (naoExiste)
+{
+    <NaoEncontrada />
+}
+else if (erro is not null)
+{
+    <ErroApi Mensagem="@erro" AoTentar="CarregarAsync" />
+}
+else if (reserva is null)
+{
+    <Carregando Texto="A carregar a reserva..." />
+}
+else
+{
+    <div class="detalhe-topo">
+        <h1>Reserva @reserva.Numero</h1>
+        <EtiquetaReserva Estado="@reserva.Estado" />
+    </div>
+    <p class="texto-secundario">@EstadosReserva.Explicacao(reserva.Estado)</p>
+
+    <div class="detalhe">
+        <section class="caixa detalhe-principal">
+            <p class="detalhe-hotel">
+                <Icone Nome="hotel" Tamanho="20" Titulo="" />
+                <a href="hotel/@reserva.Hotel.Id">@reserva.Hotel.Nome</a>
+            </p>
+
+            <div class="detalhe-datas">
+                <div>
+                    <span class="texto-secundario small"><Icone Nome="data-entrada" Tamanho="16" Titulo="" /> Entrada</span>
+                    <strong>@Formatos.DataLonga(reserva.DataEntrada)</strong>
+                </div>
+                <div>
+                    <span class="texto-secundario small"><Icone Nome="data-saida" Tamanho="16" Titulo="" /> Saída</span>
+                    <strong>@Formatos.DataLonga(reserva.DataSaida)</strong>
+                </div>
+                <div>
+                    <span class="texto-secundario small"><Icone Nome="noites" Tamanho="16" Titulo="" /> Estadia</span>
+                    <strong>@Formatos.Noites(reserva.Noites)</strong>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table detalhe-linhas mb-0">
+                    <thead>
+                        <tr>
+                            <th>Alojamento</th>
+                            <th>Regime</th>
+                            <th class="text-end">Unidades</th>
+                            <th class="text-end">Hóspedes</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var l in reserva.Linhas)
+                        {
+                            <tr>
+                                <td><a href="alojamento/@l.Alojamento.Id">@l.Alojamento.Nome</a></td>
+                                <td>@l.Regime.Nome</td>
+                                <td class="text-end">@l.Quantidade</td>
+                                <td class="text-end">@l.NumHospedes</td>
+                                <td class="text-end">@Formatos.Euros(l.Subtotal)</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="4">Total (IVA incluído)</th>
+                            <th class="text-end">@Formatos.Euros(reserva.Total)</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <aside class="detalhe-lado">
+            @if (reserva.Pagamento is { } p)
+            {
+                <section class="caixa">
+                    <h2><Icone Nome="pagamento" Tamanho="20" Titulo="" /> Pagamento</h2>
+                    <p class="detalhe-metodo">
+                        <Icone Nome="@Formatos.IconePagamento(p.Metodo)" Tamanho="24" Titulo="" /> @p.Metodo
+                    </p>
+                    @* RN86: Pago, ou Reembolsado se a reserva for rejeitada (RN80). *@
+                    <p class="mb-1">
+                        <Icone Nome="@(p.Estado == "Reembolsado" ? "reembolsado" : "pago")" Tamanho="18" Titulo="" />
+                        @p.Estado · @Formatos.Euros(p.Valor)
+                    </p>
+                    <p class="texto-secundario small mb-0">@Formatos.Momento(p.DataPagamento)</p>
+                </section>
+            }
+
+            <section class="caixa">
+                <h2><Icone Nome="morada-faturacao" Tamanho="20" Titulo="" /> Morada de faturação</h2>
+                <address class="mb-0">
+                    @reserva.MoradaFaturacao.Rua<br />
+                    @reserva.MoradaFaturacao.CodigoPostal @reserva.MoradaFaturacao.Localidade<br />
+                    @reserva.MoradaFaturacao.Distrito, @reserva.MoradaFaturacao.Pais
+                </address>
+            </section>
+
+            <section class="caixa">
+                <h2><Icone Nome="fatura" Tamanho="20" Titulo="" /> Fatura</h2>
+                @if (reserva.Fatura is { } f)
+                {
+                    <p class="mb-1">Fatura n.º <strong>@f.Numero</strong>, de @Formatos.Momento(f.DataEmissao)</p>
+                    <p class="texto-secundario small mb-0">@f.NomeCliente · NIF @f.NIFCliente</p>
+                }
+                else if (reserva.Estado == EstadosReserva.Rejeitada)
+                {
+                    <p class="texto-secundario small mb-0">Uma reserva rejeitada não tem fatura.</p>
+                }
+                else
+                {
+                    <p class="texto-secundario small mb-0">A fatura é emitida quando o MyHotels confirmar a reserva.</p>
+                }
+            </section>
+
+            <p class="texto-secundario small">Reserva feita em @Formatos.Momento(reserva.DataCriacao).</p>
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private ReservaDto? reserva;
+    private string? erro;
+    private bool naoExiste;
+
+    // OnParametersSetAsync (e não OnInitializedAsync): se o Id mudar sem sair da página, volta a carregar.
+    protected override Task OnParametersSetAsync() => CarregarAsync();
+
+    private async Task CarregarAsync()
+    {
+        erro = null;
+        naoExiste = false;
+        reserva = null;
+
+        var resultado = await ReservasApi.ObterAsync(Id);
+        if (resultado.Sucesso)
+            reserva = resultado.Dados;
+        else if (resultado.Codigo == "RESERVA_NAO_ENCONTRADA")
+            naoExiste = true;
+        else
+            erro = resultado.Mensagem;
+    }
+}

@@ -1,0 +1,12 @@
+@* A etiqueta do estado de uma reserva (RN76), com ícone e cor.
+   Uso: <EtiquetaReserva Estado="@reserva.Estado" /> *@
+<span class="etiqueta-reserva etiqueta-@Estado.ToLowerInvariant()">
+    <Icone Nome="@icone" Tamanho="16" Titulo="" /> @Estado
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Estado { get; set; } = "";
+
+    // Os ícones reserva-pendente, reserva-confirmada, ... existem desde a Etapa 6 (RCLComum).
+    private string icone => "reserva-" + Estado.ToLowerInvariant();
+}

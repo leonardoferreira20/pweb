@@ -41,6 +41,8 @@ builder.Services.AddScoped<INotificacoes, ServicoNotificacoes>();
 // Os pedidos de /api/auth (registar, entrar, renovar, sair) e "a minha conta" (com token).
 builder.Services.AddScoped<IAutenticacaoApi, AutenticacaoApi>();
 builder.Services.AddScoped<IContaApi, ContaApi>();
+// Etapa 8: as reservas do cliente (simular, finalizar e pagar, consultar).
+builder.Services.AddScoped<IReservasApi, ReservasApi>();
 
 // O cofre das sessões: Singleton, um para o servidor inteiro.
 builder.Services.AddSingleton<ArmazemSessoes>();

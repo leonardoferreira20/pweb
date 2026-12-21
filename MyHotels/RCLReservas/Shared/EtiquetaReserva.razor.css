@@ -1,0 +1,31 @@
+.etiqueta-reserva {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* As cores da paleta (app.css). O fundo é a mesma cor, muito clara (color-mix). */
+.etiqueta-pendente {
+    color: var(--cor-aviso);
+    background-color: color-mix(in srgb, var(--cor-aviso) 12%, white);
+}
+
+.etiqueta-confirmada {
+    color: var(--cor-sucesso);
+    background-color: color-mix(in srgb, var(--cor-sucesso) 12%, white);
+}
+
+.etiqueta-expedida {
+    color: var(--cor-info);
+    background-color: color-mix(in srgb, var(--cor-info) 12%, white);
+}
+
+.etiqueta-rejeitada {
+    color: var(--cor-erro);
+    background-color: color-mix(in srgb, var(--cor-erro) 10%, white);
+}

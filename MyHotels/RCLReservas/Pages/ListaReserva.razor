@@ -6,7 +6,7 @@
    ou tem menos unidades, a lista é corrigida e aparece o aviso (RN96, RN97).
    "Finalizar reserva" exige sessão iniciada como Cliente (RN67). Etapa 7: sem sessão, a página
    convida a entrar ou a criar conta; com sessão, a lista continua no dispositivo (não vai para a conta).
-   O botão "Finalizar reserva" liga-se na Etapa 8 (datas, disponibilidade e pagamento). *@
+   Etapa 8: com sessão, "Finalizar reserva" abre a página FinalizarReserva (datas, disponibilidade e pagamento). *@
 @implements IDisposable
 @inject IListaReservaEstado Lista
 @inject INotificacoes Notificacoes
@@ -95,19 +95,19 @@ else
                     Sem refeições e sem campanhas. As datas, os regimes alimentares, o número de hóspedes
                     e a disponibilidade escolhem-se ao finalizar a reserva.
                 </p>
-                @* RN67: finalizar exige sessão iniciada como Cliente (Etapa 7: entrar; Etapa 8: reservar e pagar). *@
-                <button type="button" class="btn btn-primary w-100 btn-icone justify-content-center" disabled
-                        title="Entre como cliente para finalizar a reserva">
-                    <Icone Nome="reservar" Tamanho="20" Titulo="" /> Finalizar reserva
-                </button>
-                @* <AuthorizeView>: o texto muda conforme haja ou não sessão iniciada. *@
+                @* RN67: finalizar exige sessão iniciada como Cliente. Etapa 8: com sessão, o botão abre
+                   a página Finalizar reserva (datas, regimes, hóspedes, morada e pagamento). *@
                 <AuthorizeView>
                     <Authorized>
-                        <p class="small texto-secundario mt-2 mb-0">
-                            A escolha das datas e o pagamento ficam disponíveis em breve.
-                        </p>
+                        <a class="btn btn-primary w-100 btn-icone justify-content-center" href="reserva/finalizar">
+                            <Icone Nome="reservar" Tamanho="20" Titulo="" /> Finalizar reserva
+                        </a>
                     </Authorized>
                     <NotAuthorized>
+                        <button type="button" class="btn btn-primary w-100 btn-icone justify-content-center" disabled
+                                title="Entre como cliente para finalizar a reserva">
+                            <Icone Nome="reservar" Tamanho="20" Titulo="" /> Finalizar reserva
+                        </button>
                         <p class="small texto-secundario mt-2 mb-0">
                             Para finalizar, <a href="conta/entrar?voltar=lista-reserva">entre</a> ou
                             <a href="conta/registar">registe-se</a> como cliente.

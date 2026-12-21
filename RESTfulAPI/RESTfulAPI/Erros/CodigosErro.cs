@@ -90,4 +90,32 @@ public static class CodigosErro
     public const string EmailRepetido = "EMAIL_REPETIDO";
     // 400: a palavra-passe não cumpre as regras do Identity.
     public const string PasswordFraca = "PASSWORD_FRACA";
+
+    // ---------- Etapa 8: reservas (ficha 8, parte C) ----------
+    // 400: a data de entrada é anterior a hoje (RN71).
+    public const string DataEntradaPassada = "DATA_ENTRADA_PASSADA";
+    // 400: a data de saída não é posterior à de entrada (RN71).
+    public const string DatasInvalidas = "DATAS_INVALIDAS";
+    // 400: a estadia tem mais noites do que o máximo aceite.
+    public const string EstadiaDemasiadoLonga = "ESTADIA_DEMASIADO_LONGA";
+    // 400: o mesmo alojamento aparece em duas linhas (junta-se numa só, com mais unidades).
+    public const string AlojamentoRepetido = "ALOJAMENTO_REPETIDO";
+    // 400: alojamentos de unidades hoteleiras diferentes na mesma reserva (RN68).
+    public const string UnidadesDiferentes = "UNIDADES_DIFERENTES";
+    // 409: o alojamento existe, mas já não se pode reservar: inativo, a unidade inativa, ou em modo Listagem (RN72).
+    public const string AlojamentoNaoReservavel = "ALOJAMENTO_NAO_RESERVAVEL";
+    // 400: mais unidades do que o alojamento tem.
+    public const string QuantidadeInvalida = "QUANTIDADE_INVALIDA";
+    // 400: o regime alimentar não é oferecido por este alojamento, ou está inativo (RN73, RN35).
+    public const string RegimeNaoOferecido = "REGIME_NAO_OFERECIDO";
+    // 400: mais hóspedes do que a capacidade vezes as unidades (RN74).
+    public const string HospedesExcedemCapacidade = "HOSPEDES_EXCEDEM_CAPACIDADE";
+    // 409: não há unidades livres suficientes em todas as noites (RN46, RN47).
+    public const string SemDisponibilidade = "SEM_DISPONIBILIDADE";
+    // 400: a conta não tem morada e o pedido não trouxe outra (RN41).
+    public const string MoradaEmFalta = "MORADA_EM_FALTA";
+    // 400: a conta não tem NIF (RN64): a fatura precisa dele.
+    public const string NifEmFalta = "NIF_EM_FALTA";
+    // 404: a reserva não existe, ou é de outro cliente.
+    public const string ReservaNaoEncontrada = "RESERVA_NAO_ENCONTRADA";
 }

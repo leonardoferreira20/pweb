@@ -1,0 +1,90 @@
+.reservas-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.reservas-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.reservas-filtro {
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--cor-divisoria);
+    border-radius: 999px;
+    background-color: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-weight: 600;
+}
+
+    .reservas-filtro.escolhido {
+        border-color: var(--cor-primaria);
+        background-color: var(--cor-primaria);
+        color: white;
+    }
+
+.reservas-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    gap: 1rem;
+}
+
+/* Cada reserva é um cartão que abre o detalhe. */
+.reservas-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    color: var(--cor-texto);
+    text-decoration: none;
+    transition: box-shadow 0.15s, transform 0.15s;
+}
+
+    .reservas-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(18, 54, 51, 0.18);
+    }
+
+.reservas-item-topo,
+.reservas-item-fundo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.reservas-item-fundo {
+    margin-top: 0.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--cor-divisoria);
+}
+
+.reservas-numero {
+    font-weight: 700;
+    color: var(--cor-primaria);
+}
+
+.reservas-hotel {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-weight: 700;
+}
+
+.reservas-total {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.reservas-vazia {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1rem;
+    color: var(--cor-texto-secundario);
+    text-align: center;
+}

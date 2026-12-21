@@ -1089,7 +1089,7 @@ else
 <h3 id="6d-erros">6.d Erros frequentes</h3>
 <div class="tw"><table><thead><tr><th>Sintoma</th><th>Causa provável</th></tr></thead><tbody><tr><td>Os botões Aprovar e Desativar não fazem nada</td><td>A página está em <code>/Account/...</code>: essas páginas não são interativas (App.razor). Tem de ficar em <code>/utilizadores</code>.</td></tr><tr><td>As etiquetas do estado não aparecem</td><td>Usou-se <code>text-bg-*</code> (Bootstrap 5.2 ou mais recente); a Gestão tem o 5.1. As cores vêm do <code>Index.razor.css</code>.</td></tr><tr><td>"Optimistic concurrency failure" ao aprovar</td><td>O <code>UserManager</code> da página leu o utilizador antes de ele mudar os dados na app: usar um scope novo por ação (4.c).</td></tr><tr><td>O funcionário aprovado continua sem entrar</td><td>Falta o perfil: em Sem perfil, Tornar funcionário, e depois aprovar em Funcionários.</td></tr><tr><td>Depois de desativar, a pessoa continua com a Gestão aberta</td><td>Esperado até 30 minutos (secção 3); o login seguinte já é recusado.</td></tr></tbody></table></div>
 <h3 id="6e-seguir">6.e O que vem a seguir</h3>
-<p>A Etapa 8 (parte C da ficha 8): finalizar a reserva com datas, regimes, hóspedes, verificação da disponibilidade e pagamento simulado, e "As minhas reservas"; e na Gestão, Gerir Reservas (confirmar e rejeitar, RN78).</p>
+<p>A Etapa 8 (parte C da ficha 8, guia <code>Etapa8_Guia.html</code>): finalizar a reserva com datas, regimes, hóspedes, verificação da disponibilidade e pagamento simulado, e "As minhas reservas". Depois, na Gestão, Gerir Reservas (confirmar e rejeitar, RN78).</p>
 </main>
 </div>
 <script>
