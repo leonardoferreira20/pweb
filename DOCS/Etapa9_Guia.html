@@ -1,0 +1,1272 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etapa 9: gerir as reservas na Gestão de Hotéis, passo a passo</title>
+<style>
+:root {
+  --ink: #1E1B2E; --text: #3A3648; --muted: #7A7590; --purple: #512BD4; --orange: #E0782F;
+  --bg: #FFFFFF; --panel: #F4F3F7; --lav: #EFEBFB; --line: #DCD3F7; --peach: #FDF1E8;
+  --code: #221F33; --codeTx: #ECE8F7;
+  --ok: #1E8A4C; --okBg: #E6F4EC; --mv: #C2621B; --mvBg: #FDF1E8; --del: #C2412D; --delBg: #FBE9E6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #F1EEFA; --text: #D8D3E8; --muted: #A39DBB; --purple: #B7A8F0; --orange: #F0A060;
+    --bg: #17151F; --panel: #221F2E; --lav: #262238; --line: #3A3553; --peach: #2E2420;
+    --ok: #6FD49A; --okBg: #1C3327; --mv: #F2A363; --mvBg: #3A2A1C; --del: #F2836F; --delBg: #3B221E;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+header { background: #1E1B2E; color: #fff; padding: 28px 24px; }
+header .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #B7A8F0; font-weight: 700; }
+header h1 { margin: 6px 0 0; font-size: 28px; line-height: 1.2; }
+.wrap { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 40px; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+nav { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 24px 0; font-size: 14px; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav > ul > li { margin-top: 10px; }
+nav > ul > li > a { font-weight: 700; color: var(--ink); }
+nav ul ul { padding-left: 12px; border-left: 2px solid var(--line); margin-top: 4px; }
+nav ul ul a { color: var(--muted); }
+nav a { display: block; padding: 2px 0; text-decoration: none; }
+nav a:hover, nav a.active { color: var(--purple); }
+main { padding: 16px 0 80px; min-width: 0; max-width: 860px; }
+h2 { color: var(--ink); font-size: 24px; margin: 48px 0 12px; padding-top: 8px; border-top: 3px solid var(--purple); }
+h3 { color: var(--ink); font-size: 19px; margin: 36px 0 8px; }
+h4 { color: var(--purple); font-size: 16px; margin: 28px 0 8px; }
+a { color: var(--purple); }
+hr { display: none; }
+p, li { max-width: 76ch; }
+code { font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: .9em; }
+p code, li code, td code, .passo code, figcaption code { background: var(--lav); color: var(--purple); padding: 1px 5px; border-radius: 4px; }
+p code, li code, td code, .passo code { overflow-wrap: anywhere; }
+td code { white-space: nowrap; }
+p.lbl { padding: 10px 14px; border-radius: 6px; border-left: 4px solid var(--purple); background: var(--lav); }
+p.what { background: none; border-left: 0; padding: 0; color: var(--ink); font-size: 17px; }
+p.warn { background: var(--peach); border-left-color: var(--orange); }
+p.warn > strong:first-child { color: var(--orange); }
+p.check { background: var(--okBg); border-left-color: var(--ok); }
+p.check > strong:first-child { color: var(--ok); }
+p.note { background: var(--panel); border-left-color: var(--muted); }
+p.why > strong:first-child { color: var(--purple); }
+p.file { margin: 22px 0 6px; font-size: 14px; color: var(--muted); }
+p.file > code:first-child { background: none; color: var(--ink); font-weight: 700; padding: 0; font-size: 14px; }
+.passo { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0; margin: 14px 0 18px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 15px; }
+.passo .k { background: var(--panel); color: var(--muted); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.passo .v { padding: 8px 12px; border-bottom: 1px solid var(--line); min-width: 0; }
+.passo .k:nth-last-child(2), .passo .v:last-child { border-bottom: 0; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 10px; border-radius: 999px; }
+.b-criar, .b-pasta { background: var(--okBg); color: var(--ok); }
+.b-alterar { background: var(--mvBg); color: var(--mv); }
+.b-apagar { background: var(--delBg); color: var(--del); }
+.b-executar, .b-compilar, .b-copiar, .b-ver { background: var(--lav); color: var(--purple); }
+figure { margin: 18px 0 22px; }
+figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+figcaption { font-size: 13.5px; color: var(--muted); margin-top: 6px; max-width: 76ch; }
+.codebox { position: relative; margin: 8px 0 18px; }
+.hl { background: var(--code) !important; border-radius: 8px; overflow-x: auto; }
+.hl pre { margin: 0; padding: 16px 18px; font-size: 13.5px; line-height: 20.25px; color: var(--codeTx); width: max-content; min-width: 100%; }
+.copy { position: absolute; top: 8px; right: 8px; border: 1px solid #4A4466; background: #2C2842; color: #ECE8F7; font: 12px system-ui, sans-serif; padding: 4px 10px; border-radius: 6px; cursor: pointer; opacity: .85; }
+.copy:hover { opacity: 1; }
+.copy.ok { background: var(--orange); border-color: var(--orange); color: #fff; }
+.tw { overflow-x: auto; margin: 12px 0 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { background: #1E1B2E; color: #fff; text-align: left; padding: 8px 10px; }
+td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:nth-child(even) td { background: var(--panel); }
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #6e7681 }
+.hl { background: #0d1117; color: #E6EDF3 }
+.hl .c { color: #8B949E; font-style: italic } /* Comment */
+.hl .err { color: #F85149 } /* Error */
+.hl .esc { color: #E6EDF3 } /* Escape */
+.hl .g { color: #E6EDF3 } /* Generic */
+.hl .k { color: #FF7B72 } /* Keyword */
+.hl .l { color: #A5D6FF } /* Literal */
+.hl .n { color: #E6EDF3 } /* Name */
+.hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+.hl .x { color: #E6EDF3 } /* Other */
+.hl .p { color: #E6EDF3 } /* Punctuation */
+.hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+.hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+.hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+.hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+.hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+.hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #FFA198 } /* Generic.Error */
+.hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+.hl .go { color: #8B949E } /* Generic.Output */
+.hl .gp { color: #8B949E } /* Generic.Prompt */
+.hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #79C0FF } /* Generic.Subheading */
+.hl .gt { color: #FF7B72 } /* Generic.Traceback */
+.hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+.hl .kc { color: #79C0FF } /* Keyword.Constant */
+.hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+.hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+.hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+.hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+.hl .kt { color: #FF7B72 } /* Keyword.Type */
+.hl .ld { color: #79C0FF } /* Literal.Date */
+.hl .m { color: #A5D6FF } /* Literal.Number */
+.hl .s { color: #A5D6FF } /* Literal.String */
+.hl .na { color: #E6EDF3 } /* Name.Attribute */
+.hl .nb { color: #E6EDF3 } /* Name.Builtin */
+.hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+.hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+.hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #FFA657 } /* Name.Entity */
+.hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+.hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+.hl .nn { color: #FF7B72 } /* Name.Namespace */
+.hl .nx { color: #E6EDF3 } /* Name.Other */
+.hl .py { color: #79C0FF } /* Name.Property */
+.hl .nt { color: #7EE787 } /* Name.Tag */
+.hl .nv { color: #79C0FF } /* Name.Variable */
+.hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+.hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+.hl .w { color: #6E7681 } /* Text.Whitespace */
+.hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+.hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+.hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+.hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+.hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+.hl .sa { color: #79C0FF } /* Literal.String.Affix */
+.hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+.hl .sc { color: #A5D6FF } /* Literal.String.Char */
+.hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+.hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+.hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+.hl .se { color: #79C0FF } /* Literal.String.Escape */
+.hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+.hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+.hl .sx { color: #A5D6FF } /* Literal.String.Other */
+.hl .sr { color: #79C0FF } /* Literal.String.Regex */
+.hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+.hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+.hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+.hl .vc { color: #79C0FF } /* Name.Variable.Class */
+.hl .vg { color: #79C0FF } /* Name.Variable.Global */
+.hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+.hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+.hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+.hl .hll { background: rgba(183, 168, 240, .22); display: block; margin: 0 -18px; padding: 0 18px; box-shadow: inset 3px 0 0 #B7A8F0; }
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: 1fr; gap: 0; padding: 0 16px; }
+  nav { position: static; max-height: none; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+  header { padding: 22px 16px; }
+  .passo { grid-template-columns: 1fr; }
+  .passo .k { border-bottom: 0; padding-bottom: 0; background: none; }
+  .passo .k:nth-last-child(2) { border-bottom: 0; }
+}
+@media print {
+  nav, .copy { display: none; }
+  .wrap { display: block; }
+  .hl pre { white-space: pre-wrap; width: auto; }
+}
+
+figure.diagram { margin: 18px 0 24px; }
+figure.diagram svg.diag { display: block; width: 100%; height: auto; max-width: 880px; }
+.diag text { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-size: 12px; }
+.diag .d-code { font-family: "Cascadia Code", Consolas, "Courier New", monospace; }
+.diag .d-t { fill: var(--ink); }
+.diag .d-m { fill: var(--muted); }
+.diag .d-acc { fill: var(--orange); }
+.diag .d-white { fill: #FFFFFF; }
+.diag .d-white2 { fill: #DCD3F7; }
+.diag .d-box { fill: var(--lav); stroke: var(--line); stroke-width: 1.2; }
+.diag .d-box2 { fill: var(--panel); stroke: var(--line); stroke-width: 1.2; }
+.diag .d-chip { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.diag .d-chipacc { fill: var(--peach); stroke: var(--orange); stroke-width: 1.2; }
+.diag .d-peach { fill: var(--peach); stroke: none; }
+.diag .d-server { fill: var(--bg); stroke: var(--purple); stroke-width: 2; }
+.diag .d-head { fill: #512BD4; stroke: none; }
+.diag .d-layer1 { fill: var(--lav); stroke: var(--line); }
+.diag .d-layer2 { fill: var(--panel); stroke: var(--line); }
+.diag .d-layer3 { fill: var(--lav); stroke: var(--line); }
+.diag .d-side { fill: #1f2fd6; stroke: none; }
+.diag .d-top { fill: #8ff2f2; stroke: none; }
+.diag .d-top + text { fill: #1E1B2E; }
+.diag .d-page { fill: var(--bg); stroke: var(--orange); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.diag .d-db { fill: var(--panel); stroke: var(--purple); stroke-width: 1.5; }
+.diag .d-dbtop { fill: var(--lav); stroke: var(--purple); stroke-width: 1.5; }
+.diag .d-arrow { stroke: var(--muted); stroke-width: 1.6; }
+.diag .d-arrowhead { fill: var(--muted); }
+
+.hl .err { color: inherit; }
+
+p.key { background: var(--lav); border: 2px solid var(--purple); border-left-width: 6px; color: var(--ink); font-size: 1.04em; }
+p.key > strong:first-child { color: var(--purple); text-transform: uppercase; letter-spacing: .04em; }
+.destaque { margin: 22px 0 26px; padding: 16px 20px 6px; border: 3px solid var(--orange); border-radius: 10px; background: var(--peach); max-width: 80ch; }
+.destaque .dt { margin: 0 0 10px; font-size: 18px; font-weight: 800; color: var(--orange); }
+.destaque .dt::before { content: "⚠  "; }
+.destaque p, .destaque li { color: var(--ink); }
+.destaque ol { margin: 6px 0 12px; padding-left: 22px; }
+.destaque li { margin: 4px 0; }
+.alerta { --al: #C2412D; --alBg: #FBE9E6; margin: 26px 0 30px; padding: 18px 22px 8px; border: 5px solid var(--al); border-radius: 12px; background: var(--alBg); box-shadow: 0 0 0 6px rgba(194,65,45,.15); max-width: 84ch; }
+@media (prefers-color-scheme: dark) { .alerta { --al: #F07A66; --alBg: #3A1E1A; } }
+.alerta .at { margin: 0 0 12px; font-size: 21px; line-height: 1.3; font-weight: 900; color: var(--al); text-transform: uppercase; letter-spacing: .02em; }
+.alerta .at::before { content: "⛔  "; }
+.alerta .at code { text-transform: none; font-size: .85em; }
+.alerta p, .alerta li, .alerta td { color: var(--ink); }
+.alerta .codebox { margin: 10px 0 14px; }
+main h2 { position: relative; margin: 96px 0 24px; padding: 16px 22px; border: none; border-radius: 12px; background: #512BD4; color: #fff; font-size: 25px; line-height: 1.25; box-shadow: 0 6px 18px rgba(81,43,212,.28); scroll-margin-top: 16px; }
+main h2::before { content: ""; position: absolute; left: -8px; right: -8px; top: -50px; border-top: 5px solid #512BD4; border-radius: 3px; }
+main h2:first-of-type { margin-top: 28px; }
+main h2:first-of-type::before { display: none; }
+main h2 code { background: rgba(255,255,255,.18); color: #fff; }
+.figtitle { margin: 0 0 8px; font-weight: 700; font-size: 16px; color: var(--ink); }
+.figtitle mark, figcaption mark, p mark, li mark { background: var(--peach); color: var(--orange); font-weight: 700; padding: 0 4px; border-radius: 4px; }
+figcaption u, p u { text-decoration-color: var(--orange); text-decoration-thickness: 2px; text-underline-offset: 3px; color: var(--ink); font-weight: 600; }
+
+.diag .d-dark { fill: #1E1B2E; stroke: none; }
+.diag .d-purple { fill: #512BD4; stroke: none; }
+.diag .d-orange { fill: var(--peach); stroke: var(--orange); stroke-width: 1.4; }
+.diag .d-lavb { fill: var(--lav); stroke: var(--purple); stroke-width: 1.4; }
+.contrato td code { white-space: normal; overflow-wrap: normal; }
+.contrato td:nth-child(2) code { white-space: nowrap; }
+.contrato td { font-size: 13.5px; }
+figure.diagram img.shot { display: block; width: 100%; height: auto; max-width: 880px; border: 1px solid rgba(0,0,0,.14); border-radius: 8px; }
+.verb { display: inline-block; min-width: 58px; text-align: center; font: 700 12px system-ui, sans-serif; color: #fff; border-radius: 4px; padding: 1px 6px; }
+.v-get { background: #61AFFE; } .v-post { background: #49CC90; } .v-put { background: #FCA130; } .v-delete { background: #F93E3E; }
+
+.ferramenta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 22px; }
+@media (max-width: 820px) { .ferramenta { grid-template-columns: 1fr; } }
+.fbloco { border: 2px solid var(--purple); border-radius: 10px; padding: 14px 16px; background: var(--lav); }
+.fbloco .ft { margin: 0 0 6px; font-weight: 800; color: var(--purple); font-size: 17px; }
+.fbloco .fd { margin: 6px 0; font-size: 14px; color: var(--text); }
+.fbloco textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin: 8px 0; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.fbloco img { max-width: 100%; max-height: 180px; margin: 8px 0; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.fbtn { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--purple); background: var(--purple); color: #fff; cursor: pointer; }
+.ferr { color: #C2412D; font-weight: 700; }
+.destaque.info { border-color: var(--purple); background: var(--lav, #EFEBFB); }
+.destaque.info .dt { color: var(--purple); }
+.destaque.info .dt::before { content: "i  "; display: inline-block; width: 1.3em; height: 1.3em; line-height: 1.3em; margin-right: .4em; border-radius: 50%; background: var(--purple); color: #fff; text-align: center; font-size: .8em; font-style: italic; font-family: Georgia, serif; } .v-patch { background: #50E3C2; }
+
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 12px 0 20px; }
+.gcard { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--panel); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gcard img { width: 100%; max-width: 220px; aspect-ratio: 220 / 120; object-fit: contain; align-self: center; background: repeating-conic-gradient(rgba(127,127,127,.12) 0% 25%, transparent 0% 50%) 50% / 14px 14px; border-radius: 6px; }
+.gnome { font-weight: 800; color: var(--ink); font-size: 15px; }
+.gsub, .gtam { font-size: 12.5px; color: var(--muted); }
+.gbtns { display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+.gbtns .fbtn { font-size: 13px; padding: 5px 10px; }
+.gpng { font-size: 13px; color: var(--purple); font-weight: 700; }
+.gbody { grid-column: span 1; }
+.gjson { margin: 4px 0 0; padding: 8px; background: var(--code); color: #ECE8F7; border-radius: 6px; font-size: 11px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 230px; overflow: auto; }
+.gids { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 12px 14px; border: 2px solid var(--purple); border-radius: 10px; background: var(--lav); margin: 12px 0 16px; }
+.gids label { font-size: 14px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.gids input { width: 64px; font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.gpasso { font-weight: 700; margin: 18px 0 4px; }
+
+td code { white-space: normal; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Programação Web 2026/27 · Trabalho prático MyHotels · Guia de construção</div>
+  <h1>Etapa 9: gerir as reservas na Gestão de Hotéis, passo a passo</h1>
+</header>
+<div class="wrap">
+<nav aria-label="Índice"><ul><li><a href="#0-antes">0. Antes de começar</a><ul><li><a href="#01-o-que">0.1 O que vamos fazer</a></li><li><a href="#02-ficha">0.2 A ficha 8 (C.7) e o MyHotels</a></li><li><a href="#03-mapa">0.3 Mapa</a></li></ul></li><li><a href="#1-formatos">1. Os formatos</a><ul></ul></li><li><a href="#2-servico">2. O serviço das reservas</a><ul><li><a href="#2a-transacao">2.a Transação e concorrência</a></li><li><a href="#2b-numero">2.b A numeração das faturas (RN92)</a></li><li><a href="#2c-unidades">2.c Rejeitar liberta as unidades (RN81)</a></li></ul></li><li><a href="#3-registo">3. O registo no Program.cs</a><ul></ul></li><li><a href="#4-etiqueta">4. A etiqueta do estado</a><ul></ul></li><li><a href="#5-confirmacao">5. A janela de confirmação</a><ul></ul></li><li><a href="#6-lista">6. A lista: Gerir Reservas</a><ul><li><a href="#6a-filtros">6.a Os filtros e a ordem</a></li><li><a href="#6b-colunas">6.b Só as colunas precisas</a></li></ul></li><li><a href="#7-detalhe">7. O detalhe e os botões</a><ul><li><a href="#7a-botoes">7.a O que cada botão faz</a></li><li><a href="#7b-scope">7.b Um scope novo em cada ação</a></li><li><a href="#7c-select">7.c Select em vez de Include</a></li></ul></li><li><a href="#8-menu">8. O menu</a><ul></ul></li><li><a href="#9-testar">9. Compilar e testar</a><ul><li><a href="#9a-compilar">9.a Compilar e arrancar</a></li><li><a href="#9b-dados">9.b Os dados de teste</a></li><li><a href="#9c-lista">9.c Lista de verificação</a></li><li><a href="#9d-fora">9.d O que fica de fora</a></li><li><a href="#9e-erros">9.e Erros frequentes</a></li><li><a href="#9f-seguir">9.f O que vem a seguir</a></li></ul></li></ul></nav>
+<main>
+<h2 id="0-antes">0. Antes de começar</h2>
+<h3 id="01-o-que">0.1 O que vamos fazer</h3>
+<p class="lbl what"><strong>O que vamos fazer.</strong> Dar à Gestão de Hotéis a página <strong>Gerir Reservas</strong>. Desde a Etapa 8, as reservas finalizadas nas apps MyHotels ficam <strong>Pendentes</strong>, já com o pagamento simulado, e ninguém as trata. Nesta página, um administrador ou um funcionário confirma-as (e emite a fatura), rejeita-as (e reembolsa o pagamento) e expede os documentos. É a aba Encomendas da ficha 8 (parte C, alínea C.7), adaptada ao MyHotels.</p>
+<div class="tw"><table><thead><tr><th>Regra</th><th>Como fica</th></tr></thead><tbody><tr><td>RN76: Pendente, Confirmada, Rejeitada ou Expedida</td><td>Cada reserva mostra o estado numa etiqueta colorida; o filtro Estado escolhe um deles.</td></tr><tr><td>RN78: só funcionários e administradores confirmam ou rejeitam</td><td>As duas páginas têm <code>[Authorize(Roles = "Administrador,Funcionario")]</code>. Confirmar e Rejeitar só aparecem numa reserva Pendente, e o serviço volta a verificar o estado.</td></tr><tr><td>RN79: só se expedem os documentos de uma reserva confirmada</td><td>Expedir só aparece numa reserva Confirmada, e passa-a a Expedida.</td></tr><tr><td>RN80: uma reserva rejeitada tem o pagamento reembolsado</td><td>Rejeitar muda, na mesma transação, a reserva para Rejeitada e o pagamento para Reembolsado.</td></tr><tr><td>RN81: as rejeitadas libertam as unidades</td><td>Não há nada para repor: a disponibilidade da API (Etapa 8) só conta as reservas Pendentes, Confirmadas e Expedidas.</td></tr><tr><td>RN85 a RN87: um pagamento, Pago ou Reembolsado, que os funcionários consultam</td><td>A lista tem a coluna Pagamento (método e estado); o detalhe tem o cartão Pagamento (método, valor, data e estado).</td></tr><tr><td>RN88 e RN89: a fatura emite-se ao confirmar; uma reserva rejeitada não tem fatura</td><td>Confirmar cria a fatura. Rejeitar só existe para as pendentes, que ainda não têm fatura.</td></tr><tr><td>RN90, RN91 e RN93: a morada da reserva, o nome e o NIF do momento, as linhas e o total</td><td>A fatura guarda o nome e o NIF copiados da conta; o cartão Faturação mostra a morada de faturação da reserva; a tabela mostra as linhas e o total.</td></tr><tr><td>RN92: as faturas têm numeração sequencial</td><td>O número é o maior que existe mais 1, lido com a tabela Faturas trancada até ao fim da transação.</td></tr><tr><td>RN94: os valores incluem IVA</td><td>"Total (IVA incluído)", como nas apps.</td></tr><tr><td>RN95: expedir é enviar a fatura ao cliente</td><td>O envio é simulado, como o pagamento: fica registado no log da Gestão.</td></tr></tbody></table></div>
+<h3 id="02-ficha">0.2 A ficha 8 (C.7) e o MyHotels</h3>
+<p>A alínea C.7 da ficha 8 faz a aba Encomendas da Gestão de Loja: uma lista com filtros, um detalhe com os botões de cada passo, e um serviço que muda o estado. O MyHotels segue o mesmo desenho, com as regras do enunciado:</p>
+<div class="tw"><table><thead><tr><th>Ficha 8, C.7 (Gestão de Loja)</th><th>MyHotels</th><th>Porquê</th></tr></thead><tbody><tr><td><code>/encomendas</code> e <code>/encomendas/details?id=</code></td><td><code>/reservas</code> e <code>/reservas/details?id=</code></td><td>O menu já tinha a entrada Gerir Reservas, sem página (apontava para <code>gerereservas</code>).</td></tr><tr><td>Sete estados, e um botão que avança um passo de cada vez: Confirmar pagamento, Começar a preparar, Expedir, Marcar como entregue</td><td>Quatro estados e três botões: Confirmar, Rejeitar e Expedir</td><td>RN76 a RN79. Quando a reserva chega à Gestão, já está paga (Etapa 8); uma estadia não se prepara nem se entrega.</td></tr><tr><td>Cancelar, com um motivo opcional, até à expedição</td><td>Rejeitar, só uma reserva pendente, sem motivo</td><td>RN78. O modelo de dados não tem onde guardar o motivo (ver 9.d).</td></tr><tr><td>Cancelar repõe o stock</td><td>Rejeitar não repõe nada</td><td>RN81: as unidades livres calculam-se a partir das reservas que existem (secção 2.c).</td></tr><tr><td>Expedir dá à encomenda um código fictício EXP-…</td><td>Confirmar emite a fatura, com número sequencial; Expedir envia-a</td><td>RN88, RN92 e RN95. O envio é simulado, como o pagamento.</td></tr><tr><td>O histórico (<code>AcaoEncomenda</code>), com quem fez cada passo</td><td>Sem histórico</td><td>O modelo de dados do MyHotels não tem essa tabela, e esta etapa não muda a base de dados (ver 9.d).</td></tr><tr><td>A lista com QuickGrid e paginação</td><td>Uma tabela simples com filtros</td><td>É o modelo do Gerir Utilizadores (Etapa 7b), a outra página da Gestão onde se tratam pedidos. A paginação fica de fora (ver 9.d).</td></tr><tr><td>O serviço cria os contextos com a fábrica (<code>IDbContextFactory</code>), e a página recebe-o com <code>@inject IEncomendasService</code></td><td>O serviço recebe o <code>ApplicationDbContext</code> pelo construtor, como o <code>ReservaService</code> da API, e a página pede-o a um scope novo em cada ação</td><td>Como o <code>UserManager</code> no Gerir Utilizadores (Etapa 7b, 4.c). Ver a secção 7.b.</td></tr><tr><td><code>Include</code> de tudo no detalhe</td><td>Um <code>Select</code> só com as colunas precisas</td><td>O alojamento e a unidade guardam as imagens, e o cliente a fotografia e o hash da palavra-passe (secção 7.c).</td></tr><tr><td><code>EstadoEncomendaBadge</code> com as classes <code>bg-*</code></td><td><code>EtiquetaEstado</code> com CSS próprio</td><td>A paleta do <code>app.css</code>, com as cores das etiquetas do Gerir Utilizadores: o Bootstrap desta aplicação é o 5.1.</td></tr></tbody></table></div>
+<h3 id="03-mapa">0.3 Mapa</h3>
+<div class="tw"><table><thead><tr><th>Parte</th><th>Ficheiro</th><th>O que muda</th></tr></thead><tbody><tr><td>1. Os formatos</td><td><code>Formatos.cs</code></td><td>novo: o número R-aaaa-000000, as datas e os euros</td></tr><tr><td>2. O serviço</td><td><code>Interfaces/IReservasService.cs</code> e <code>Services/ReservasService.cs</code></td><td>novos: confirmar, rejeitar e expedir</td></tr><tr><td>3. O registo</td><td><code>Program.cs</code></td><td>uma linha nova</td></tr><tr><td>4. A etiqueta</td><td><code>Components/Shared/EtiquetaEstado.razor</code> e <code>.razor.css</code></td><td>novos: a cor de cada estado</td></tr><tr><td>5. A confirmação</td><td><code>Components/Shared/Confirmacao.razor</code></td><td>a cor do botão de confirmar passa a ser um parâmetro</td></tr><tr><td>6. A lista</td><td><code>Components/Pages/ReservaPages/Index.razor</code></td><td>nova: Gerir Reservas</td></tr><tr><td>7. O detalhe</td><td><code>Components/Pages/ReservaPages/Details.razor</code></td><td>novo, com os três botões</td></tr><tr><td>8. O menu</td><td><code>Components/Layout/NavMenu.razor</code></td><td>a entrada Gerir Reservas aponta para a página</td></tr><tr><td>9. Testar</td><td></td><td>na Gestão de Hotéis e na app Web</td></tr></tbody></table></div>
+<p>Tudo na Gestão de Hotéis. A RESTfulAPI e as apps MyHotels não mudam: desde a Etapa 8, o detalhe de "As minhas reservas" já mostra o estado, o pagamento e a fatura que a Gestão escrever. Não há migrations: as tabelas Reservas, LinhasReserva, Pagamentos e Faturas existem desde a Etapa 2, com o índice único do número da fatura desde a Etapa 3.</p>
+<h2 id="1-formatos">1. Os formatos</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">C.7</div><div class="k">Ação</div><div class="v"><span class="badge b-criar">Criar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Formatos.cs</code></div><div class="k">Como lá chegar</div><div class="v">Gerenciador de Soluções, botão direito no projeto GestaoHoteis, Adicionar, Classe, nome <code>Formatos.cs</code>. Substituir todo o conteúdo pelo código abaixo</div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Formatos.cs</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code><span class="k">using</span> <span class="nn">System</span><span class="p">.</span><span class="nn">Globalization</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">System</span><span class="p">.</span><span class="nn">Text</span><span class="p">.</span><span class="nn">RegularExpressions</span><span class="p">;</span>
+
+<span class="k">namespace</span> <span class="nn">GestaoHoteis</span><span class="p">;</span>
+
+<span class="c1">// Os formatos das páginas Gerir Reservas (Etapa 9), num só sítio: o número da reserva, as datas</span>
+<span class="c1">// e os euros à portuguesa. São os mesmos das apps MyHotels (RCLReservas/Formatos.cs, Etapa 8):</span>
+<span class="c1">// o funcionário e o cliente veem a mesma reserva escrita da mesma maneira.</span>
+<span class="c1">// A classe é static, como a AppConfig, e está na raiz do projeto: o _Imports.razor já a inclui.</span>
+<span class="k">public</span> <span class="k">static</span> <span class="k">class</span> <span class="nc">Formatos</span>
+<span class="p">{</span>
+    <span class="c1">// Português de Portugal, escrito aqui e não deixado ao computador: "1 410,00 €" em qualquer</span>
+    <span class="c1">// servidor, mesmo num Windows em inglês.</span>
+    <span class="k">public</span> <span class="k">static</span> <span class="k">readonly</span> <span class="n">CultureInfo</span> <span class="n">Portugues</span> <span class="o">=</span> <span class="n">CultureInfo</span><span class="p">.</span><span class="n">GetCultureInfo</span><span class="p">(</span><span class="s">"pt-PT"</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="c1">// O número que o cliente vê: R-2026-000042, o ano da reserva e o Id com seis dígitos.</span>
+    <span class="c1">// É a mesma conta do ReservaMapper.Numero da API (Etapa 8): não é uma coluna, calcula-se do Id.</span>
+    <span class="k">public</span> <span class="k">static</span> <span class="kt">string</span> <span class="nf">Numero</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">,</span> <span class="n">DateTime</span> <span class="n">dataCriacao</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="s">$"R-{dataCriacao:yyyy}-{id:D6}"</span><span class="p">;</span>
+
+    <span class="c1">// O caminho inverso, para a caixa Procurar: "R-2026-000042" dá o ano 2026 e o Id 42.</span>
+    <span class="c1">// null se o texto não tiver a forma de um número de reserva.</span>
+    <span class="k">public</span> <span class="k">static</span> <span class="p">(</span><span class="kt">int</span> <span class="n">Ano</span><span class="p">,</span> <span class="kt">int</span> <span class="n">Id</span><span class="p">)</span><span class="o">?</span> <span class="nf">NumeroLido</span><span class="p">(</span><span class="kt">string</span> <span class="n">texto</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="kt">var</span> <span class="n">m</span> <span class="o">=</span> <span class="n">Regex</span><span class="p">.</span><span class="n">Match</span><span class="p">(</span><span class="n">texto</span><span class="p">.</span><span class="n">Trim</span><span class="p">(</span><span class="p">)</span><span class="p">,</span> <span class="s">@"^R-(\d{4})-(\d{1,9})$"</span><span class="p">,</span> <span class="n">RegexOptions</span><span class="p">.</span><span class="n">IgnoreCase</span><span class="p">)</span><span class="p">;</span>
+        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">m</span><span class="p">.</span><span class="n">Success</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">null</span><span class="p">;</span>
+        <span class="k">return</span> <span class="p">(</span><span class="kt">int</span><span class="p">.</span><span class="n">Parse</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="n">Groups</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">.</span><span class="n">Value</span><span class="p">)</span><span class="p">,</span> <span class="kt">int</span><span class="p">.</span><span class="n">Parse</span><span class="p">(</span><span class="n">m</span><span class="p">.</span><span class="n">Groups</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="p">.</span><span class="n">Value</span><span class="p">)</span><span class="p">)</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="c1">// O nome de uma pessoa: "Ana Silva". Se a conta não tiver nome, o email.</span>
+    <span class="k">public</span> <span class="k">static</span> <span class="kt">string</span> <span class="nf">Nome</span><span class="p">(</span><span class="kt">string</span><span class="o">?</span> <span class="n">nome</span><span class="p">,</span> <span class="kt">string</span><span class="o">?</span> <span class="n">apelido</span><span class="p">,</span> <span class="kt">string</span><span class="o">?</span> <span class="n">email</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="kt">var</span> <span class="n">completo</span> <span class="o">=</span> <span class="s">$"{nome} {apelido}"</span><span class="p">.</span><span class="n">Trim</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+        <span class="k">return</span> <span class="n">completo</span> <span class="o">!=</span> <span class="s">""</span> <span class="o">?</span> <span class="n">completo</span> <span class="o">:</span> <span class="n">email</span> <span class="o">??</span> <span class="s">"(sem nome)"</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="c1">// "10/01/2027"</span>
+    <span class="k">public</span> <span class="k">static</span> <span class="kt">string</span> <span class="nf">Data</span><span class="p">(</span><span class="n">DateTime</span> <span class="n">d</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">d</span><span class="p">.</span><span class="n">ToString</span><span class="p">(</span><span class="s">"dd/MM/yyyy"</span><span class="p">,</span> <span class="n">Portugues</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="c1">// A data e a hora de quando algo aconteceu. Ficam guardadas em UTC (DateTime.UtcNow);</span>
+    <span class="c1">// ToLocalTime mostra-as na hora do servidor, como a data de registo no Gerir Utilizadores.</span>
+    <span class="k">public</span> <span class="k">static</span> <span class="kt">string</span> <span class="nf">Momento</span><span class="p">(</span><span class="n">DateTime</span> <span class="n">utc</span><span class="p">)</span> <span class="o">=&gt;</span>
+        <span class="n">DateTime</span><span class="p">.</span><span class="n">SpecifyKind</span><span class="p">(</span><span class="n">utc</span><span class="p">,</span> <span class="n">DateTimeKind</span><span class="p">.</span><span class="n">Utc</span><span class="p">)</span><span class="p">.</span><span class="n">ToLocalTime</span><span class="p">(</span><span class="p">)</span><span class="p">.</span><span class="n">ToString</span><span class="p">(</span><span class="s">"dd/MM/yyyy HH:mm"</span><span class="p">,</span> <span class="n">Portugues</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="c1">// "1 noite", "3 noites"</span>
+    <span class="k">public</span> <span class="k">static</span> <span class="kt">string</span> <span class="nf">Noites</span><span class="p">(</span><span class="kt">int</span> <span class="n">n</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">1</span> <span class="o">?</span> <span class="s">"1 noite"</span> <span class="o">:</span> <span class="s">$"{n} noites"</span><span class="p">;</span>
+
+    <span class="c1">// "1 410,00 €". RN94: todos os valores já incluem IVA.</span>
+    <span class="k">public</span> <span class="k">static</span> <span class="kt">string</span> <span class="nf">Euros</span><span class="p">(</span><span class="kt">decimal</span> <span class="n">v</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">v</span><span class="p">.</span><span class="n">ToString</span><span class="p">(</span><span class="s">"#,##0.00"</span><span class="p">,</span> <span class="n">Portugues</span><span class="p">)</span> <span class="o">+</span> <span class="s">" €"</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p class="lbl why"><strong>Porquê.</strong> O número R-2026-000042 não é uma coluna: a API calcula-o a partir do ano e do Id (<code>ReservaMapper.Numero</code>, Etapa 8), e a Gestão faz a mesma conta, para o funcionário e o cliente falarem da mesma reserva. <code>NumeroLido</code> faz o caminho inverso, para a caixa Procurar. A cultura pt-PT fica escrita no código: assim os euros aparecem como "1 410,00 €" mesmo num Windows em inglês.</p>
+<h2 id="2-servico">2. O serviço das reservas</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">C.7 (IEncomendasService)</div><div class="k">Ação</div><div class="v"><span class="badge b-criar">Criar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Interfaces/IReservasService.cs</code></div><div class="k">Como lá chegar</div><div class="v">botão direito em Interfaces, Adicionar, Classe, nome <code>IReservasService.cs</code> (e trocar <code>class</code> por <code>interface</code>). Substituir todo o conteúdo pelo código abaixo</div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Interfaces/IReservasService.cs</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code><span class="k">namespace</span> <span class="nn">GestaoHoteis</span><span class="p">.</span><span class="nn">Interfaces</span><span class="p">;</span>
+
+<span class="c1">// O contrato do tratamento das reservas pelos funcionários (Etapa 9; na ficha 8, parte C,</span>
+<span class="c1">// é o IEncomendasService da Gestão de Loja). São as três mudanças de estado que só a Gestão faz:</span>
+<span class="c1">//</span>
+<span class="c1">//   Pendente ──Confirmar──&gt; Confirmada ──Expedir──&gt; Expedida</span>
+<span class="c1">//      └──────Rejeitar────&gt; Rejeitada</span>
+<span class="c1">//</span>
+<span class="c1">// Os três métodos devolvem null se correu bem, ou a frase do erro para mostrar.</span>
+<span class="k">public</span> <span class="k">interface</span> <span class="nc">IReservasService</span>
+<span class="p">{</span>
+    <span class="c1">// RN78 e RN88: confirma uma reserva pendente e emite a fatura.</span>
+    <span class="n">Task</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">?</span><span class="o">&gt;</span> <span class="nf">ConfirmarAsync</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="c1">// RN78 e RN80: rejeita uma reserva pendente e reembolsa o pagamento.</span>
+    <span class="n">Task</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">?</span><span class="o">&gt;</span> <span class="nf">RejeitarAsync</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="c1">// RN79 e RN95: expede os documentos de uma reserva confirmada (envia a fatura ao cliente).</span>
+    <span class="n">Task</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">?</span><span class="o">&gt;</span> <span class="nf">ExpedirAsync</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">)</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">C.7 (EncomendasService)</div><div class="k">Ação</div><div class="v"><span class="badge b-criar">Criar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Services/ReservasService.cs</code></div><div class="k">Como lá chegar</div><div class="v">botão direito em Services, Adicionar, Classe, nome <code>ReservasService.cs</code>. Substituir todo o conteúdo pelo código abaixo</div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Services/ReservasService.cs</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code><span class="k">using</span> <span class="nn">Microsoft</span><span class="p">.</span><span class="nn">EntityFrameworkCore</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">GestaoHoteis</span><span class="p">.</span><span class="nn">Data</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">GestaoHoteis</span><span class="p">.</span><span class="nn">Entities</span><span class="p">;</span>
+<span class="k">using</span> <span class="nn">GestaoHoteis</span><span class="p">.</span><span class="nn">Interfaces</span><span class="p">;</span>
+
+<span class="k">namespace</span> <span class="nn">GestaoHoteis</span><span class="p">.</span><span class="nn">Services</span><span class="p">;</span>
+
+<span class="c1">// O tratamento das reservas pelos funcionários (Etapa 9; na ficha 8, parte C, é o EncomendasService).</span>
+<span class="c1">// A Gestão de Hotéis fala diretamente com a base de dados (não passa pela API), por isso as regras</span>
+<span class="c1">// ficam aqui, com as duas ideias da ficha:</span>
+<span class="c1">//</span>
+<span class="c1">// 1. TRANSAÇÃO: o estado da reserva e o que muda com ele (a fatura nova, o pagamento reembolsado)</span>
+<span class="c1">//    mudam juntos, ou nada muda (BeginTransactionAsync ... CommitAsync).</span>
+<span class="c1">//</span>
+<span class="c1">// 2. CONCORRÊNCIA: o estado só muda se ainda for o que se leu (UPDATE ... WHERE Estado = 'Pendente').</span>
+<span class="c1">//    Se duas pessoas tratarem a mesma reserva ao mesmo tempo, só uma consegue; a outra recebe a</span>
+<span class="c1">//    frase Mudou.</span>
+<span class="c1">//</span>
+<span class="c1">// O contexto vem pelo construtor, como no ReservaService da API (Etapa 8). As páginas não pedem</span>
+<span class="c1">// este serviço com @inject: pedem-no a um scope novo em cada ação (ver ReservaPages/Details.razor),</span>
+<span class="c1">// como o UserManager do Gerir Utilizadores. Assim o contexto é novo, lê a reserva como está agora,</span>
+<span class="c1">// e é libertado no fim da ação.</span>
+<span class="k">public</span> <span class="k">class</span> <span class="nc">ReservasService</span><span class="p">(</span><span class="n">ApplicationDbContext</span> <span class="n">db</span><span class="p">,</span> <span class="n">ILogger</span><span class="o">&lt;</span><span class="n">ReservasService</span><span class="o">&gt;</span> <span class="n">logger</span><span class="p">)</span> <span class="o">:</span> <span class="n">IReservasService</span>
+<span class="p">{</span>
+    <span class="c1">// A resposta quando o UPDATE já não encontra a reserva no estado que se leu.</span>
+    <span class="k">private</span> <span class="k">const</span> <span class="kt">string</span> <span class="n">Mudou</span> <span class="o">=</span> <span class="s">"A reserva mudou entretanto (foi tratada noutra sessão). A página mostra agora o estado atual."</span><span class="p">;</span>
+
+    <span class="c1">// ---------- Confirmar ----------</span>
+
+    <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">?</span><span class="o">&gt;</span> <span class="nf">ConfirmarAsync</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="c1">// O estado e, do cliente, o nome e o NIF que a conta tem agora (RN91).</span>
+        <span class="kt">var</span> <span class="n">dados</span> <span class="o">=</span> <span class="k">await</span> <span class="n">db</span><span class="p">.</span><span class="n">Reservas</span>
+            <span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">Id</span> <span class="o">==</span> <span class="n">id</span><span class="p">)</span>
+            <span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="k">new</span> <span class="p">{</span> <span class="n">r</span><span class="p">.</span><span class="n">Estado</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Nome</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Apelido</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Email</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">NIF</span> <span class="p">}</span><span class="p">)</span>
+            <span class="p">.</span><span class="n">FirstOrDefaultAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">dados</span> <span class="k">is</span> <span class="kc">null</span><span class="p">)</span>
+            <span class="k">return</span> <span class="s">"Esta reserva já não existe."</span><span class="p">;</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">dados</span><span class="p">.</span><span class="n">Estado</span> <span class="o">!=</span> <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Pendente</span><span class="p">)</span>
+            <span class="k">return</span> <span class="s">$"Só uma reserva pendente pode ser confirmada. Esta está no estado {dados.Estado}."</span><span class="p">;</span>
+        <span class="c1">// RN64: um cliente tem sempre NIF (a API não deixa reservar sem ele). Verifica-se na mesma:</span>
+        <span class="c1">// sem NIF, a fatura não se pode emitir.</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">dados</span><span class="p">.</span><span class="n">NIF</span> <span class="k">is</span> <span class="kc">null</span><span class="p">)</span>
+            <span class="k">return</span> <span class="s">"Esta conta de cliente não tem NIF: não é possível emitir a fatura."</span><span class="p">;</span>
+
+        <span class="c1">// A partir daqui, tudo ou nada.</span>
+        <span class="k">await</span> <span class="k">using</span> <span class="kt">var</span> <span class="n">transacao</span> <span class="o">=</span> <span class="k">await</span> <span class="n">db</span><span class="p">.</span><span class="n">Database</span><span class="p">.</span><span class="n">BeginTransactionAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="c1">// 1. O estado, só se ainda for Pendente.</span>
+        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="k">await</span> <span class="n">MudarEstadoAsync</span><span class="p">(</span><span class="n">id</span><span class="p">,</span> <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Pendente</span><span class="p">,</span> <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Confirmada</span><span class="p">)</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">Mudou</span><span class="p">;</span>
+
+        <span class="c1">// 2. RN92: o número da fatura é o maior que já existe, mais 1.</span>
+        <span class="c1">//    WITH (UPDLOCK, HOLDLOCK) tranca a tabela Faturas até ao Commit: se outra pessoa confirmar</span>
+        <span class="c1">//    outra reserva no mesmo instante, a leitura dela espera por esta transação, e depois já vê</span>
+        <span class="c1">//    o número novo. As duas nunca tiram o mesmo número. (O índice único de Numero, da Etapa 3,</span>
+        <span class="c1">//    é a última garantia.)</span>
+        <span class="kt">var</span> <span class="n">ultimo</span> <span class="o">=</span> <span class="p">(</span><span class="k">await</span> <span class="n">db</span><span class="p">.</span><span class="n">Database</span>
+            <span class="p">.</span><span class="n">SqlQuery</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">$"SELECT ISNULL(MAX([Numero]), 0) AS [Value] FROM [Faturas] WITH (UPDLOCK, HOLDLOCK)"</span><span class="p">)</span>
+            <span class="p">.</span><span class="n">ToListAsync</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="p">.</span><span class="n">Single</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="c1">// 3. RN88 e RN91: a fatura, com o nome e o NIF COPIADOS: se o cliente mudar o perfil amanhã,</span>
+        <span class="c1">//    a fatura não muda. A morada (RN90) não precisa de cópia: a morada de faturação já é só</span>
+        <span class="c1">//    desta reserva (Etapa 8). As linhas e o total (RN93) são os da reserva.</span>
+        <span class="kt">var</span> <span class="n">nome</span> <span class="o">=</span> <span class="n">Formatos</span><span class="p">.</span><span class="n">Nome</span><span class="p">(</span><span class="n">dados</span><span class="p">.</span><span class="n">Nome</span><span class="p">,</span> <span class="n">dados</span><span class="p">.</span><span class="n">Apelido</span><span class="p">,</span> <span class="n">dados</span><span class="p">.</span><span class="n">Email</span><span class="p">)</span><span class="p">;</span>
+        <span class="n">db</span><span class="p">.</span><span class="n">Faturas</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="k">new</span> <span class="n">Fatura</span>
+        <span class="p">{</span>
+            <span class="n">ReservaId</span> <span class="o">=</span> <span class="n">id</span><span class="p">,</span>
+            <span class="n">Numero</span> <span class="o">=</span> <span class="n">ultimo</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+            <span class="n">DataEmissao</span> <span class="o">=</span> <span class="n">DateTime</span><span class="p">.</span><span class="n">UtcNow</span><span class="p">,</span>
+            <span class="n">NomeCliente</span> <span class="o">=</span> <span class="n">nome</span><span class="p">.</span><span class="n">Length</span> <span class="o">&lt;=</span> <span class="mi">200</span> <span class="o">?</span> <span class="n">nome</span> <span class="o">:</span> <span class="n">nome</span><span class="p">[</span><span class="o">..</span><span class="mi">200</span><span class="p">]</span><span class="p">,</span>   <span class="c1">// a coluna tem 200 caracteres</span>
+            <span class="n">NIFCliente</span> <span class="o">=</span> <span class="n">dados</span><span class="p">.</span><span class="n">NIF</span><span class="p">.</span><span class="n">Value</span>
+        <span class="p">}</span><span class="p">)</span><span class="p">;</span>
+        <span class="k">await</span> <span class="n">db</span><span class="p">.</span><span class="n">SaveChangesAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="k">await</span> <span class="n">transacao</span><span class="p">.</span><span class="n">CommitAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="n">logger</span><span class="p">.</span><span class="n">LogInformation</span><span class="p">(</span><span class="s">"Reserva {Id} confirmada: fatura n.º {Numero} emitida."</span><span class="p">,</span> <span class="n">id</span><span class="p">,</span> <span class="n">ultimo</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span><span class="p">;</span>
+        <span class="k">return</span> <span class="kc">null</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="c1">// ---------- Rejeitar ----------</span>
+
+    <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">?</span><span class="o">&gt;</span> <span class="nf">RejeitarAsync</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="kt">var</span> <span class="n">estado</span> <span class="o">=</span> <span class="k">await</span> <span class="n">EstadoAtualAsync</span><span class="p">(</span><span class="n">id</span><span class="p">)</span><span class="p">;</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">estado</span> <span class="k">is</span> <span class="kc">null</span><span class="p">)</span>
+            <span class="k">return</span> <span class="s">"Esta reserva já não existe."</span><span class="p">;</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">estado</span> <span class="o">!=</span> <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Pendente</span><span class="p">)</span>
+            <span class="k">return</span> <span class="s">$"Só uma reserva pendente pode ser rejeitada. Esta está no estado {estado}."</span><span class="p">;</span>
+
+        <span class="k">await</span> <span class="k">using</span> <span class="kt">var</span> <span class="n">transacao</span> <span class="o">=</span> <span class="k">await</span> <span class="n">db</span><span class="p">.</span><span class="n">Database</span><span class="p">.</span><span class="n">BeginTransactionAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="c1">// 1. O estado, só se ainda for Pendente. RN81: as unidades ficam livres logo aqui, porque a</span>
+        <span class="c1">//    disponibilidade (ReservaService da API) só conta as reservas Pendentes, Confirmadas e</span>
+        <span class="c1">//    Expedidas. Não há stock para repor, ao contrário da ficha.</span>
+        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="k">await</span> <span class="n">MudarEstadoAsync</span><span class="p">(</span><span class="n">id</span><span class="p">,</span> <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Pendente</span><span class="p">,</span> <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Rejeitada</span><span class="p">)</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">Mudou</span><span class="p">;</span>
+
+        <span class="c1">// 2. RN80: o pagamento é reembolsado (simulado, como o pagamento). Não há fatura para anular:</span>
+        <span class="c1">//    só se emite ao confirmar, por isso uma reserva rejeitada nunca tem fatura (RN89).</span>
+        <span class="k">await</span> <span class="n">db</span><span class="p">.</span><span class="n">Pagamentos</span>
+            <span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">p</span> <span class="o">=&gt;</span> <span class="n">p</span><span class="p">.</span><span class="n">ReservaId</span> <span class="o">==</span> <span class="n">id</span><span class="p">)</span>
+            <span class="p">.</span><span class="n">ExecuteUpdateAsync</span><span class="p">(</span><span class="n">s</span> <span class="o">=&gt;</span> <span class="n">s</span><span class="p">.</span><span class="n">SetProperty</span><span class="p">(</span><span class="n">p</span> <span class="o">=&gt;</span> <span class="n">p</span><span class="p">.</span><span class="n">Estado</span><span class="p">,</span> <span class="n">EstadoPagamento</span><span class="p">.</span><span class="n">Reembolsado</span><span class="p">)</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="k">await</span> <span class="n">transacao</span><span class="p">.</span><span class="n">CommitAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="n">logger</span><span class="p">.</span><span class="n">LogInformation</span><span class="p">(</span><span class="s">"Reserva {Id} rejeitada: pagamento reembolsado (simulado)."</span><span class="p">,</span> <span class="n">id</span><span class="p">)</span><span class="p">;</span>
+        <span class="k">return</span> <span class="kc">null</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="c1">// ---------- Expedir ----------</span>
+
+    <span class="k">public</span> <span class="k">async</span> <span class="n">Task</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">?</span><span class="o">&gt;</span> <span class="nf">ExpedirAsync</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="kt">var</span> <span class="n">dados</span> <span class="o">=</span> <span class="k">await</span> <span class="n">db</span><span class="p">.</span><span class="n">Reservas</span>
+            <span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">Id</span> <span class="o">==</span> <span class="n">id</span><span class="p">)</span>
+            <span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="k">new</span> <span class="p">{</span> <span class="n">r</span><span class="p">.</span><span class="n">Estado</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Email</span><span class="p">,</span> <span class="n">Fatura</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">fatura</span> <span class="o">==</span> <span class="kc">null</span> <span class="o">?</span> <span class="p">(</span><span class="kt">int</span><span class="o">?</span><span class="p">)</span><span class="kc">null</span> <span class="o">:</span> <span class="n">r</span><span class="p">.</span><span class="n">fatura</span><span class="p">.</span><span class="n">Numero</span> <span class="p">}</span><span class="p">)</span>
+            <span class="p">.</span><span class="n">FirstOrDefaultAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">dados</span> <span class="k">is</span> <span class="kc">null</span><span class="p">)</span>
+            <span class="k">return</span> <span class="s">"Esta reserva já não existe."</span><span class="p">;</span>
+        <span class="c1">// RN79: só se expedem os documentos de uma reserva confirmada.</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">dados</span><span class="p">.</span><span class="n">Estado</span> <span class="o">!=</span> <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Confirmada</span><span class="p">)</span>
+            <span class="k">return</span> <span class="s">$"Só os documentos de uma reserva confirmada podem ser expedidos. Esta está no estado {dados.Estado}."</span><span class="p">;</span>
+
+        <span class="c1">// Um só UPDATE, que ou muda ou não muda: não precisa de transação.</span>
+        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="k">await</span> <span class="n">MudarEstadoAsync</span><span class="p">(</span><span class="n">id</span><span class="p">,</span> <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Confirmada</span><span class="p">,</span> <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Expedida</span><span class="p">)</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">Mudou</span><span class="p">;</span>
+
+        <span class="c1">// RN95: expedir é enviar a fatura ao cliente. O envio é simulado, como o pagamento:</span>
+        <span class="c1">// fica registado no log da aplicação (a janela onde a Gestão de Hotéis corre).</span>
+        <span class="n">logger</span><span class="p">.</span><span class="n">LogInformation</span><span class="p">(</span><span class="s">"Reserva {Id} expedida: fatura n.º {Numero} enviada para {Email} (envio simulado)."</span><span class="p">,</span>
+            <span class="n">id</span><span class="p">,</span> <span class="n">dados</span><span class="p">.</span><span class="n">Fatura</span><span class="p">,</span> <span class="n">dados</span><span class="p">.</span><span class="n">Email</span><span class="p">)</span><span class="p">;</span>
+        <span class="k">return</span> <span class="kc">null</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="c1">// ---------- Ajudantes ----------</span>
+
+    <span class="k">private</span> <span class="n">Task</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">?</span><span class="o">&gt;</span> <span class="nf">EstadoAtualAsync</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">db</span><span class="p">.</span><span class="n">Reservas</span>
+        <span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">Id</span> <span class="o">==</span> <span class="n">id</span><span class="p">)</span>
+        <span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">Estado</span><span class="p">)</span>
+        <span class="p">.</span><span class="n">FirstOrDefaultAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="c1">// O UPDATE condicional da ficha: muda o estado só se ainda for o esperado.</span>
+    <span class="c1">// ExecuteUpdateAsync devolve quantas linhas mudou: 0 quer dizer que a reserva já não estava assim.</span>
+    <span class="k">private</span> <span class="k">async</span> <span class="n">Task</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span> <span class="nf">MudarEstadoAsync</span><span class="p">(</span><span class="kt">int</span> <span class="n">id</span><span class="p">,</span> <span class="kt">string</span> <span class="n">esperado</span><span class="p">,</span> <span class="kt">string</span> <span class="n">novo</span><span class="p">)</span> <span class="o">=&gt;</span>
+        <span class="k">await</span> <span class="n">db</span><span class="p">.</span><span class="n">Reservas</span>
+            <span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">Id</span> <span class="o">==</span> <span class="n">id</span> <span class="o">&amp;&amp;</span> <span class="n">r</span><span class="p">.</span><span class="n">Estado</span> <span class="o">==</span> <span class="n">esperado</span><span class="p">)</span>
+            <span class="p">.</span><span class="n">ExecuteUpdateAsync</span><span class="p">(</span><span class="n">s</span> <span class="o">=&gt;</span> <span class="n">s</span><span class="p">.</span><span class="n">SetProperty</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">Estado</span><span class="p">,</span> <span class="n">novo</span><span class="p">)</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="2a-transacao">2.a Transação e concorrência</h3>
+<p>Como na ficha, cada ação tem duas defesas:</p>
+<ul><li><strong>O UPDATE condicional</strong> (<code>MudarEstadoAsync</code>). O <code>ExecuteUpdateAsync</code> com <code>Where(r =&gt; r.Id == id &amp;&amp; r.Estado == esperado)</code> muda o estado só se ainda for o que se leu, e devolve quantas linhas mudou. Se duas pessoas carregarem em Confirmar e em Rejeitar na mesma reserva ao mesmo tempo, a primeira muda-a; a segunda encontra 0 linhas e recebe "A reserva mudou entretanto". Se a primeira já tinha acabado, a segunda nem chega ao UPDATE: a verificação do estado responde logo "Só uma reserva pendente pode ser rejeitada. Esta está no estado Confirmada."</li><li><strong>A transação.</strong> Em Confirmar, o estado e a fatura nova; em Rejeitar, o estado e o pagamento. Se alguma coisa falhar a meio, o <code>await using</code> desfaz tudo, porque não chegou ao <code>CommitAsync</code>.</li></ul>
+<p>Expedir só tem um UPDATE, que ou muda ou não muda: não precisa de transação.</p>
+<h3 id="2b-numero">2.b A numeração das faturas (RN92)</h3>
+<p>O número de cada fatura é o maior que já existe, mais 1. O perigo é o mesmo do stock na ficha: duas pessoas a confirmar duas reservas no mesmo instante leem o mesmo máximo e tiram o mesmo número. Por isso a leitura leva duas indicações do SQL Server:</p>
+<div class="tw"><table><thead><tr><th>Indicação</th><th>O que faz</th></tr></thead><tbody><tr><td><code>UPDLOCK</code></td><td>A leitura fica com um bloqueio de atualização. Outra transação que peça o mesmo bloqueio espera.</td></tr><tr><td><code>HOLDLOCK</code></td><td>O bloqueio dura até ao fim da transação (o Commit) e cobre também o "espaço" depois do último número, onde a fatura nova vai entrar.</td></tr></tbody></table></div>
+<p>A segunda confirmação espera pela primeira (alguns milissegundos) e depois lê o número novo. O índice único de <code>Numero</code> (Etapa 3) continua lá, como última garantia. A consulta é SQL escrito à mão (<code>Database.SqlQuery&lt;int&gt;</code>) porque o LINQ não tem forma de pedir estas indicações; a coluna tem de se chamar <code>Value</code>, que é o nome que o EF Core procura quando o resultado é um só valor.</p>
+<p class="lbl note"><strong>Nota.</strong> O nome e o NIF são copiados para a fatura no momento da confirmação (RN91): se o cliente mudar o perfil em A minha conta, a fatura não muda. A morada (RN90) não se copia outra vez: a morada de faturação já é uma linha de Moradas só desta reserva (Etapa 8).</p>
+<h3 id="2c-unidades">2.c Rejeitar liberta as unidades (RN81)</h3>
+<p>A ficha repõe o stock ao cancelar. No MyHotels não há uma coluna de stock: a API calcula as unidades livres a partir das reservas que existem (<code>EstadosQueOcupam</code> no <code>ReservaService</code> da Etapa 8), e só conta as Pendentes, as Confirmadas e as Expedidas. Mudar o estado para Rejeitada é tudo o que é preciso: a partir desse momento, as unidades voltam a aparecer livres na app. É assim que se faz o "actualizar os stocks" que o enunciado pede em Gerir as reservas.</p>
+<h2 id="3-registo">3. O registo no Program.cs</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">C.7</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Program.cs</code></div><div class="k">Como lá chegar</div><div class="v">duplo clique em <code>Program.cs</code>. Acrescentar as linhas novas depois da linha do <code>IMensagensService</code></div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Program.cs</code> (linhas novas, depois da que já existe)</p>
+<div class="hl"><pre><span></span><code><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddScoped</span><span class="o">&lt;</span><span class="n">IMensagensService</span><span class="p">,</span> <span class="n">MensagensService</span><span class="o">&gt;</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+<span class="c1">// Etapa 9: o tratamento das reservas (confirmar, rejeitar e expedir).</span>
+<span class="c1">// Scoped, porque recebe o ApplicationDbContext, que também é Scoped. As páginas não o pedem</span>
+<span class="c1">// com @inject: pedem-no a um scope novo em cada ação (ver ReservaPages/Details.razor).</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddScoped</span><span class="o">&lt;</span><span class="n">IReservasService</span><span class="p">,</span> <span class="n">ReservasService</span><span class="o">&gt;</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+</code></pre></div>
+<p class="lbl why"><strong>Porquê.</strong> Scoped, como o <code>ApplicationDbContext</code> que o serviço recebe pelo construtor (um Singleton não pode receber um serviço Scoped). Mas numa página interativa o scope é o circuito, que dura enquanto o separador do browser estiver aberto: por isso as páginas não fazem <code>@inject IReservasService</code>, e pedem o serviço a um scope novo em cada ação (secção 7.b).</p>
+<h2 id="4-etiqueta">4. A etiqueta do estado</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">C.7 (EstadoEncomendaBadge)</div><div class="k">Ação</div><div class="v"><span class="badge b-criar">Criar ficheiros</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Components/Shared/EtiquetaEstado.razor</code> e <code>EtiquetaEstado.razor.css</code></div><div class="k">Como lá chegar</div><div class="v">botão direito em Components/Shared, Adicionar, Componente Razor, nome <code>EtiquetaEstado.razor</code>; depois botão direito em Shared, Adicionar, Novo Item, Folha de Estilos, nome <code>EtiquetaEstado.razor.css</code></div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Shared/EtiquetaEstado.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code><span class="cm">@* A etiqueta colorida do estado de uma reserva (RN76) ou de um pagamento (RN86), nas páginas
+   Gerir Reservas (Etapa 9; na ficha 8, parte C, é o EstadoEncomendaBadge).
+   As cores estão no EtiquetaEstado.razor.css, com a paleta do app.css: o Bootstrap desta aplicação
+   é o 5.1, que ainda não tem as classes text-bg-*.
+   Uso: &lt;EtiquetaEstado Estado="@reserva.Estado" /&gt;
+   Com Texto, mostra outra frase com a cor do estado: &lt;EtiquetaEstado Estado="Pendente" Texto="3 a aguardar" /&gt; *@</span>
+<span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"etiqueta @Classe"</span><span class="p">&gt;</span>@(Texto ?? Estado)<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+
+<span class="k">@code</span> <span class="p">{</span>
+    <span class="p">[</span><span class="n">Parameter</span><span class="p">,</span> <span class="n">EditorRequired</span><span class="p">]</span> <span class="k">public</span> <span class="kt">string</span> <span class="n">Estado</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="o">=</span> <span class="s">""</span><span class="p">;</span>
+
+    <span class="c1">// Opcional: o texto a mostrar em vez do nome do estado.</span>
+    <span class="p">[</span><span class="n">Parameter</span><span class="p">]</span> <span class="k">public</span> <span class="kt">string</span><span class="o">?</span> <span class="n">Texto</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
+
+    <span class="c1">// Amarelo: à espera da Gestão. Verde: confirmada, ou paga. Azul: expedida.</span>
+    <span class="c1">// Vermelho: rejeitada. Cinzento: reembolsado (e qualquer outro valor).</span>
+    <span class="k">private</span> <span class="kt">string</span> <span class="n">Classe</span> <span class="o">=&gt;</span> <span class="n">Estado</span> <span class="k">switch</span>
+    <span class="p">{</span>
+        <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Pendente</span> <span class="o">=&gt;</span> <span class="s">"etiqueta-pendente"</span><span class="p">,</span>
+        <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Confirmada</span> <span class="k">or</span> <span class="n">EstadoPagamento</span><span class="p">.</span><span class="n">Pago</span> <span class="o">=&gt;</span> <span class="s">"etiqueta-confirmada"</span><span class="p">,</span>
+        <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Expedida</span> <span class="o">=&gt;</span> <span class="s">"etiqueta-expedida"</span><span class="p">,</span>
+        <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Rejeitada</span> <span class="o">=&gt;</span> <span class="s">"etiqueta-rejeitada"</span><span class="p">,</span>
+        <span class="n">_</span> <span class="o">=&gt;</span> <span class="s">"etiqueta-neutra"</span>
+    <span class="p">}</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Shared/EtiquetaEstado.razor.css</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code><span class="c">/* As etiquetas do estado das reservas e dos pagamentos (Etapa 9). O mesmo desenho das do
+   Gerir Utilizadores (UtilizadorPages/Index.razor.css), com as cores da paleta do app.css. */</span><span class="w">
+</span><span class="p">.</span><span class="nc">etiqueta</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">inline-block</span><span class="p">;</span><span class="w">
+    </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.2</span><span class="kt">rem</span><span class="w"> </span><span class="mf">0.6</span><span class="kt">rem</span><span class="p">;</span><span class="w">
+    </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">999</span><span class="kt">px</span><span class="p">;</span><span class="w">
+    </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mf">0.8</span><span class="kt">rem</span><span class="p">;</span><span class="w">
+    </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">600</span><span class="p">;</span><span class="w">
+    </span><span class="k">white-space</span><span class="p">:</span><span class="w"> </span><span class="kc">nowrap</span><span class="p">;</span><span class="w">
+    </span><span class="k">vertical-align</span><span class="p">:</span><span class="w"> </span><span class="kc">middle</span><span class="p">;</span><span class="w">
+</span><span class="p">}</span><span class="w">
+
+</span><span class="p">.</span><span class="nc">etiqueta-pendente</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-aviso</span><span class="p">)</span><span class="p">;</span><span class="w">
+    </span><span class="k">background-color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-fundo-aviso</span><span class="p">)</span><span class="p">;</span><span class="w">
+</span><span class="p">}</span><span class="w">
+
+</span><span class="p">.</span><span class="nc">etiqueta-confirmada</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-sucesso</span><span class="p">)</span><span class="p">;</span><span class="w">
+    </span><span class="k">background-color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-fundo-sucesso</span><span class="p">)</span><span class="p">;</span><span class="w">
+</span><span class="p">}</span><span class="w">
+
+</span><span class="p">.</span><span class="nc">etiqueta-expedida</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-info</span><span class="p">)</span><span class="p">;</span><span class="w">
+    </span><span class="k">background-color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-fundo-info</span><span class="p">)</span><span class="p">;</span><span class="w">
+</span><span class="p">}</span><span class="w">
+
+</span><span class="p">.</span><span class="nc">etiqueta-rejeitada</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-erro</span><span class="p">)</span><span class="p">;</span><span class="w">
+    </span><span class="k">background-color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-fundo-erro</span><span class="p">)</span><span class="p">;</span><span class="w">
+</span><span class="p">}</span><span class="w">
+
+</span><span class="p">.</span><span class="nc">etiqueta-neutra</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-texto-secundario</span><span class="p">)</span><span class="p">;</span><span class="w">
+    </span><span class="k">background-color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--cor-divisoria</span><span class="p">)</span><span class="p">;</span><span class="w">
+</span><span class="p">}</span>
+</code></pre></div>
+<p class="lbl note"><strong>Nota.</strong> A ficha usa as classes <code>bg-*</code> do Bootstrap. A Gestão segue o Gerir Utilizadores: o Bootstrap é o 5.1 (sem as classes <code>text-bg-*</code>), e as cores vêm da paleta do <code>app.css</code>, com o texto escuro e o fundo claro da mesma cor. São as mesmas das etiquetas dos utilizadores: amarelo para o que espera por alguém, verde para o que está aceite, cinzento para o que já não conta. O mesmo componente serve os estados da reserva e os do pagamento (Pago a verde, Reembolsado a cinzento). Com <code>Texto</code>, mostra outra frase com a cor de um estado: é o "3 reservas a aguardar confirmação" no topo da lista.</p>
+<h2 id="5-confirmacao">5. A janela de confirmação</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">C.7</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Components/Shared/Confirmacao.razor</code></div><div class="k">Como lá chegar</div><div class="v">duplo clique em <code>Confirmacao.razor</code>. No botão de confirmar, trocar <code>btn-danger</code> por <code>@ClasseConfirmar</code>; no <code>@code</code>, acrescentar o parâmetro <code>ClasseConfirmar</code></div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Shared/Confirmacao.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code><span class="cm">@* Janela de confirmação, feita só com Razor e Bootstrap (sem JavaScript).
+   Aparece por cima da página enquanto Visivel for true.
+   A página decide o título, o texto e o que acontece em cada botão. *@</span>
+<span class="k">@if</span> (Visivel)
+{
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"modal-backdrop fade show"</span><span class="p">&gt;</span><span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"modal fade show d-block"</span> <span class="na">tabindex</span><span class="o">=</span><span class="s">"-1"</span> <span class="na">role</span><span class="o">=</span><span class="s">"dialog"</span> <span class="na">aria-modal</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"modal-dialog modal-dialog-centered"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"modal-content"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"modal-header"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">h5</span> <span class="na">class</span><span class="o">=</span><span class="s">"modal-title"</span><span class="p">&gt;</span>@Titulo<span class="p">&lt;/</span><span class="nt">h5</span><span class="p">&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"modal-body"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>@Texto<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"modal-footer"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn btn-secondary"</span> <span class="na">@onclick</span><span class="o">=</span><span class="s">"OnCancelar"</span><span class="p">&gt;</span>Cancelar<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn @ClasseConfirmar"</span> <span class="na">@onclick</span><span class="o">=</span><span class="s">"OnConfirmar"</span><span class="p">&gt;</span>@TextoConfirmar<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+}
+
+<span class="k">@code</span> <span class="p">{</span>
+    <span class="p">[</span><span class="n">Parameter</span><span class="p">]</span> <span class="k">public</span> <span class="kt">bool</span> <span class="n">Visivel</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
+    <span class="p">[</span><span class="n">Parameter</span><span class="p">]</span> <span class="k">public</span> <span class="kt">string</span> <span class="n">Titulo</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="o">=</span> <span class="s">"Confirmar"</span><span class="p">;</span>
+    <span class="p">[</span><span class="n">Parameter</span><span class="p">]</span> <span class="k">public</span> <span class="kt">string</span><span class="o">?</span> <span class="n">Texto</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
+    <span class="p">[</span><span class="n">Parameter</span><span class="p">]</span> <span class="k">public</span> <span class="kt">string</span> <span class="n">TextoConfirmar</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="o">=</span> <span class="s">"Confirmar"</span><span class="p">;</span>
+
+    <span class="c1">// A cor do botão de confirmar (Etapa 9). Por omissão é vermelho (btn-danger), para as ações</span>
+    <span class="c1">// que apagam ou tiram o acesso; a Gerir Reservas pede btn-success para confirmar uma reserva.</span>
+    <span class="p">[</span><span class="n">Parameter</span><span class="p">]</span> <span class="k">public</span> <span class="kt">string</span> <span class="n">ClasseConfirmar</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span> <span class="o">=</span> <span class="s">"btn-danger"</span><span class="p">;</span>
+
+    <span class="c1">// EventCallback: o método da página que corre quando se carrega no botão.</span>
+    <span class="p">[</span><span class="n">Parameter</span><span class="p">]</span> <span class="k">public</span> <span class="n">EventCallback</span> <span class="n">OnConfirmar</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
+    <span class="p">[</span><span class="n">Parameter</span><span class="p">]</span> <span class="k">public</span> <span class="n">EventCallback</span> <span class="n">OnCancelar</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p class="lbl why"><strong>Porquê.</strong> O botão de confirmar era sempre vermelho, o que faz sentido em Apagar e Desativar, mas não em "Confirmar reserva". O parâmetro novo tem <code>btn-danger</code> por omissão: as páginas que já usavam o componente ficam iguais.</p>
+<h2 id="6-lista">6. A lista: Gerir Reservas</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">C.7 (lista das encomendas)</div><div class="k">Ação</div><div class="v"><span class="badge b-criar">Criar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Components/Pages/ReservaPages/Index.razor</code></div><div class="k">Como lá chegar</div><div class="v">botão direito em Components/Pages, Adicionar, Nova Pasta: <code>ReservaPages</code>; depois botão direito na pasta, Adicionar, Componente Razor, nome <code>Index.razor</code>. Substituir todo o conteúdo pelo código abaixo</div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Pages/ReservaPages/Index.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code><span class="k">@page</span> "/reservas"
+<span class="cm">@* Gerir Reservas (Etapa 9; na ficha 8, parte C, é a lista das encomendas da Gestão de Loja, C.7):
+   as reservas finalizadas nas apps MyHotels, para os funcionários as tratarem.
+   As regras de negócio que esta página cumpre:
+   - RN76: cada reserva está Pendente, Confirmada, Rejeitada ou Expedida;
+   - RN78: as pendentes, que esperam por um funcionário, aparecem primeiro;
+   - RN87: o pagamento de cada reserva e o seu estado (Pago ou Reembolsado).
+   Confirmar, rejeitar e expedir fazem-se no detalhe de cada reserva (Details.razor), como na ficha.
+   A lista segue a do Gerir Utilizadores (Etapa 7b): uma tabela simples, com filtros que voltam
+   a consultar a base de dados sempre que mudam. *@</span>
+<span class="k">@using</span> Microsoft.AspNetCore.Authorization
+<span class="k">@using</span> Microsoft.EntityFrameworkCore
+<span class="cm">@* Quem pode abrir: Administrador ou Funcionario (RN78 e RN87). *@</span>
+<span class="k">@attribute</span> [Authorize(Roles = "Administrador,Funcionario")]
+<span class="k">@inject</span> IDbContextFactory<span class="p">&lt;</span><span class="nt">ApplicationDbContext</span><span class="p">&gt;</span> DbFactory
+
+<span class="p">&lt;</span><span class="nt">PageTitle</span><span class="p">&gt;</span>Gerir Reservas<span class="p">&lt;/</span><span class="nt">PageTitle</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Gerir Reservas<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-muted"</span><span class="p">&gt;</span>
+    As reservas finalizadas nas apps MyHotels ficam <span class="p">&lt;</span><span class="nt">strong</span><span class="p">&gt;</span>Pendentes<span class="p">&lt;/</span><span class="nt">strong</span><span class="p">&gt;</span> até serem confirmadas ou rejeitadas aqui.
+    <span class="k">@if</span> (pendentes &gt; 0)
+    {
+        <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"ms-1"</span><span class="p">&gt;</span><span class="p">&lt;</span><span class="nt">EtiquetaEstado</span> <span class="na">Estado</span><span class="o">=</span><span class="s">"@EstadoReserva.Pendente"</span> <span class="na">Texto</span><span class="o">=</span><span class="s">"@TextoPendentes()"</span> <span class="p">/&gt;</span><span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+    }
+<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"row g-3 mb-3"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-sm-4 col-lg-3"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"estado"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-label"</span><span class="p">&gt;</span>Estado<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="cm">@* @bind:after: depois de mudar o filtro, volta a carregar a lista. *@</span>
+        <span class="p">&lt;</span><span class="nt">select</span> <span class="na">id</span><span class="o">=</span><span class="s">"estado"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-select"</span> <span class="na">@bind</span><span class="o">=</span><span class="s">"estado"</span> <span class="na">@bind:after</span><span class="o">=</span><span class="s">"CarregarAsync"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">""</span><span class="p">&gt;</span>Todos<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"@EstadoReserva.Pendente"</span><span class="p">&gt;</span>Pendentes<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"@EstadoReserva.Confirmada"</span><span class="p">&gt;</span>Confirmadas<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"@EstadoReserva.Expedida"</span><span class="p">&gt;</span>Expedidas<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"@EstadoReserva.Rejeitada"</span><span class="p">&gt;</span>Rejeitadas<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">select</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-sm-4 col-lg-3"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"hotel"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-label"</span><span class="p">&gt;</span>Unidade hoteleira<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">select</span> <span class="na">id</span><span class="o">=</span><span class="s">"hotel"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-select"</span> <span class="na">@bind</span><span class="o">=</span><span class="s">"hotelId"</span> <span class="na">@bind:after</span><span class="o">=</span><span class="s">"CarregarAsync"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"0"</span><span class="p">&gt;</span>Todas<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+            <span class="k">@foreach</span> (var h in hoteis)
+            {
+                <span class="p">&lt;</span><span class="nt">option</span> <span class="na">value</span><span class="o">=</span><span class="s">"@h.Id"</span><span class="p">&gt;</span>@h.Nome<span class="p">&lt;/</span><span class="nt">option</span><span class="p">&gt;</span>
+            }
+        <span class="p">&lt;/</span><span class="nt">select</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-sm-4 col-lg-4"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"procurar"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-label"</span><span class="p">&gt;</span>Procurar<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
+        <span class="cm">@* oninput: procura enquanto se escreve, sem ter de sair da caixa. *@</span>
+        <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"procurar"</span> <span class="na">class</span><span class="o">=</span><span class="s">"form-control"</span> <span class="na">placeholder</span><span class="o">=</span><span class="s">"Número, nome, email ou NIF"</span>
+               <span class="na">@bind</span><span class="o">=</span><span class="s">"procurar"</span> <span class="na">@bind:event</span><span class="o">=</span><span class="s">"oninput"</span> <span class="na">@bind:after</span><span class="o">=</span><span class="s">"CarregarAsync"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+<span class="k">@if</span> (reservas is null)
+{
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="p">&lt;</span><span class="nt">em</span><span class="p">&gt;</span>A carregar...<span class="p">&lt;/</span><span class="nt">em</span><span class="p">&gt;</span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+}
+<span class="k">else if</span> (reservas.Count == 0)
+{
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Não há reservas com estes filtros.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+}
+<span class="k">else</span>
+{
+    <span class="cm">@* table-responsive (Bootstrap): numa janela estreita, a tabela ganha uma barra de deslocamento horizontal. *@</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"table-responsive"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">table</span> <span class="na">class</span><span class="o">=</span><span class="s">"table align-middle"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">thead</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Número<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Cliente<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Unidade hoteleira<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Entrada<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Saída<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end"</span><span class="p">&gt;</span>Total<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Pagamento<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Estado<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span><span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">thead</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">tbody</span><span class="p">&gt;</span>
+            <span class="k">@foreach</span> (var r in reservas)
+            {
+                <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-nowrap"</span><span class="p">&gt;</span><span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"@($"reservas/details?id={r.Id}")"</span><span class="p">&gt;</span>@r.Numero<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span><span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span>@r.Cliente<span class="p">&lt;</span><span class="nt">br</span> <span class="p">/&gt;</span><span class="p">&lt;</span><span class="nt">small</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-muted"</span><span class="p">&gt;</span>@r.Email<span class="p">&lt;/</span><span class="nt">small</span><span class="p">&gt;</span><span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span>@r.Hotel<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-nowrap"</span><span class="p">&gt;</span>@Formatos.Data(r.Entrada)<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-nowrap"</span><span class="p">&gt;</span>@Formatos.Data(r.Saida)<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="cm">@* RN94: os valores já incluem IVA. *@</span>
+                    <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end text-nowrap"</span><span class="p">&gt;</span>@Formatos.Euros(r.Total)<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="cm">@* RN87: o método e o estado do pagamento (Pago, ou Reembolsado se a reserva foi rejeitada). *@</span>
+                    <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-nowrap"</span><span class="p">&gt;</span>@r.Metodo <span class="p">&lt;</span><span class="nt">EtiquetaEstado</span> <span class="na">Estado</span><span class="o">=</span><span class="s">"@r.EstadoPagamento"</span> <span class="p">/&gt;</span><span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span><span class="p">&lt;</span><span class="nt">EtiquetaEstado</span> <span class="na">Estado</span><span class="o">=</span><span class="s">"@r.Estado"</span> <span class="p">/&gt;</span><span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end"</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn btn-sm btn-outline-secondary"</span> <span class="na">href</span><span class="o">=</span><span class="s">"@($"reservas/details?id={r.Id}")"</span><span class="p">&gt;</span>Detalhes<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+                    <span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+            }
+        <span class="p">&lt;/</span><span class="nt">tbody</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">table</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+}
+
+<span class="k">@code</span> <span class="p">{</span>
+    <span class="c1">// Uma linha da tabela: só o que a página mostra.</span>
+    <span class="k">private</span> <span class="k">record</span> <span class="nc">Linha</span><span class="p">(</span><span class="kt">int</span> <span class="n">Id</span><span class="p">,</span> <span class="kt">string</span> <span class="n">Numero</span><span class="p">,</span> <span class="kt">string</span> <span class="n">Cliente</span><span class="p">,</span> <span class="kt">string</span><span class="o">?</span> <span class="n">Email</span><span class="p">,</span> <span class="kt">string</span> <span class="n">Hotel</span><span class="p">,</span>
+                         <span class="n">DateTime</span> <span class="n">Entrada</span><span class="p">,</span> <span class="n">DateTime</span> <span class="n">Saida</span><span class="p">,</span> <span class="kt">decimal</span> <span class="n">Total</span><span class="p">,</span> <span class="kt">string</span> <span class="n">Estado</span><span class="p">,</span>
+                         <span class="kt">string</span> <span class="n">Metodo</span><span class="p">,</span> <span class="kt">string</span> <span class="n">EstadoPagamento</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="c1">// Uma unidade hoteleira na caixa do filtro.</span>
+    <span class="k">private</span> <span class="k">record</span> <span class="nc">OpcaoHotel</span><span class="p">(</span><span class="kt">int</span> <span class="n">Id</span><span class="p">,</span> <span class="kt">string</span> <span class="n">Nome</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="k">private</span> <span class="n">List</span><span class="o">&lt;</span><span class="n">Linha</span><span class="o">&gt;</span><span class="o">?</span> <span class="n">reservas</span><span class="p">;</span>
+    <span class="k">private</span> <span class="n">List</span><span class="o">&lt;</span><span class="n">OpcaoHotel</span><span class="o">&gt;</span> <span class="n">hoteis</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="p">;</span>
+    <span class="k">private</span> <span class="kt">int</span> <span class="n">pendentes</span><span class="p">;</span>
+
+    <span class="c1">// Os filtros. Por omissão, todas as reservas de todas as unidades (as pendentes aparecem primeiro).</span>
+    <span class="k">private</span> <span class="kt">string</span> <span class="n">estado</span> <span class="o">=</span> <span class="s">""</span><span class="p">;</span>
+    <span class="k">private</span> <span class="kt">int</span> <span class="n">hotelId</span><span class="p">;</span>          <span class="c1">// 0: todas as unidades</span>
+    <span class="k">private</span> <span class="kt">string</span> <span class="n">procurar</span> <span class="o">=</span> <span class="s">""</span><span class="p">;</span>
+
+    <span class="k">protected</span> <span class="k">override</span> <span class="k">async</span> <span class="n">Task</span> <span class="nf">OnInitializedAsync</span><span class="p">(</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="k">await</span> <span class="k">using</span> <span class="p">(</span><span class="kt">var</span> <span class="n">db</span> <span class="o">=</span> <span class="k">await</span> <span class="n">DbFactory</span><span class="p">.</span><span class="n">CreateDbContextAsync</span><span class="p">(</span><span class="p">)</span><span class="p">)</span>
+        <span class="p">{</span>
+            <span class="c1">// Todas as unidades, mesmo as inativas: podem ter reservas de quando estavam ativas.</span>
+            <span class="n">hoteis</span> <span class="o">=</span> <span class="k">await</span> <span class="n">db</span><span class="p">.</span><span class="n">Hoteis</span>
+                <span class="p">.</span><span class="n">AsNoTracking</span><span class="p">(</span><span class="p">)</span>
+                <span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">h</span> <span class="o">=&gt;</span> <span class="n">h</span><span class="p">.</span><span class="n">Nome</span><span class="p">)</span>
+                <span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">h</span> <span class="o">=&gt;</span> <span class="k">new</span> <span class="n">OpcaoHotel</span><span class="p">(</span><span class="n">h</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span> <span class="n">h</span><span class="p">.</span><span class="n">Nome</span> <span class="o">??</span> <span class="s">""</span><span class="p">)</span><span class="p">)</span>
+                <span class="p">.</span><span class="n">ToListAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+        <span class="p">}</span>
+
+        <span class="k">await</span> <span class="n">CarregarAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="k">private</span> <span class="k">async</span> <span class="n">Task</span> <span class="nf">CarregarAsync</span><span class="p">(</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="c1">// Um contexto curto, só para esta consulta (como no Gerir Utilizadores).</span>
+        <span class="k">await</span> <span class="k">using</span> <span class="kt">var</span> <span class="n">db</span> <span class="o">=</span> <span class="k">await</span> <span class="n">DbFactory</span><span class="p">.</span><span class="n">CreateDbContextAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="n">IQueryable</span><span class="o">&lt;</span><span class="n">Reserva</span><span class="o">&gt;</span> <span class="n">consulta</span> <span class="o">=</span> <span class="n">db</span><span class="p">.</span><span class="n">Reservas</span><span class="p">.</span><span class="n">AsNoTracking</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="k">if</span> <span class="p">(</span><span class="n">hotelId</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span>
+            <span class="n">consulta</span> <span class="o">=</span> <span class="n">consulta</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">HotelId</span> <span class="o">==</span> <span class="n">hotelId</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="c1">// Conta as pendentes antes dos filtros de estado e de texto: é o número do aviso no topo.</span>
+        <span class="n">pendentes</span> <span class="o">=</span> <span class="k">await</span> <span class="n">consulta</span><span class="p">.</span><span class="n">CountAsync</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">Estado</span> <span class="o">==</span> <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Pendente</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="k">if</span> <span class="p">(</span><span class="n">estado</span> <span class="o">!=</span> <span class="s">""</span><span class="p">)</span>
+            <span class="n">consulta</span> <span class="o">=</span> <span class="n">consulta</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">Estado</span> <span class="o">==</span> <span class="n">estado</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">procurar</span><span class="p">)</span><span class="p">)</span>
+        <span class="p">{</span>
+            <span class="kt">var</span> <span class="n">texto</span> <span class="o">=</span> <span class="n">procurar</span><span class="p">.</span><span class="n">Trim</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+            <span class="c1">// O número R-2026-000042 não é uma coluna: procura-se pelo ano e pelo Id que ele leva.</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">Formatos</span><span class="p">.</span><span class="n">NumeroLido</span><span class="p">(</span><span class="n">texto</span><span class="p">)</span> <span class="k">is</span> <span class="p">{</span> <span class="p">}</span> <span class="n">numero</span><span class="p">)</span>
+            <span class="p">{</span>
+                <span class="n">consulta</span> <span class="o">=</span> <span class="n">consulta</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">Id</span> <span class="o">==</span> <span class="n">numero</span><span class="p">.</span><span class="n">Id</span> <span class="o">&amp;&amp;</span> <span class="n">r</span><span class="p">.</span><span class="n">DataCriacao</span><span class="p">.</span><span class="n">Year</span> <span class="o">==</span> <span class="n">numero</span><span class="p">.</span><span class="n">Ano</span><span class="p">)</span><span class="p">;</span>
+            <span class="p">}</span>
+            <span class="k">else</span>
+            <span class="p">{</span>
+                <span class="n">consulta</span> <span class="o">=</span> <span class="n">consulta</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span>
+                    <span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Nome</span> <span class="o">+</span> <span class="s">" "</span> <span class="o">+</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Apelido</span><span class="p">)</span><span class="p">.</span><span class="n">Contains</span><span class="p">(</span><span class="n">texto</span><span class="p">)</span> <span class="o">||</span>
+                    <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Email</span><span class="o">!</span><span class="p">.</span><span class="n">Contains</span><span class="p">(</span><span class="n">texto</span><span class="p">)</span> <span class="o">||</span>
+                    <span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">NIF</span> <span class="o">!=</span> <span class="kc">null</span> <span class="o">&amp;&amp;</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">NIF</span><span class="p">.</span><span class="n">ToString</span><span class="p">(</span><span class="p">)</span><span class="o">!</span><span class="p">.</span><span class="n">Contains</span><span class="p">(</span><span class="n">texto</span><span class="p">)</span><span class="p">)</span><span class="p">)</span><span class="p">;</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+
+        <span class="c1">// Select: só as colunas da tabela. As entidades inteiras traziam o cliente com a fotografia</span>
+        <span class="c1">// e o hash da palavra-passe, e a unidade com a imagem.</span>
+        <span class="kt">var</span> <span class="n">linhas</span> <span class="o">=</span> <span class="k">await</span> <span class="n">consulta</span>
+            <span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">Estado</span> <span class="o">==</span> <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Pendente</span> <span class="o">?</span> <span class="mi">0</span> <span class="o">:</span> <span class="mi">1</span><span class="p">)</span>   <span class="c1">// as pendentes primeiro</span>
+            <span class="p">.</span><span class="n">ThenByDescending</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">DataCriacao</span><span class="p">)</span>                      <span class="c1">// e, em cada grupo, as mais recentes</span>
+            <span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="k">new</span>
+            <span class="p">{</span>
+                <span class="n">r</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">DataCriacao</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Nome</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Apelido</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Email</span><span class="p">,</span>
+                <span class="n">Hotel</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">hotel</span><span class="p">.</span><span class="n">Nome</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">DataEntrada</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">DataSaida</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">Total</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">Estado</span><span class="p">,</span>
+                <span class="n">Metodo</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">pagamento</span> <span class="o">==</span> <span class="kc">null</span> <span class="o">?</span> <span class="kc">null</span> <span class="o">:</span> <span class="n">r</span><span class="p">.</span><span class="n">pagamento</span><span class="p">.</span><span class="n">Metodo</span><span class="p">,</span>
+                <span class="n">EstadoPagamento</span> <span class="o">=</span> <span class="n">r</span><span class="p">.</span><span class="n">pagamento</span> <span class="o">==</span> <span class="kc">null</span> <span class="o">?</span> <span class="kc">null</span> <span class="o">:</span> <span class="n">r</span><span class="p">.</span><span class="n">pagamento</span><span class="p">.</span><span class="n">Estado</span>
+            <span class="p">}</span><span class="p">)</span>
+            <span class="p">.</span><span class="n">ToListAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="c1">// O número e o nome acertam-se em memória (o SQL não sabe fazer o "R-2026-000042").</span>
+        <span class="n">reservas</span> <span class="o">=</span> <span class="n">linhas</span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="k">new</span> <span class="n">Linha</span><span class="p">(</span>
+            <span class="n">r</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span> <span class="n">Formatos</span><span class="p">.</span><span class="n">Numero</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">DataCriacao</span><span class="p">)</span><span class="p">,</span> <span class="n">Formatos</span><span class="p">.</span><span class="n">Nome</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="n">Nome</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">Apelido</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">Email</span><span class="p">)</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">Email</span><span class="p">,</span>
+            <span class="n">r</span><span class="p">.</span><span class="n">Hotel</span> <span class="o">??</span> <span class="s">""</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">DataEntrada</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">DataSaida</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">Total</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">Estado</span><span class="p">,</span>
+            <span class="n">r</span><span class="p">.</span><span class="n">Metodo</span> <span class="o">??</span> <span class="s">"—"</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">EstadoPagamento</span> <span class="o">??</span> <span class="s">"—"</span><span class="p">)</span><span class="p">)</span><span class="p">.</span><span class="n">ToList</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="k">private</span> <span class="kt">string</span> <span class="nf">TextoPendentes</span><span class="p">(</span><span class="p">)</span> <span class="o">=&gt;</span>
+        <span class="n">pendentes</span> <span class="o">==</span> <span class="mi">1</span> <span class="o">?</span> <span class="s">"1 reserva a aguardar confirmação"</span> <span class="o">:</span> <span class="s">$"{pendentes} reservas a aguardar confirmação"</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="6a-filtros">6.a Os filtros e a ordem</h3>
+<div class="tw"><table><thead><tr><th>Filtro</th><th>Como funciona</th></tr></thead><tbody><tr><td>Estado</td><td><code>Where(r =&gt; r.Estado == estado)</code>; "Todos" não filtra.</td></tr><tr><td>Unidade hoteleira</td><td><code>Where(r =&gt; r.HotelId == hotelId)</code>. A caixa tem todas as unidades, também as inativas, porque podem ter reservas antigas.</td></tr><tr><td>Procurar</td><td>Um número completo (R-2026-000042) procura pelo ano e pelo Id. Qualquer outro texto procura no nome, no email e no NIF do cliente, enquanto se escreve (<code>@bind:event="oninput"</code>).</td></tr></tbody></table></div>
+<p>As pendentes vêm primeiro (<code>OrderBy(r =&gt; r.Estado == EstadoReserva.Pendente ? 0 : 1)</code>, um <code>CASE</code> no SQL) e, dentro de cada grupo, as mais recentes. O "N reservas a aguardar confirmação" conta as pendentes da unidade escolhida, antes dos filtros de estado e de texto, como os pendentes do Gerir Utilizadores.</p>
+<h3 id="6b-colunas">6.b Só as colunas precisas</h3>
+<p>O <code>Select</code> lê só o que a tabela mostra: sem ele, cada linha trazia o cliente inteiro (com a fotografia e o hash da palavra-passe) e a unidade com a imagem. O número e o nome acertam-se depois, em memória, porque o EF Core não sabe traduzir para SQL o formato "R-2026-000042". A coluna Pagamento é a consulta dos pagamentos da RN87: o método e o estado de cada um.</p>
+<h2 id="7-detalhe">7. O detalhe e os botões</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">C.7 (detalhe das encomendas)</div><div class="k">Ação</div><div class="v"><span class="badge b-criar">Criar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Components/Pages/ReservaPages/Details.razor</code></div><div class="k">Como lá chegar</div><div class="v">botão direito na pasta ReservaPages, Adicionar, Componente Razor, nome <code>Details.razor</code>. Substituir todo o conteúdo pelo código abaixo</div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Pages/ReservaPages/Details.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><code><span class="k">@page</span> "/reservas/details"
+<span class="cm">@* Uma reserva, para os funcionários (Etapa 9; na ficha 8, parte C, é o detalhe das encomendas, C.7).
+   Mostra tudo o que a reserva tem (cliente, estadia, pagamento, morada de faturação, fatura e linhas)
+   e os botões do que se pode fazer AGORA:
+   - Pendente: Confirmar, que emite a fatura (RN78, RN88), ou Rejeitar, que reembolsa o pagamento (RN78, RN80);
+   - Confirmada: Expedir, que envia a fatura ao cliente (RN79, RN95);
+   - Rejeitada e Expedida: nada (são os dois fins do percurso).
+   Cada botão pede confirmação, porque nenhuma destas ações se pode desfazer. *@</span>
+<span class="k">@using</span> Microsoft.AspNetCore.Authorization
+<span class="k">@using</span> Microsoft.EntityFrameworkCore
+<span class="cm">@* Quem pode abrir: Administrador ou Funcionario (RN78). *@</span>
+<span class="k">@attribute</span> [Authorize(Roles = "Administrador,Funcionario")]
+<span class="k">@inject</span> IDbContextFactory<span class="p">&lt;</span><span class="nt">ApplicationDbContext</span><span class="p">&gt;</span> DbFactory
+<span class="k">@inject</span> IServiceScopeFactory ScopeFactory
+
+<span class="p">&lt;</span><span class="nt">PageTitle</span><span class="p">&gt;</span>Reserva @numero<span class="p">&lt;/</span><span class="nt">PageTitle</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"reservas"</span><span class="p">&gt;</span>Voltar às reservas<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+<span class="k">@if</span> (naoExiste)
+{
+    <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Reserva<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Esta reserva não existe.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+}
+<span class="k">else if</span> (reserva is null)
+{
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span><span class="p">&lt;</span><span class="nt">em</span><span class="p">&gt;</span>A carregar...<span class="p">&lt;/</span><span class="nt">em</span><span class="p">&gt;</span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+}
+<span class="k">else</span>
+{
+    <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Reserva @numero <span class="p">&lt;</span><span class="nt">EtiquetaEstado</span> <span class="na">Estado</span><span class="o">=</span><span class="s">"@reserva.Estado"</span> <span class="p">/&gt;</span><span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-muted"</span><span class="p">&gt;</span>@Explicacao(reserva.Estado)<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+    <span class="cm">@* As mensagens da última ação. Ficam aqui (e não no componente Aviso) porque mudam a cada ação. *@</span>
+    <span class="k">@if</span> (sucesso is not null)
+    {
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"alert alert-success alert-dismissible"</span> <span class="na">role</span><span class="o">=</span><span class="s">"status"</span><span class="p">&gt;</span>
+            @sucesso
+            <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn-close"</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Fechar"</span> <span class="na">@onclick</span><span class="o">=</span><span class="s">"() =&gt; sucesso = null"</span><span class="p">&gt;</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    }
+    <span class="k">@if</span> (erro is not null)
+    {
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"alert alert-danger alert-dismissible"</span> <span class="na">role</span><span class="o">=</span><span class="s">"alert"</span><span class="p">&gt;</span>
+            @erro
+            <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn-close"</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Fechar"</span> <span class="na">@onclick</span><span class="o">=</span><span class="s">"() =&gt; erro = null"</span><span class="p">&gt;</span><span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    }
+
+    <span class="cm">@* Os botões: só aparecem os que o estado permite. *@</span>
+    <span class="k">@if</span> (reserva.Estado == EstadoReserva.Pendente)
+    {
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"d-flex flex-wrap gap-2 mb-4"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">button</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn btn-success"</span> <span class="na">disabled</span><span class="o">=</span><span class="s">"@aTrabalhar"</span> <span class="na">@onclick</span><span class="o">=</span><span class="s">"PedirConfirmar"</span><span class="p">&gt;</span>Confirmar reserva<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">button</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn btn-outline-danger"</span> <span class="na">disabled</span><span class="o">=</span><span class="s">"@aTrabalhar"</span> <span class="na">@onclick</span><span class="o">=</span><span class="s">"PedirRejeitar"</span><span class="p">&gt;</span>Rejeitar reserva<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    }
+    <span class="k">else if</span> (reserva.Estado == EstadoReserva.Confirmada)
+    {
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"d-flex flex-wrap gap-2 mb-4"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">button</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn btn-primary"</span> <span class="na">disabled</span><span class="o">=</span><span class="s">"@aTrabalhar"</span> <span class="na">@onclick</span><span class="o">=</span><span class="s">"PedirExpedir"</span><span class="p">&gt;</span>Expedir documentos<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    }
+
+    <span class="cm">@* Quatro cartões do Bootstrap, como na ficha: lado a lado num ecrã largo (xxl), dois a dois nos
+       médios, um por baixo do outro no telemóvel. Em cada dado, a etiqueta (pequena) fica por cima do valor. *@</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"row g-3 mb-4"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-md-6 col-xxl-3"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"card h-100 shadow-sm"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"card-header small fw-bold text-uppercase text-muted"</span><span class="p">&gt;</span>Cliente<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"card-body"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"fw-bold mb-0"</span><span class="p">&gt;</span>@Formatos.Nome(reserva.Nome, reserva.Apelido, reserva.Email)<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-break"</span> <span class="na">href</span><span class="o">=</span><span class="s">"mailto:@reserva.Email"</span><span class="p">&gt;</span>@reserva.Email<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"small text-muted mt-3"</span><span class="p">&gt;</span>Telemóvel<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>@(reserva.Telemovel ?? "—")<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                    <span class="cm">@* O NIF que a conta tem agora; o da fatura (RN91) está no cartão Faturação. *@</span>
+                    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"small text-muted mt-2"</span><span class="p">&gt;</span>NIF atual<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>@(reserva.NIF?.ToString() ?? "—")<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-md-6 col-xxl-3"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"card h-100 shadow-sm"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"card-header small fw-bold text-uppercase text-muted"</span><span class="p">&gt;</span>Estadia<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"card-body"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"fw-bold mb-0"</span><span class="p">&gt;</span>@reserva.Hotel<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"small text-muted mt-3"</span><span class="p">&gt;</span>Entrada e saída<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>@Formatos.Data(reserva.DataEntrada) a @Formatos.Data(reserva.DataSaida)<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>@Formatos.Noites((reserva.DataSaida.Date - reserva.DataEntrada.Date).Days)<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"small text-muted mt-2"</span><span class="p">&gt;</span>Reserva feita em<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>@Formatos.Momento(reserva.DataCriacao)<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-md-6 col-xxl-3"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"card h-100 shadow-sm"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"card-header small fw-bold text-uppercase text-muted"</span><span class="p">&gt;</span>Pagamento<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"card-body"</span><span class="p">&gt;</span>
+                    <span class="cm">@* RN85 a RN87: um pagamento, no valor do total, Pago ou Reembolsado. *@</span>
+                    <span class="k">@if</span> (reserva.Pagamento is { } p)
+                    {
+                        <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"fw-bold mb-0"</span><span class="p">&gt;</span>@p.Metodo<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>@Formatos.Euros(reserva.Total)<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"small text-muted mt-3"</span><span class="p">&gt;</span>Pago em<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>@Formatos.Momento(p.DataPagamento)<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"small text-muted mt-2"</span><span class="p">&gt;</span>Estado<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span><span class="p">&lt;</span><span class="nt">EtiquetaEstado</span> <span class="na">Estado</span><span class="o">=</span><span class="s">"@p.Estado"</span> <span class="p">/&gt;</span><span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                        <span class="k">@if</span> (p.Estado == EstadoPagamento.Reembolsado)
+                        {
+                            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"small text-muted mt-1"</span><span class="p">&gt;</span>Reembolsado ao rejeitar a reserva (simulado).<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                        }
+                    }
+                    <span class="k">else</span>
+                    {
+                        <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-muted mb-0"</span><span class="p">&gt;</span>Esta reserva não tem pagamento.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+                    }
+                <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-md-6 col-xxl-3"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"card h-100 shadow-sm"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"card-header small fw-bold text-uppercase text-muted"</span><span class="p">&gt;</span>Faturação<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"card-body"</span><span class="p">&gt;</span>
+                    <span class="cm">@* RN90: a fatura usa a morada de faturação da reserva (uma cópia, só desta reserva). *@</span>
+                    <span class="p">&lt;</span><span class="nt">address</span> <span class="na">class</span><span class="o">=</span><span class="s">"mb-3"</span><span class="p">&gt;</span>
+                        @reserva.Morada.Rua<span class="p">&lt;</span><span class="nt">br</span> <span class="p">/&gt;</span>
+                        @reserva.Morada.CodigoPostal @reserva.Morada.Localidade<span class="p">&lt;</span><span class="nt">br</span> <span class="p">/&gt;</span>
+                        @reserva.Morada.Distrito, @reserva.Morada.Pais
+                    <span class="p">&lt;/</span><span class="nt">address</span><span class="p">&gt;</span>
+                    <span class="k">@if</span> (reserva.Fatura is { } f)
+                    {
+                        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"small text-muted"</span><span class="p">&gt;</span>Fatura<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"fw-bold"</span><span class="p">&gt;</span>n.º @f.Numero<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>emitida em @Formatos.Momento(f.DataEmissao)<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                        <span class="cm">@* RN91: o nome e o NIF de quando a fatura foi emitida. *@</span>
+                        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"small text-muted mt-2"</span><span class="p">&gt;</span>Em nome de<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>@f.NomeCliente · NIF @f.NIFCliente<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                        <span class="k">@if</span> (reserva.Estado == EstadoReserva.Expedida)
+                        {
+                            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"small text-muted mt-2"</span><span class="p">&gt;</span>Já enviada (reserva expedida).<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+                        }
+                    }
+                    <span class="k">else if</span> (reserva.Estado == EstadoReserva.Rejeitada)
+                    {
+                        <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-muted mb-0"</span><span class="p">&gt;</span>Sem fatura: uma reserva rejeitada não tem fatura.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+                    }
+                    <span class="k">else</span>
+                    {
+                        <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-muted mb-0"</span><span class="p">&gt;</span>A fatura é emitida quando a reserva for confirmada.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+                    }
+                <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+    <span class="cm">@* RN93: as linhas da reserva e o total, com os valores fixados no momento da reserva (RN75). *@</span>
+    <span class="p">&lt;</span><span class="nt">h2</span> <span class="na">class</span><span class="o">=</span><span class="s">"h5"</span><span class="p">&gt;</span>Alojamentos reservados<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"table-responsive"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">table</span> <span class="na">class</span><span class="o">=</span><span class="s">"table align-middle"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">thead</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Alojamento<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">th</span><span class="p">&gt;</span>Regime alimentar<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">th</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end"</span><span class="p">&gt;</span>Unidades<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">th</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end"</span><span class="p">&gt;</span>Hóspedes<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">th</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end"</span><span class="p">&gt;</span>Subtotal<span class="p">&lt;/</span><span class="nt">th</span><span class="p">&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">thead</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">tbody</span><span class="p">&gt;</span>
+                <span class="k">@foreach</span> (var l in reserva.Linhas)
+                {
+                    <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span>@l.Alojamento<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span>@l.Regime<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end"</span><span class="p">&gt;</span>@l.Quantidade<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end"</span><span class="p">&gt;</span>@l.NumHospedes<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                        <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end text-nowrap"</span><span class="p">&gt;</span>@Formatos.Euros(l.Subtotal)<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="p">&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+                }
+            <span class="p">&lt;/</span><span class="nt">tbody</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">tfoot</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">tr</span> <span class="na">class</span><span class="o">=</span><span class="s">"fw-bold"</span><span class="p">&gt;</span>
+                    <span class="cm">@* RN94: todos os valores incluem IVA. *@</span>
+                    <span class="p">&lt;</span><span class="nt">td</span> <span class="na">colspan</span><span class="o">=</span><span class="s">"4"</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end"</span><span class="p">&gt;</span>Total (IVA incluído)<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end text-nowrap"</span><span class="p">&gt;</span>@Formatos.Euros(reserva.Total)<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+                <span class="p">&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">tfoot</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">table</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+}
+
+<span class="cm">@* O mesmo componente de confirmação das páginas Apagar e do Gerir Utilizadores.
+   ClasseConfirmar dá a cor do botão: verde para confirmar, vermelho para rejeitar. *@</span>
+<span class="p">&lt;</span><span class="nt">Confirmacao</span> <span class="na">Visivel</span><span class="o">=</span><span class="s">"pedido is not null"</span>
+             <span class="na">Titulo</span><span class="o">=</span><span class="s">"@pedido?.Titulo"</span>
+             <span class="na">Texto</span><span class="o">=</span><span class="s">"@pedido?.Texto"</span>
+             <span class="na">TextoConfirmar</span><span class="o">=</span><span class="s">"@(pedido?.Botao ?? "Confirmar")"</span>
+             <span class="na">ClasseConfirmar</span><span class="o">=</span><span class="s">"@(pedido?.Classe ?? "btn-danger")"</span>
+             <span class="na">OnConfirmar</span><span class="o">=</span><span class="s">"ConfirmarPedidoAsync"</span>
+             <span class="na">OnCancelar</span><span class="o">=</span><span class="s">"() =&gt; pedido = null"</span> <span class="p">/&gt;</span>
+
+<span class="k">@code</span> <span class="p">{</span>
+    <span class="c1">// O Id vem do endereço: reservas/details?id=12</span>
+    <span class="p">[</span><span class="n">SupplyParameterFromQuery</span><span class="p">]</span>
+    <span class="k">public</span> <span class="kt">int</span> <span class="n">Id</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
+
+    <span class="c1">// O que a página mostra, lido numa só consulta (Select), só com as colunas precisas.</span>
+    <span class="c1">// Com Include, as entidades vinham inteiras: o alojamento e a unidade com as imagens,</span>
+    <span class="c1">// e o cliente com a fotografia e o hash da palavra-passe, que esta página não usa.</span>
+    <span class="k">private</span> <span class="k">record</span> <span class="nc">Detalhe</span><span class="p">(</span><span class="kt">int</span> <span class="n">Id</span><span class="p">,</span> <span class="n">DateTime</span> <span class="n">DataCriacao</span><span class="p">,</span> <span class="n">DateTime</span> <span class="n">DataEntrada</span><span class="p">,</span> <span class="n">DateTime</span> <span class="n">DataSaida</span><span class="p">,</span>
+                           <span class="kt">string</span> <span class="n">Estado</span><span class="p">,</span> <span class="kt">decimal</span> <span class="n">Total</span><span class="p">,</span> <span class="kt">string</span> <span class="n">Hotel</span><span class="p">,</span>
+                           <span class="kt">string</span><span class="o">?</span> <span class="n">Nome</span><span class="p">,</span> <span class="kt">string</span><span class="o">?</span> <span class="n">Apelido</span><span class="p">,</span> <span class="kt">string</span><span class="o">?</span> <span class="n">Email</span><span class="p">,</span> <span class="kt">string</span><span class="o">?</span> <span class="n">Telemovel</span><span class="p">,</span> <span class="kt">long</span><span class="o">?</span> <span class="n">NIF</span><span class="p">,</span>
+                           <span class="n">Morada</span> <span class="n">Morada</span><span class="p">,</span> <span class="n">Pagamento</span><span class="o">?</span> <span class="n">Pagamento</span><span class="p">,</span> <span class="n">Fatura</span><span class="o">?</span> <span class="n">Fatura</span><span class="p">,</span> <span class="n">List</span><span class="o">&lt;</span><span class="n">LinhaDetalhe</span><span class="o">&gt;</span> <span class="n">Linhas</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="k">private</span> <span class="k">record</span> <span class="nc">LinhaDetalhe</span><span class="p">(</span><span class="kt">string</span> <span class="n">Alojamento</span><span class="p">,</span> <span class="kt">string</span> <span class="n">Regime</span><span class="p">,</span> <span class="kt">int</span> <span class="n">Quantidade</span><span class="p">,</span> <span class="kt">int</span> <span class="n">NumHospedes</span><span class="p">,</span> <span class="kt">decimal</span> <span class="n">Subtotal</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="k">private</span> <span class="n">Detalhe</span><span class="o">?</span> <span class="n">reserva</span><span class="p">;</span>
+    <span class="k">private</span> <span class="kt">string</span> <span class="n">numero</span> <span class="o">=</span> <span class="s">""</span><span class="p">;</span>
+    <span class="k">private</span> <span class="kt">bool</span> <span class="n">naoExiste</span><span class="p">;</span>
+
+    <span class="k">private</span> <span class="kt">string</span><span class="o">?</span> <span class="n">sucesso</span><span class="p">;</span>
+    <span class="k">private</span> <span class="kt">string</span><span class="o">?</span> <span class="n">erro</span><span class="p">;</span>
+
+    <span class="c1">// Enquanto uma ação corre, os botões ficam desligados: não se carrega duas vezes.</span>
+    <span class="k">private</span> <span class="kt">bool</span> <span class="n">aTrabalhar</span><span class="p">;</span>
+
+    <span class="c1">// Uma ação à espera de confirmação: o texto da janela, o botão e o que fazer no "sim".</span>
+    <span class="k">private</span> <span class="k">record</span> <span class="nc">Pedido</span><span class="p">(</span><span class="kt">string</span> <span class="n">Titulo</span><span class="p">,</span> <span class="kt">string</span> <span class="n">Texto</span><span class="p">,</span> <span class="kt">string</span> <span class="n">Botao</span><span class="p">,</span> <span class="kt">string</span> <span class="n">Classe</span><span class="p">,</span> <span class="n">Func</span><span class="o">&lt;</span><span class="n">Task</span><span class="o">&gt;</span> <span class="n">Acao</span><span class="p">)</span><span class="p">;</span>
+    <span class="k">private</span> <span class="n">Pedido</span><span class="o">?</span> <span class="n">pedido</span><span class="p">;</span>
+
+    <span class="k">protected</span> <span class="k">override</span> <span class="n">Task</span> <span class="nf">OnInitializedAsync</span><span class="p">(</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">CarregarAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="c1">// Lê a reserva com tudo o que a página mostra. Depois de cada ação, volta a ler.</span>
+    <span class="k">private</span> <span class="k">async</span> <span class="n">Task</span> <span class="nf">CarregarAsync</span><span class="p">(</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="k">await</span> <span class="k">using</span> <span class="kt">var</span> <span class="n">db</span> <span class="o">=</span> <span class="k">await</span> <span class="n">DbFactory</span><span class="p">.</span><span class="n">CreateDbContextAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+        <span class="n">reserva</span> <span class="o">=</span> <span class="k">await</span> <span class="n">db</span><span class="p">.</span><span class="n">Reservas</span>
+            <span class="p">.</span><span class="n">AsNoTracking</span><span class="p">(</span><span class="p">)</span>
+            <span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="n">r</span><span class="p">.</span><span class="n">Id</span> <span class="o">==</span> <span class="n">Id</span><span class="p">)</span>
+            <span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">r</span> <span class="o">=&gt;</span> <span class="k">new</span> <span class="n">Detalhe</span><span class="p">(</span>
+                <span class="n">r</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">DataCriacao</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">DataEntrada</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">DataSaida</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">Estado</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">Total</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">hotel</span><span class="p">.</span><span class="n">Nome</span> <span class="o">??</span> <span class="s">""</span><span class="p">,</span>
+                <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Nome</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Apelido</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Email</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">Telemovel</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">cliente</span><span class="p">.</span><span class="n">NIF</span><span class="p">,</span>
+                <span class="n">r</span><span class="p">.</span><span class="n">moradaFaturacao</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">pagamento</span><span class="p">,</span> <span class="n">r</span><span class="p">.</span><span class="n">fatura</span><span class="p">,</span>
+                <span class="n">r</span><span class="p">.</span><span class="n">linhas</span>
+                    <span class="p">.</span><span class="n">OrderBy</span><span class="p">(</span><span class="n">l</span> <span class="o">=&gt;</span> <span class="n">l</span><span class="p">.</span><span class="n">Id</span><span class="p">)</span>
+                    <span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">l</span> <span class="o">=&gt;</span> <span class="k">new</span> <span class="n">LinhaDetalhe</span><span class="p">(</span><span class="n">l</span><span class="p">.</span><span class="n">alojamento</span><span class="p">.</span><span class="n">Nome</span> <span class="o">??</span> <span class="s">""</span><span class="p">,</span> <span class="n">l</span><span class="p">.</span><span class="n">regimeAlimentar</span><span class="p">.</span><span class="n">Nome</span> <span class="o">??</span> <span class="s">""</span><span class="p">,</span>
+                                                  <span class="n">l</span><span class="p">.</span><span class="n">Quantidade</span><span class="p">,</span> <span class="n">l</span><span class="p">.</span><span class="n">NumHospedes</span><span class="p">,</span> <span class="n">l</span><span class="p">.</span><span class="n">Subtotal</span><span class="p">)</span><span class="p">)</span>
+                    <span class="p">.</span><span class="n">ToList</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="p">)</span>
+            <span class="p">.</span><span class="n">FirstOrDefaultAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+
+        <span class="n">naoExiste</span> <span class="o">=</span> <span class="n">reserva</span> <span class="k">is</span> <span class="kc">null</span><span class="p">;</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">reserva</span> <span class="k">is</span> <span class="k">not</span> <span class="kc">null</span><span class="p">)</span>
+            <span class="n">numero</span> <span class="o">=</span> <span class="n">Formatos</span><span class="p">.</span><span class="n">Numero</span><span class="p">(</span><span class="n">reserva</span><span class="p">.</span><span class="n">Id</span><span class="p">,</span> <span class="n">reserva</span><span class="p">.</span><span class="n">DataCriacao</span><span class="p">)</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="c1">// ---------- Os três botões: cada um abre a confirmação ----------</span>
+
+    <span class="k">private</span> <span class="kt">void</span> <span class="nf">PedirConfirmar</span><span class="p">(</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">pedido</span> <span class="o">=</span> <span class="k">new</span> <span class="n">Pedido</span><span class="p">(</span>
+        <span class="s">"Confirmar a reserva"</span><span class="p">,</span>
+        <span class="s">$"A reserva {numero} passa a Confirmada e é emitida a fatura, em nome de "</span> <span class="o">+</span>
+        <span class="s">$"{Formatos.Nome(reserva!.Nome, reserva.Apelido, reserva.Email)} (NIF {reserva.NIF?.ToString() ?? "em falta"}). "</span> <span class="o">+</span>
+        <span class="s">"Uma fatura emitida não pode ser anulada."</span><span class="p">,</span>
+        <span class="s">"Confirmar reserva"</span><span class="p">,</span> <span class="s">"btn-success"</span><span class="p">,</span>
+        <span class="p">(</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">TratarAsync</span><span class="p">(</span><span class="n">s</span> <span class="o">=&gt;</span> <span class="n">s</span><span class="p">.</span><span class="n">ConfirmarAsync</span><span class="p">(</span><span class="n">Id</span><span class="p">)</span><span class="p">,</span>
+            <span class="n">r</span> <span class="o">=&gt;</span> <span class="s">$"A reserva {numero} foi confirmada e a fatura n.º {r.Fatura?.Numero} foi emitida."</span><span class="p">)</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="k">private</span> <span class="kt">void</span> <span class="nf">PedirRejeitar</span><span class="p">(</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">pedido</span> <span class="o">=</span> <span class="k">new</span> <span class="n">Pedido</span><span class="p">(</span>
+        <span class="s">"Rejeitar a reserva"</span><span class="p">,</span>
+        <span class="s">$"A reserva {numero} passa a Rejeitada: o pagamento de {Formatos.Euros(reserva!.Total)} é reembolsado "</span> <span class="o">+</span>
+        <span class="s">"e as unidades ficam livres para outras reservas. Esta decisão não pode ser desfeita."</span><span class="p">,</span>
+        <span class="s">"Rejeitar reserva"</span><span class="p">,</span> <span class="s">"btn-danger"</span><span class="p">,</span>
+        <span class="p">(</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">TratarAsync</span><span class="p">(</span><span class="n">s</span> <span class="o">=&gt;</span> <span class="n">s</span><span class="p">.</span><span class="n">RejeitarAsync</span><span class="p">(</span><span class="n">Id</span><span class="p">)</span><span class="p">,</span>
+            <span class="n">_</span> <span class="o">=&gt;</span> <span class="s">$"A reserva {numero} foi rejeitada e o pagamento foi reembolsado."</span><span class="p">)</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="k">private</span> <span class="kt">void</span> <span class="nf">PedirExpedir</span><span class="p">(</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">pedido</span> <span class="o">=</span> <span class="k">new</span> <span class="n">Pedido</span><span class="p">(</span>
+        <span class="s">"Expedir os documentos"</span><span class="p">,</span>
+        <span class="s">$"A fatura n.º {reserva!.Fatura?.Numero} é enviada para {reserva.Email} e a reserva {numero} "</span> <span class="o">+</span>
+        <span class="s">"passa a Expedida. O envio é simulado."</span><span class="p">,</span>
+        <span class="s">"Expedir"</span><span class="p">,</span> <span class="s">"btn-primary"</span><span class="p">,</span>
+        <span class="p">(</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">TratarAsync</span><span class="p">(</span><span class="n">s</span> <span class="o">=&gt;</span> <span class="n">s</span><span class="p">.</span><span class="n">ExpedirAsync</span><span class="p">(</span><span class="n">Id</span><span class="p">)</span><span class="p">,</span>
+            <span class="n">r</span> <span class="o">=&gt;</span> <span class="s">$"Os documentos da reserva {numero} foram expedidos: a fatura n.º {r.Fatura?.Numero} foi enviada para {r.Email}."</span><span class="p">)</span><span class="p">)</span><span class="p">;</span>
+
+    <span class="c1">// O "sim" da janela de confirmação: fecha-a e faz a ação guardada no pedido.</span>
+    <span class="k">private</span> <span class="k">async</span> <span class="n">Task</span> <span class="nf">ConfirmarPedidoAsync</span><span class="p">(</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="kt">var</span> <span class="n">acao</span> <span class="o">=</span> <span class="n">pedido</span><span class="o">!</span><span class="p">.</span><span class="n">Acao</span><span class="p">;</span>
+        <span class="n">pedido</span> <span class="o">=</span> <span class="kc">null</span><span class="p">;</span>
+        <span class="k">await</span> <span class="n">acao</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="c1">// O caminho comum às três ações: chama o serviço, volta a ler a reserva e mostra o resultado.</span>
+    <span class="k">private</span> <span class="k">async</span> <span class="n">Task</span> <span class="nf">TratarAsync</span><span class="p">(</span><span class="n">Func</span><span class="o">&lt;</span><span class="n">IReservasService</span><span class="p">,</span> <span class="n">Task</span><span class="o">&lt;</span><span class="kt">string</span><span class="o">?</span><span class="o">&gt;</span><span class="o">&gt;</span> <span class="n">acao</span><span class="p">,</span> <span class="n">Func</span><span class="o">&lt;</span><span class="n">Detalhe</span><span class="p">,</span> <span class="kt">string</span><span class="o">&gt;</span> <span class="n">mensagemSucesso</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="n">sucesso</span> <span class="o">=</span> <span class="kc">null</span><span class="p">;</span>
+        <span class="n">erro</span> <span class="o">=</span> <span class="kc">null</span><span class="p">;</span>
+        <span class="n">aTrabalhar</span> <span class="o">=</span> <span class="kc">true</span><span class="p">;</span>
+
+        <span class="c1">// Um scope novo para cada ação, como no Gerir Utilizadores (Etapa 7b). O serviço, e o</span>
+        <span class="c1">// ApplicationDbContext que ele recebe, são novos: leem a reserva como está agora, e são</span>
+        <span class="c1">// libertados no fim do bloco. Com @inject, viveriam tanto como a página aberta.</span>
+        <span class="k">await</span> <span class="k">using</span> <span class="p">(</span><span class="kt">var</span> <span class="n">scope</span> <span class="o">=</span> <span class="n">ScopeFactory</span><span class="p">.</span><span class="n">CreateAsyncScope</span><span class="p">(</span><span class="p">)</span><span class="p">)</span>
+        <span class="p">{</span>
+            <span class="kt">var</span> <span class="n">servico</span> <span class="o">=</span> <span class="n">scope</span><span class="p">.</span><span class="n">ServiceProvider</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">IReservasService</span><span class="o">&gt;</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+            <span class="n">erro</span> <span class="o">=</span> <span class="k">await</span> <span class="n">acao</span><span class="p">(</span><span class="n">servico</span><span class="p">)</span><span class="p">;</span>
+        <span class="p">}</span>
+
+        <span class="n">aTrabalhar</span> <span class="o">=</span> <span class="kc">false</span><span class="p">;</span>
+
+        <span class="c1">// Volta a ler, também quando há erro: se a reserva mudou noutra sessão, mostra o estado novo.</span>
+        <span class="k">await</span> <span class="n">CarregarAsync</span><span class="p">(</span><span class="p">)</span><span class="p">;</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">erro</span> <span class="k">is</span> <span class="kc">null</span> <span class="o">&amp;&amp;</span> <span class="n">reserva</span> <span class="k">is</span> <span class="k">not</span> <span class="kc">null</span><span class="p">)</span>
+            <span class="n">sucesso</span> <span class="o">=</span> <span class="n">mensagemSucesso</span><span class="p">(</span><span class="n">reserva</span><span class="p">)</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="c1">// A frase por baixo do título: o que o estado quer dizer para quem trata a reserva.</span>
+    <span class="k">private</span> <span class="k">static</span> <span class="kt">string</span> <span class="nf">Explicacao</span><span class="p">(</span><span class="kt">string</span> <span class="n">estado</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="n">estado</span> <span class="k">switch</span>
+    <span class="p">{</span>
+        <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Pendente</span> <span class="o">=&gt;</span> <span class="s">"Paga e à espera de confirmação. Confirme para emitir a fatura, ou rejeite para reembolsar o pagamento."</span><span class="p">,</span>
+        <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Confirmada</span> <span class="o">=&gt;</span> <span class="s">"Confirmada, com a fatura emitida. Falta expedir os documentos."</span><span class="p">,</span>
+        <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Expedida</span> <span class="o">=&gt;</span> <span class="s">"Confirmada e com os documentos expedidos. Não há mais nada a fazer nesta reserva."</span><span class="p">,</span>
+        <span class="n">EstadoReserva</span><span class="p">.</span><span class="n">Rejeitada</span> <span class="o">=&gt;</span> <span class="s">"Rejeitada: o pagamento foi reembolsado e as unidades ficaram livres. Não há mais nada a fazer nesta reserva."</span><span class="p">,</span>
+        <span class="n">_</span> <span class="o">=&gt;</span> <span class="s">""</span>
+    <span class="p">}</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="7a-botoes">7.a O que cada botão faz</h3>
+<div class="tw"><table><thead><tr><th>Botão</th><th>Aparece em</th><th>Passa a</th><th>O que muda também</th><th>Cor</th></tr></thead><tbody><tr><td>Confirmar reserva</td><td>Pendente</td><td>Confirmada</td><td>Cria a fatura: o número seguinte, o nome e o NIF de agora</td><td>verde</td></tr><tr><td>Rejeitar reserva</td><td>Pendente</td><td>Rejeitada</td><td>O pagamento passa a Reembolsado; as unidades ficam livres</td><td>vermelho</td></tr><tr><td>Expedir documentos</td><td>Confirmada</td><td>Expedida</td><td>Só o estado; o envio da fatura fica no log</td><td>azul</td></tr></tbody></table></div>
+<p class="lbl why"><strong>Porquê.</strong> Os três botões pedem confirmação, porque nenhum se pode desfazer: uma fatura emitida não se anula, e um reembolso não volta atrás. É o padrão do Gerir Utilizadores: um <code>record Pedido</code> guarda o texto da janela e a ação, e o "sim" corre-a.</p>
+<h3 id="7b-scope">7.b Um scope novo em cada ação</h3>
+<p>O <code>TratarAsync</code> cria um scope (<code>IServiceScopeFactory.CreateAsyncScope</code>) e pede-lhe o <code>IReservasService</code>. O serviço e o <code>ApplicationDbContext</code> que ele recebe são novos: leem a reserva como está agora, e o <code>await using</code> liberta-os no fim do bloco. É o mesmo motivo do <code>UserManager</code> no Gerir Utilizadores (Etapa 7b, 4.c): com <code>@inject</code>, o contexto viveria tanto como a página aberta e guardaria as reservas que já leu. Depois de cada ação, a página volta a ler a reserva, também quando há erro: se outra sessão a tratou entretanto, mostra o estado novo.</p>
+<h3 id="7c-select">7.c Select em vez de Include</h3>
+<p>A ficha lê a encomenda com <code>Include</code>. Aqui seria <code>Include(r =&gt; r.cliente)</code>, <code>Include(r =&gt; r.hotel)</code> e <code>ThenInclude(l =&gt; l.alojamento)</code>: entidades inteiras, com a fotografia e o hash da palavra-passe do cliente e as imagens da unidade e dos alojamentos, que a página não mostra. O <code>Select</code> para o <code>record Detalhe</code> traz só as colunas precisas, numa só consulta. O pagamento, a fatura e a morada vêm inteiros, porque são pequenos.</p>
+<p class="lbl note"><strong>Nota.</strong> As mensagens de sucesso e de erro ficam na própria página, e não no componente <code>Aviso</code>. O <code>Aviso</code> mostra a mensagem que outra página guardou, ou um erro passado em <code>Erro</code>; não mostra o sucesso de uma ação feita na mesma página, e o erro fica lá mesmo depois de a ação seguinte correr bem. Aqui, cada ação apaga a mensagem anterior e mostra a sua.</p>
+<h2 id="8-menu">8. O menu</h2>
+<div class="passo"><div class="k">Secção da ficha</div><div class="v">C.7</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>GestaoHoteis/Components/Layout/NavMenu.razor</code></div><div class="k">Como lá chegar</div><div class="v">duplo clique em <code>NavMenu.razor</code>. Na secção Comercial, trocar o comentário e o <code>href</code> da entrada Gerir Reservas</div></div>
+<p class="file"><code>GestaoHoteis/GestaoHoteis/Components/Layout/NavMenu.razor</code> (a secção Comercial)</p>
+<div class="hl"><pre><span></span><code>            <span class="cm">@* Comercial: os preços por período e as reservas dos clientes. *@</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-section"</span><span class="p">&gt;</span>Comercial<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"campanhas"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-campanhas-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;</span><span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Campanhas
+                <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+            <span class="cm">@* Gerir Reservas (Etapa 9): confirmar, rejeitar e expedir as reservas feitas nas apps,
+               e consultar os pagamentos (RN78, RN79 e RN87). É o @page do ReservaPages/Index.razor. *@</span>
+            <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"reservas"</span><span class="p">&gt;</span>
+                    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-gerir-reservas-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;</span><span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Gerir Reservas
+                <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">AuthorizeView</span><span class="p">&gt;</span>
+</code></pre></div>
+<p class="lbl why"><strong>Porquê.</strong> A entrada existia desde a Etapa 3, a apontar para <code>gerereservas</code>, uma página que nunca existiu. Fica dentro do <code>AuthorizeView Roles="Administrador,Funcionario"</code> que já envolve as secções Oferta, Classificação e Comercial: só a veem os perfis que o <code>[Authorize]</code> das páginas deixa entrar.</p>
+<h2 id="9-testar">9. Compilar e testar</h2>
+<h3 id="9a-compilar">9.a Compilar e arrancar</h3>
+<div class="hl"><pre><span></span><code>cd GestaoHoteis
+dotnet build GestaoHoteis.sln
+</code></pre></div>
+<p>Deve compilar com 0 erros e 0 avisos. Não há migrations. Para testar de ponta a ponta, arrancam as três aplicações: a RESTfulAPI (<code>https://localhost:7171</code>) e a MyHotelsBlazor (<code>https://localhost:7001</code>), como na Etapa 8, e a Gestão de Hotéis (<code>https://localhost:7291</code>), na solução GestaoHoteis. Sem o Visual Studio, cada uma arranca com <code>dotnet run --launch-profile https</code> na pasta do seu projeto.</p>
+<h3 id="9b-dados">9.b Os dados de teste</h3>
+<p>Cada computador tem a sua base de dados LocalDB. Para ter reservas para tratar:</p>
+<ol><li>Na app Web, Registar uma conta de cliente, com NIF e morada.</li><li>Na Gestão, entrar com o administrador (<code>admin@localhost.com</code>), abrir Gerir Utilizadores e Aprovar essa conta.</li><li>Na app Web, entrar com a conta, juntar alojamentos à lista de reserva e finalizar três reservas, com datas futuras e um método de pagamento. Uma delas pode ser num alojamento com uma só unidade, para ver a RN81 no passo 8 da lista seguinte.</li></ol>
+<h3 id="9c-lista">9.c Lista de verificação</h3>
+<ol><li>Sem sessão, abrir <code>https://localhost:7291/reservas</code>: vai para o login.</li><li>Entrar com o administrador. No menu, em Comercial, Gerir Reservas abre a lista: as três reservas, Pendentes, e "3 reservas a aguardar confirmação".</li><li>Filtros: Estado Confirmadas mostra "Não há reservas com estes filtros."; Unidade hoteleira mostra só as reservas dessa unidade; Procurar encontra a reserva pelo número (R-2026-…), por parte do nome, pelo email e pelo NIF.</li><li>Abrir uma reserva (Detalhes): o cliente, a estadia, o pagamento (Pago), a morada de faturação, "A fatura é emitida quando a reserva for confirmada." e as linhas com o total.</li><li>Confirmar reserva: a janela mostra o nome e o NIF. Confirmar: "A reserva R-… foi confirmada e a fatura n.º 1 foi emitida." (n.º 1 numa base de dados ainda sem faturas); a etiqueta passa a Confirmada, o cartão Faturação mostra a fatura, e aparece Expedir documentos.</li><li>Na app Web, As minhas reservas: a reserva está Confirmada; no detalhe aparece a fatura n.º 1, com a data, o nome e o NIF.</li><li>Na Gestão, Expedir documentos, Expedir: "Os documentos da reserva R-… foram expedidos: a fatura n.º 1 foi enviada para …"; já não há botões. No log da Gestão (a janela onde corre): "Reserva … expedida: fatura n.º 1 enviada para … (envio simulado)". Na app Web, a reserva está Expedida.</li><li>Noutra reserva, Rejeitar reserva, Rejeitar: a etiqueta passa a Rejeitada, o pagamento a Reembolsado, e o cartão Faturação diz "Sem fatura". Na app Web: Rejeitada, "O pagamento foi reembolsado" e "Uma reserva rejeitada não tem fatura." Se o alojamento só tinha uma unidade, voltar a pedir as mesmas datas na app: a unidade está outra vez livre (RN81).</li><li>Confirmar a terceira reserva: a fatura é a n.º 2 (a numeração continua).</li><li>Duas sessões: criar mais uma reserva na app Web e abri-la na Gestão em dois separadores. Confirmar num; no outro, que ainda mostra Pendente, Rejeitar: "Só uma reserva pendente pode ser rejeitada. Esta está no estado Confirmada.", e a página passa a mostrar Confirmada, com o botão Expedir documentos. Nada mudou: a fatura e o pagamento são os da confirmação.</li><li>Entrar com uma conta de funcionário (Etapa 7b: registada na Gestão e, em Gerir Utilizadores, Tornar funcionário e Aprovar): o menu tem Gerir Reservas, e os botões funcionam da mesma forma.</li></ol>
+<h3 id="9d-fora">9.d O que fica de fora</h3>
+<ul><li><strong>O histórico das ações</strong> (quem confirmou, rejeitou ou expediu, e quando), como o <code>AcaoEncomenda</code> da ficha: precisava de uma tabela nova e de uma migration.</li><li><strong>O motivo da rejeição</strong>: a ficha guarda o motivo de um cancelamento no histórico; o MyHotels não tem onde o guardar.</li><li><strong>A fatura em PDF e o envio por email</strong>: o envio é simulado (RN95) e fica só no log.</li><li><strong>Paginação e ordenação por coluna</strong> na lista: a tabela mostra todas as reservas dos filtros. Com muitas reservas, passaria para a QuickGrid, como as listagens do catálogo.</li><li><strong>A data da expedição e a do reembolso</strong>: o modelo de dados só guarda a data do pagamento e a da emissão da fatura.</li><li><strong>Desfazer</strong>: nenhuma das três ações volta atrás, e por isso as três pedem confirmação.</li></ul>
+<h3 id="9e-erros">9.e Erros frequentes</h3>
+<div class="tw"><table><thead><tr><th>Sintoma</th><th>Causa provável</th></tr></thead><tbody><tr><td>Gerir Reservas abre a página de erro 404 do browser</td><td>O <code>href</code> do menu ainda é <code>gerereservas</code> (secção 8), ou falta o <code>@page "/reservas"</code>.</td></tr><tr><td>Os botões não fazem nada</td><td>A página não é interativa: tem de ficar fora de <code>/Account</code>, como o Gerir Utilizadores.</td></tr><tr><td>"No service for type 'GestaoHoteis.Interfaces.IReservasService' has been registered."</td><td>Falta a linha do <code>AddScoped</code> no <code>Program.cs</code> (secção 3).</td></tr><tr><td>Ao arrancar: "Cannot consume scoped service 'GestaoHoteis.Data.ApplicationDbContext' from singleton 'GestaoHoteis.Interfaces.IReservasService'."</td><td>O serviço foi registado com <code>AddSingleton</code>: tem de ser <code>AddScoped</code>.</td></tr><tr><td>As etiquetas não têm cor</td><td>Falta o <code>EtiquetaEstado.razor.css</code>, ou tem outro nome: o CSS isolado tem de se chamar como o componente.</td></tr><tr><td>Ao confirmar: "The required column 'Value' was not present in the results of a 'FromSql' operation."</td><td>Na consulta do número da fatura, falta o <code>AS [Value]</code> (secção 2.b).</td></tr><tr><td>"Só uma reserva pendente pode ser…" ou "A reserva mudou entretanto…"</td><td>A reserva foi tratada noutro separador ou por outra pessoa. Não é um erro: a página já mostra o estado atual.</td></tr><tr><td>A app Web continua a mostrar Pendente</td><td>A página foi aberta antes da mudança: voltar a abrir As minhas reservas.</td></tr><tr><td>"Uma política de Controlo de Aplicações bloqueou este ficheiro" (0x800711C7) ao arrancar qualquer uma das aplicações</td><td>Não é um erro do projeto: o Smart App Control do Windows 11 está ligado e bloqueia as DLL compiladas no próprio computador, porque não estão assinadas. Fica em Segurança do Windows, Controlo de aplicações e browser; em algumas versões do Windows, depois de desligado, só volta a ligar com uma reinstalação. A alternativa é testar noutro computador.</td></tr></tbody></table></div>
+<h3 id="9f-seguir">9.f O que vem a seguir</h3>
+<p>A entrega (enunciado, ponto 10): a base de dados povoada com dados que mostrem todas as funcionalidades (por exemplo, reservas nos quatro estados), o modelo entidade-relacionamento, o relatório (com as credenciais de acesso e as regras de negócio numa secção própria) e todo o código. Na Gestão, a entrada Gerir Roles do menu do administrador ainda não tem página.</p>
+</main>
+</div>
+<script>
+document.querySelectorAll('.hl').forEach(function (box) {
+  var wrap = document.createElement('div');
+  wrap.className = 'codebox';
+  box.parentNode.insertBefore(wrap, box);
+  wrap.appendChild(box);
+  var b = document.createElement('button');
+  b.className = 'copy'; b.type = 'button'; b.textContent = 'Copiar';
+  b.addEventListener('click', function () {
+    var txt = box.querySelector('pre').textContent.replace(/\n$/, '');
+    var done = function () { b.textContent = 'Copiado'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1500); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(done);
+    } else {
+      var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+  wrap.appendChild(b);
+});
+var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
+var heads = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+function mark() {
+  var i = heads.length - 1;
+  while (i > 0 && (!heads[i] || heads[i].getBoundingClientRect().top > 80)) i--;
+  links.forEach(function (a, k) { a.classList.toggle('active', k === i); });
+}
+document.addEventListener('scroll', mark, { passive: true }); mark();
+</script>
+</body>
+</html>

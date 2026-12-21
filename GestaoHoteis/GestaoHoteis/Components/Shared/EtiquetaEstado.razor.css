@@ -1,0 +1,36 @@
+/* As etiquetas do estado das reservas e dos pagamentos (Etapa 9). O mesmo desenho das do
+   Gerir Utilizadores (UtilizadorPages/Index.razor.css), com as cores da paleta do app.css. */
+.etiqueta {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.etiqueta-pendente {
+    color: var(--cor-aviso);
+    background-color: var(--cor-fundo-aviso);
+}
+
+.etiqueta-confirmada {
+    color: var(--cor-sucesso);
+    background-color: var(--cor-fundo-sucesso);
+}
+
+.etiqueta-expedida {
+    color: var(--cor-info);
+    background-color: var(--cor-fundo-info);
+}
+
+.etiqueta-rejeitada {
+    color: var(--cor-erro);
+    background-color: var(--cor-fundo-erro);
+}
+
+.etiqueta-neutra {
+    color: var(--cor-texto-secundario);
+    background-color: var(--cor-divisoria);
+}

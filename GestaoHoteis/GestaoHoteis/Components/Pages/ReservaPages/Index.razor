@@ -1,0 +1,197 @@
+@page "/reservas"
+@* Gerir Reservas (Etapa 9; na ficha 8, parte C, é a lista das encomendas da Gestão de Loja, C.7):
+   as reservas finalizadas nas apps MyHotels, para os funcionários as tratarem.
+   As regras de negócio que esta página cumpre:
+   - RN76: cada reserva está Pendente, Confirmada, Rejeitada ou Expedida;
+   - RN78: as pendentes, que esperam por um funcionário, aparecem primeiro;
+   - RN87: o pagamento de cada reserva e o seu estado (Pago ou Reembolsado).
+   Confirmar, rejeitar e expedir fazem-se no detalhe de cada reserva (Details.razor), como na ficha.
+   A lista segue a do Gerir Utilizadores (Etapa 7b): uma tabela simples, com filtros que voltam
+   a consultar a base de dados sempre que mudam. *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@* Quem pode abrir: Administrador ou Funcionario (RN78 e RN87). *@
+@attribute [Authorize(Roles = "Administrador,Funcionario")]
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+
+<PageTitle>Gerir Reservas</PageTitle>
+
+<h1>Gerir Reservas</h1>
+<p class="text-muted">
+    As reservas finalizadas nas apps MyHotels ficam <strong>Pendentes</strong> até serem confirmadas ou rejeitadas aqui.
+    @if (pendentes > 0)
+    {
+        <span class="ms-1"><EtiquetaEstado Estado="@EstadoReserva.Pendente" Texto="@TextoPendentes()" /></span>
+    }
+</p>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-4 col-lg-3">
+        <label for="estado" class="form-label">Estado</label>
+        @* @bind:after: depois de mudar o filtro, volta a carregar a lista. *@
+        <select id="estado" class="form-select" @bind="estado" @bind:after="CarregarAsync">
+            <option value="">Todos</option>
+            <option value="@EstadoReserva.Pendente">Pendentes</option>
+            <option value="@EstadoReserva.Confirmada">Confirmadas</option>
+            <option value="@EstadoReserva.Expedida">Expedidas</option>
+            <option value="@EstadoReserva.Rejeitada">Rejeitadas</option>
+        </select>
+    </div>
+    <div class="col-sm-4 col-lg-3">
+        <label for="hotel" class="form-label">Unidade hoteleira</label>
+        <select id="hotel" class="form-select" @bind="hotelId" @bind:after="CarregarAsync">
+            <option value="0">Todas</option>
+            @foreach (var h in hoteis)
+            {
+                <option value="@h.Id">@h.Nome</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-4 col-lg-4">
+        <label for="procurar" class="form-label">Procurar</label>
+        @* oninput: procura enquanto se escreve, sem ter de sair da caixa. *@
+        <input id="procurar" class="form-control" placeholder="Número, nome, email ou NIF"
+               @bind="procurar" @bind:event="oninput" @bind:after="CarregarAsync" />
+    </div>
+</div>
+
+@if (reservas is null)
+{
+    <p><em>A carregar...</em></p>
+}
+else if (reservas.Count == 0)
+{
+    <p>Não há reservas com estes filtros.</p>
+}
+else
+{
+    @* table-responsive (Bootstrap): numa janela estreita, a tabela ganha uma barra de deslocamento horizontal. *@
+    <div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Cliente</th>
+                <th>Unidade hoteleira</th>
+                <th>Entrada</th>
+                <th>Saída</th>
+                <th class="text-end">Total</th>
+                <th>Pagamento</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in reservas)
+            {
+                <tr>
+                    <td class="text-nowrap"><a href="@($"reservas/details?id={r.Id}")">@r.Numero</a></td>
+                    <td>@r.Cliente<br /><small class="text-muted">@r.Email</small></td>
+                    <td>@r.Hotel</td>
+                    <td class="text-nowrap">@Formatos.Data(r.Entrada)</td>
+                    <td class="text-nowrap">@Formatos.Data(r.Saida)</td>
+                    @* RN94: os valores já incluem IVA. *@
+                    <td class="text-end text-nowrap">@Formatos.Euros(r.Total)</td>
+                    @* RN87: o método e o estado do pagamento (Pago, ou Reembolsado se a reserva foi rejeitada). *@
+                    <td class="text-nowrap">@r.Metodo <EtiquetaEstado Estado="@r.EstadoPagamento" /></td>
+                    <td><EtiquetaEstado Estado="@r.Estado" /></td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" href="@($"reservas/details?id={r.Id}")">Detalhes</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+}
+
+@code {
+    // Uma linha da tabela: só o que a página mostra.
+    private record Linha(int Id, string Numero, string Cliente, string? Email, string Hotel,
+                         DateTime Entrada, DateTime Saida, decimal Total, string Estado,
+                         string Metodo, string EstadoPagamento);
+
+    // Uma unidade hoteleira na caixa do filtro.
+    private record OpcaoHotel(int Id, string Nome);
+
+    private List<Linha>? reservas;
+    private List<OpcaoHotel> hoteis = [];
+    private int pendentes;
+
+    // Os filtros. Por omissão, todas as reservas de todas as unidades (as pendentes aparecem primeiro).
+    private string estado = "";
+    private int hotelId;          // 0: todas as unidades
+    private string procurar = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using (var db = await DbFactory.CreateDbContextAsync())
+        {
+            // Todas as unidades, mesmo as inativas: podem ter reservas de quando estavam ativas.
+            hoteis = await db.Hoteis
+                .AsNoTracking()
+                .OrderBy(h => h.Nome)
+                .Select(h => new OpcaoHotel(h.Id, h.Nome ?? ""))
+                .ToListAsync();
+        }
+
+        await CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        // Um contexto curto, só para esta consulta (como no Gerir Utilizadores).
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        IQueryable<Reserva> consulta = db.Reservas.AsNoTracking();
+
+        if (hotelId != 0)
+            consulta = consulta.Where(r => r.HotelId == hotelId);
+
+        // Conta as pendentes antes dos filtros de estado e de texto: é o número do aviso no topo.
+        pendentes = await consulta.CountAsync(r => r.Estado == EstadoReserva.Pendente);
+
+        if (estado != "")
+            consulta = consulta.Where(r => r.Estado == estado);
+
+        if (!string.IsNullOrWhiteSpace(procurar))
+        {
+            var texto = procurar.Trim();
+            // O número R-2026-000042 não é uma coluna: procura-se pelo ano e pelo Id que ele leva.
+            if (Formatos.NumeroLido(texto) is { } numero)
+            {
+                consulta = consulta.Where(r => r.Id == numero.Id && r.DataCriacao.Year == numero.Ano);
+            }
+            else
+            {
+                consulta = consulta.Where(r =>
+                    (r.cliente.Nome + " " + r.cliente.Apelido).Contains(texto) ||
+                    r.cliente.Email!.Contains(texto) ||
+                    (r.cliente.NIF != null && r.cliente.NIF.ToString()!.Contains(texto)));
+            }
+        }
+
+        // Select: só as colunas da tabela. As entidades inteiras traziam o cliente com a fotografia
+        // e o hash da palavra-passe, e a unidade com a imagem.
+        var linhas = await consulta
+            .OrderBy(r => r.Estado == EstadoReserva.Pendente ? 0 : 1)   // as pendentes primeiro
+            .ThenByDescending(r => r.DataCriacao)                      // e, em cada grupo, as mais recentes
+            .Select(r => new
+            {
+                r.Id, r.DataCriacao, r.cliente.Nome, r.cliente.Apelido, r.cliente.Email,
+                Hotel = r.hotel.Nome, r.DataEntrada, r.DataSaida, r.Total, r.Estado,
+                Metodo = r.pagamento == null ? null : r.pagamento.Metodo,
+                EstadoPagamento = r.pagamento == null ? null : r.pagamento.Estado
+            })
+            .ToListAsync();
+
+        // O número e o nome acertam-se em memória (o SQL não sabe fazer o "R-2026-000042").
+        reservas = linhas.Select(r => new Linha(
+            r.Id, Formatos.Numero(r.Id, r.DataCriacao), Formatos.Nome(r.Nome, r.Apelido, r.Email), r.Email,
+            r.Hotel ?? "", r.DataEntrada, r.DataSaida, r.Total, r.Estado,
+            r.Metodo ?? "—", r.EstadoPagamento ?? "—")).ToList();
+    }
+
+    private string TextoPendentes() =>
+        pendentes == 1 ? "1 reserva a aguardar confirmação" : $"{pendentes} reservas a aguardar confirmação";
+}

@@ -76,6 +76,10 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IImagensService, ImagensService>();
 // Scoped: um objeto por âmbito; nas páginas interativas, um por separador do browser.
 builder.Services.AddScoped<IMensagensService, MensagensService>();
+// Etapa 9: o tratamento das reservas (confirmar, rejeitar e expedir).
+// Scoped, porque recebe o ApplicationDbContext, que também é Scoped. As páginas não o pedem
+// com @inject: pedem-no a um scope novo em cada ação (ver ReservaPages/Details.razor).
+builder.Services.AddScoped<IReservasService, ReservasService>();
 
 // =====================================================================
 // 2.ª PARTE: CONSTRUIR A APLICAÇÃO

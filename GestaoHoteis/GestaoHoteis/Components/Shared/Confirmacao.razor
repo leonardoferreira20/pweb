@@ -15,7 +15,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" @onclick="OnCancelar">Cancelar</button>
-                    <button type="button" class="btn btn-danger" @onclick="OnConfirmar">@TextoConfirmar</button>
+                    <button type="button" class="btn @ClasseConfirmar" @onclick="OnConfirmar">@TextoConfirmar</button>
                 </div>
             </div>
         </div>
@@ -27,6 +27,10 @@
     [Parameter] public string Titulo { get; set; } = "Confirmar";
     [Parameter] public string? Texto { get; set; }
     [Parameter] public string TextoConfirmar { get; set; } = "Confirmar";
+
+    // A cor do botão de confirmar (Etapa 9). Por omissão é vermelho (btn-danger), para as ações
+    // que apagam ou tiram o acesso; a Gerir Reservas pede btn-success para confirmar uma reserva.
+    [Parameter] public string ClasseConfirmar { get; set; } = "btn-danger";
 
     // EventCallback: o método da página que corre quando se carrega no botão.
     [Parameter] public EventCallback OnConfirmar { get; set; }

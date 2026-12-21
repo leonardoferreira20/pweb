@@ -1,0 +1,324 @@
+@page "/reservas/details"
+@* Uma reserva, para os funcionários (Etapa 9; na ficha 8, parte C, é o detalhe das encomendas, C.7).
+   Mostra tudo o que a reserva tem (cliente, estadia, pagamento, morada de faturação, fatura e linhas)
+   e os botões do que se pode fazer AGORA:
+   - Pendente: Confirmar, que emite a fatura (RN78, RN88), ou Rejeitar, que reembolsa o pagamento (RN78, RN80);
+   - Confirmada: Expedir, que envia a fatura ao cliente (RN79, RN95);
+   - Rejeitada e Expedida: nada (são os dois fins do percurso).
+   Cada botão pede confirmação, porque nenhuma destas ações se pode desfazer. *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@* Quem pode abrir: Administrador ou Funcionario (RN78). *@
+@attribute [Authorize(Roles = "Administrador,Funcionario")]
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject IServiceScopeFactory ScopeFactory
+
+<PageTitle>Reserva @numero</PageTitle>
+
+<p><a href="reservas">Voltar às reservas</a></p>
+
+@if (naoExiste)
+{
+    <h1>Reserva</h1>
+    <p>Esta reserva não existe.</p>
+}
+else if (reserva is null)
+{
+    <p><em>A carregar...</em></p>
+}
+else
+{
+    <h1>Reserva @numero <EtiquetaEstado Estado="@reserva.Estado" /></h1>
+    <p class="text-muted">@Explicacao(reserva.Estado)</p>
+
+    @* As mensagens da última ação. Ficam aqui (e não no componente Aviso) porque mudam a cada ação. *@
+    @if (sucesso is not null)
+    {
+        <div class="alert alert-success alert-dismissible" role="status">
+            @sucesso
+            <button type="button" class="btn-close" aria-label="Fechar" @onclick="() => sucesso = null"></button>
+        </div>
+    }
+    @if (erro is not null)
+    {
+        <div class="alert alert-danger alert-dismissible" role="alert">
+            @erro
+            <button type="button" class="btn-close" aria-label="Fechar" @onclick="() => erro = null"></button>
+        </div>
+    }
+
+    @* Os botões: só aparecem os que o estado permite. *@
+    @if (reserva.Estado == EstadoReserva.Pendente)
+    {
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <button class="btn btn-success" disabled="@aTrabalhar" @onclick="PedirConfirmar">Confirmar reserva</button>
+            <button class="btn btn-outline-danger" disabled="@aTrabalhar" @onclick="PedirRejeitar">Rejeitar reserva</button>
+        </div>
+    }
+    else if (reserva.Estado == EstadoReserva.Confirmada)
+    {
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <button class="btn btn-primary" disabled="@aTrabalhar" @onclick="PedirExpedir">Expedir documentos</button>
+        </div>
+    }
+
+    @* Quatro cartões do Bootstrap, como na ficha: lado a lado num ecrã largo (xxl), dois a dois nos
+       médios, um por baixo do outro no telemóvel. Em cada dado, a etiqueta (pequena) fica por cima do valor. *@
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xxl-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header small fw-bold text-uppercase text-muted">Cliente</div>
+                <div class="card-body">
+                    <p class="fw-bold mb-0">@Formatos.Nome(reserva.Nome, reserva.Apelido, reserva.Email)</p>
+                    <a class="text-break" href="mailto:@reserva.Email">@reserva.Email</a>
+                    <div class="small text-muted mt-3">Telemóvel</div>
+                    <div>@(reserva.Telemovel ?? "—")</div>
+                    @* O NIF que a conta tem agora; o da fatura (RN91) está no cartão Faturação. *@
+                    <div class="small text-muted mt-2">NIF atual</div>
+                    <div>@(reserva.NIF?.ToString() ?? "—")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xxl-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header small fw-bold text-uppercase text-muted">Estadia</div>
+                <div class="card-body">
+                    <p class="fw-bold mb-0">@reserva.Hotel</p>
+                    <div class="small text-muted mt-3">Entrada e saída</div>
+                    <div>@Formatos.Data(reserva.DataEntrada) a @Formatos.Data(reserva.DataSaida)</div>
+                    <div>@Formatos.Noites((reserva.DataSaida.Date - reserva.DataEntrada.Date).Days)</div>
+                    <div class="small text-muted mt-2">Reserva feita em</div>
+                    <div>@Formatos.Momento(reserva.DataCriacao)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xxl-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header small fw-bold text-uppercase text-muted">Pagamento</div>
+                <div class="card-body">
+                    @* RN85 a RN87: um pagamento, no valor do total, Pago ou Reembolsado. *@
+                    @if (reserva.Pagamento is { } p)
+                    {
+                        <p class="fw-bold mb-0">@p.Metodo</p>
+                        <div>@Formatos.Euros(reserva.Total)</div>
+                        <div class="small text-muted mt-3">Pago em</div>
+                        <div>@Formatos.Momento(p.DataPagamento)</div>
+                        <div class="small text-muted mt-2">Estado</div>
+                        <div><EtiquetaEstado Estado="@p.Estado" /></div>
+                        @if (p.Estado == EstadoPagamento.Reembolsado)
+                        {
+                            <div class="small text-muted mt-1">Reembolsado ao rejeitar a reserva (simulado).</div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Esta reserva não tem pagamento.</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xxl-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header small fw-bold text-uppercase text-muted">Faturação</div>
+                <div class="card-body">
+                    @* RN90: a fatura usa a morada de faturação da reserva (uma cópia, só desta reserva). *@
+                    <address class="mb-3">
+                        @reserva.Morada.Rua<br />
+                        @reserva.Morada.CodigoPostal @reserva.Morada.Localidade<br />
+                        @reserva.Morada.Distrito, @reserva.Morada.Pais
+                    </address>
+                    @if (reserva.Fatura is { } f)
+                    {
+                        <div class="small text-muted">Fatura</div>
+                        <div class="fw-bold">n.º @f.Numero</div>
+                        <div>emitida em @Formatos.Momento(f.DataEmissao)</div>
+                        @* RN91: o nome e o NIF de quando a fatura foi emitida. *@
+                        <div class="small text-muted mt-2">Em nome de</div>
+                        <div>@f.NomeCliente · NIF @f.NIFCliente</div>
+                        @if (reserva.Estado == EstadoReserva.Expedida)
+                        {
+                            <div class="small text-muted mt-2">Já enviada (reserva expedida).</div>
+                        }
+                    }
+                    else if (reserva.Estado == EstadoReserva.Rejeitada)
+                    {
+                        <p class="text-muted mb-0">Sem fatura: uma reserva rejeitada não tem fatura.</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">A fatura é emitida quando a reserva for confirmada.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* RN93: as linhas da reserva e o total, com os valores fixados no momento da reserva (RN75). *@
+    <h2 class="h5">Alojamentos reservados</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Alojamento</th>
+                    <th>Regime alimentar</th>
+                    <th class="text-end">Unidades</th>
+                    <th class="text-end">Hóspedes</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in reserva.Linhas)
+                {
+                    <tr>
+                        <td>@l.Alojamento</td>
+                        <td>@l.Regime</td>
+                        <td class="text-end">@l.Quantidade</td>
+                        <td class="text-end">@l.NumHospedes</td>
+                        <td class="text-end text-nowrap">@Formatos.Euros(l.Subtotal)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold">
+                    @* RN94: todos os valores incluem IVA. *@
+                    <td colspan="4" class="text-end">Total (IVA incluído)</td>
+                    <td class="text-end text-nowrap">@Formatos.Euros(reserva.Total)</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}
+
+@* O mesmo componente de confirmação das páginas Apagar e do Gerir Utilizadores.
+   ClasseConfirmar dá a cor do botão: verde para confirmar, vermelho para rejeitar. *@
+<Confirmacao Visivel="pedido is not null"
+             Titulo="@pedido?.Titulo"
+             Texto="@pedido?.Texto"
+             TextoConfirmar="@(pedido?.Botao ?? "Confirmar")"
+             ClasseConfirmar="@(pedido?.Classe ?? "btn-danger")"
+             OnConfirmar="ConfirmarPedidoAsync"
+             OnCancelar="() => pedido = null" />
+
+@code {
+    // O Id vem do endereço: reservas/details?id=12
+    [SupplyParameterFromQuery]
+    public int Id { get; set; }
+
+    // O que a página mostra, lido numa só consulta (Select), só com as colunas precisas.
+    // Com Include, as entidades vinham inteiras: o alojamento e a unidade com as imagens,
+    // e o cliente com a fotografia e o hash da palavra-passe, que esta página não usa.
+    private record Detalhe(int Id, DateTime DataCriacao, DateTime DataEntrada, DateTime DataSaida,
+                           string Estado, decimal Total, string Hotel,
+                           string? Nome, string? Apelido, string? Email, string? Telemovel, long? NIF,
+                           Morada Morada, Pagamento? Pagamento, Fatura? Fatura, List<LinhaDetalhe> Linhas);
+
+    private record LinhaDetalhe(string Alojamento, string Regime, int Quantidade, int NumHospedes, decimal Subtotal);
+
+    private Detalhe? reserva;
+    private string numero = "";
+    private bool naoExiste;
+
+    private string? sucesso;
+    private string? erro;
+
+    // Enquanto uma ação corre, os botões ficam desligados: não se carrega duas vezes.
+    private bool aTrabalhar;
+
+    // Uma ação à espera de confirmação: o texto da janela, o botão e o que fazer no "sim".
+    private record Pedido(string Titulo, string Texto, string Botao, string Classe, Func<Task> Acao);
+    private Pedido? pedido;
+
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    // Lê a reserva com tudo o que a página mostra. Depois de cada ação, volta a ler.
+    private async Task CarregarAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        reserva = await db.Reservas
+            .AsNoTracking()
+            .Where(r => r.Id == Id)
+            .Select(r => new Detalhe(
+                r.Id, r.DataCriacao, r.DataEntrada, r.DataSaida, r.Estado, r.Total, r.hotel.Nome ?? "",
+                r.cliente.Nome, r.cliente.Apelido, r.cliente.Email, r.cliente.Telemovel, r.cliente.NIF,
+                r.moradaFaturacao, r.pagamento, r.fatura,
+                r.linhas
+                    .OrderBy(l => l.Id)
+                    .Select(l => new LinhaDetalhe(l.alojamento.Nome ?? "", l.regimeAlimentar.Nome ?? "",
+                                                  l.Quantidade, l.NumHospedes, l.Subtotal))
+                    .ToList()))
+            .FirstOrDefaultAsync();
+
+        naoExiste = reserva is null;
+        if (reserva is not null)
+            numero = Formatos.Numero(reserva.Id, reserva.DataCriacao);
+    }
+
+    // ---------- Os três botões: cada um abre a confirmação ----------
+
+    private void PedirConfirmar() => pedido = new Pedido(
+        "Confirmar a reserva",
+        $"A reserva {numero} passa a Confirmada e é emitida a fatura, em nome de " +
+        $"{Formatos.Nome(reserva!.Nome, reserva.Apelido, reserva.Email)} (NIF {reserva.NIF?.ToString() ?? "em falta"}). " +
+        "Uma fatura emitida não pode ser anulada.",
+        "Confirmar reserva", "btn-success",
+        () => TratarAsync(s => s.ConfirmarAsync(Id),
+            r => $"A reserva {numero} foi confirmada e a fatura n.º {r.Fatura?.Numero} foi emitida."));
+
+    private void PedirRejeitar() => pedido = new Pedido(
+        "Rejeitar a reserva",
+        $"A reserva {numero} passa a Rejeitada: o pagamento de {Formatos.Euros(reserva!.Total)} é reembolsado " +
+        "e as unidades ficam livres para outras reservas. Esta decisão não pode ser desfeita.",
+        "Rejeitar reserva", "btn-danger",
+        () => TratarAsync(s => s.RejeitarAsync(Id),
+            _ => $"A reserva {numero} foi rejeitada e o pagamento foi reembolsado."));
+
+    private void PedirExpedir() => pedido = new Pedido(
+        "Expedir os documentos",
+        $"A fatura n.º {reserva!.Fatura?.Numero} é enviada para {reserva.Email} e a reserva {numero} " +
+        "passa a Expedida. O envio é simulado.",
+        "Expedir", "btn-primary",
+        () => TratarAsync(s => s.ExpedirAsync(Id),
+            r => $"Os documentos da reserva {numero} foram expedidos: a fatura n.º {r.Fatura?.Numero} foi enviada para {r.Email}."));
+
+    // O "sim" da janela de confirmação: fecha-a e faz a ação guardada no pedido.
+    private async Task ConfirmarPedidoAsync()
+    {
+        var acao = pedido!.Acao;
+        pedido = null;
+        await acao();
+    }
+
+    // O caminho comum às três ações: chama o serviço, volta a ler a reserva e mostra o resultado.
+    private async Task TratarAsync(Func<IReservasService, Task<string?>> acao, Func<Detalhe, string> mensagemSucesso)
+    {
+        sucesso = null;
+        erro = null;
+        aTrabalhar = true;
+
+        // Um scope novo para cada ação, como no Gerir Utilizadores (Etapa 7b). O serviço, e o
+        // ApplicationDbContext que ele recebe, são novos: leem a reserva como está agora, e são
+        // libertados no fim do bloco. Com @inject, viveriam tanto como a página aberta.
+        await using (var scope = ScopeFactory.CreateAsyncScope())
+        {
+            var servico = scope.ServiceProvider.GetRequiredService<IReservasService>();
+            erro = await acao(servico);
+        }
+
+        aTrabalhar = false;
+
+        // Volta a ler, também quando há erro: se a reserva mudou noutra sessão, mostra o estado novo.
+        await CarregarAsync();
+        if (erro is null && reserva is not null)
+            sucesso = mensagemSucesso(reserva);
+    }
+
+    // A frase por baixo do título: o que o estado quer dizer para quem trata a reserva.
+    private static string Explicacao(string estado) => estado switch
+    {
+        EstadoReserva.Pendente => "Paga e à espera de confirmação. Confirme para emitir a fatura, ou rejeite para reembolsar o pagamento.",
+        EstadoReserva.Confirmada => "Confirmada, com a fatura emitida. Falta expedir os documentos.",
+        EstadoReserva.Expedida => "Confirmada e com os documentos expedidos. Não há mais nada a fazer nesta reserva.",
+        EstadoReserva.Rejeitada => "Rejeitada: o pagamento foi reembolsado e as unidades ficaram livres. Não há mais nada a fazer nesta reserva.",
+        _ => ""
+    };
+}

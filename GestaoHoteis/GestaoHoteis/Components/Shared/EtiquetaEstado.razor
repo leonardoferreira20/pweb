@@ -1,0 +1,25 @@
+@* A etiqueta colorida do estado de uma reserva (RN76) ou de um pagamento (RN86), nas páginas
+   Gerir Reservas (Etapa 9; na ficha 8, parte C, é o EstadoEncomendaBadge).
+   As cores estão no EtiquetaEstado.razor.css, com a paleta do app.css: o Bootstrap desta aplicação
+   é o 5.1, que ainda não tem as classes text-bg-*.
+   Uso: <EtiquetaEstado Estado="@reserva.Estado" />
+   Com Texto, mostra outra frase com a cor do estado: <EtiquetaEstado Estado="Pendente" Texto="3 a aguardar" /> *@
+<span class="etiqueta @Classe">@(Texto ?? Estado)</span>
+
+@code {
+    [Parameter, EditorRequired] public string Estado { get; set; } = "";
+
+    // Opcional: o texto a mostrar em vez do nome do estado.
+    [Parameter] public string? Texto { get; set; }
+
+    // Amarelo: à espera da Gestão. Verde: confirmada, ou paga. Azul: expedida.
+    // Vermelho: rejeitada. Cinzento: reembolsado (e qualquer outro valor).
+    private string Classe => Estado switch
+    {
+        EstadoReserva.Pendente => "etiqueta-pendente",
+        EstadoReserva.Confirmada or EstadoPagamento.Pago => "etiqueta-confirmada",
+        EstadoReserva.Expedida => "etiqueta-expedida",
+        EstadoReserva.Rejeitada => "etiqueta-rejeitada",
+        _ => "etiqueta-neutra"
+    };
+}
