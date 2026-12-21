@@ -1,9 +1,13 @@
 @page "/utilizadores"
-@* Gerir Utilizadores: aprovar, desativar e reativar contas, e dar o perfil Funcionário.
+@* Gerir Utilizadores: aprovar, desativar e reativar contas, e dar ou retirar os perfis
+   Cliente e Funcionário. É aqui que se gerem os perfis (roles): não há página Gerir Roles.
    As regras de negócio que esta página cumpre:
    - RN56: cada utilizador está Pendente, Ativo ou Inativo;
-   - RN61: administradores e funcionários alteram o estado dos clientes;
+   - RN61: administradores e funcionários alteram o estado dos clientes e dão ou retiram o
+     perfil Cliente; um cliente ativo também pode voltar a Pendente ("de Pendente para
+     Activo e vice-versa", no ponto 8.B do enunciado);
    - RN60: só o administrador altera o estado dos funcionários e lhes dá ou retira o perfil;
+   - RN64: o perfil Cliente só se dá a uma conta com NIF;
    - RN62: ninguém desativa a sua própria conta.
    A página é interativa: por isso fica em /utilizadores e NÃO em /Account/... (as páginas
    de /Account são estáticas, o App.razor desliga-lhes a interatividade, e os botões não
@@ -22,7 +26,7 @@
 
 <h1>Gerir Utilizadores</h1>
 <p class="text-muted">
-    Quem se regista no MyHotels fica <strong>Pendente</strong> e só entra depois de aprovado.
+    Cada conta registada no MyHotels fica <strong>Pendente</strong> e só pode entrar depois de ser aprovada.
     @if (pendentes > 0)
     {
         <span class="estado estado-pendente ms-1">@pendentes a aguardar aprovação</span>
@@ -44,12 +48,14 @@
         @* @bind:after: depois de mudar o filtro, volta a carregar a lista. *@
         <select id="perfil" class="form-select" @bind="perfil" @bind:after="MudarFiltroAsync">
             <option value="@PerfilCliente">Clientes</option>
-            @* Os funcionários e as contas sem perfil só interessam ao administrador (RN60). *@
+            @* Os funcionários só interessam ao administrador (RN60). *@
             @if (souAdministrador)
             {
                 <option value="@PerfilFuncionario">Funcionários</option>
-                <option value="@SemPerfil">Sem perfil (registados na Gestão)</option>
             }
+            @* As contas sem nenhum perfil: as registadas na Gestão e aquelas a quem se retirou o perfil.
+               Os funcionários também as veem (só as que têm NIF), para lhes darem o perfil Cliente (RN61). *@
+            <option value="@SemPerfil">Sem perfil</option>
         </select>
     </div>
     <div class="col-sm-4 col-lg-3">
@@ -68,6 +74,22 @@
                @bind="procurar" @bind:event="oninput" @bind:after="MudarFiltroAsync" />
     </div>
 </div>
+
+@* Em Sem perfil, uma frase diz quem está na lista: não é igual para o administrador e para
+   os funcionários (ver CarregarAsync). *@
+@if (perfil == SemPerfil)
+{
+    <p class="text-muted small">
+        @if (souAdministrador)
+        {
+            <text>As contas registadas na Gestão de Hotéis e aquelas a quem se retirou o perfil. O perfil Cliente só se dá a contas com NIF.</text>
+        }
+        else
+        {
+            <text>As contas sem perfil que têm NIF: pode dar-lhes o perfil Cliente.</text>
+        }
+    </p>
+}
 
 @if (utilizadores is null)
 {
@@ -109,25 +131,44 @@ else
                         }
                         else
                         {
+                            @* Dar um perfil a uma conta que não tem nenhum: o Funcionário só o administrador
+                               dá (RN60); o Cliente também os funcionários (RN61), e só a contas com NIF (RN64).
+                               As contas registadas na Gestão não têm NIF; as que já foram de clientes têm. *@
                             @if (perfil == SemPerfil)
                             {
-                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => DarPerfilFuncionarioAsync(u)">Tornar funcionário</button>
+                                @if (souAdministrador)
+                                {
+                                    <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => DarPerfilAsync(u, PerfilFuncionario)">Tornar funcionário</button>
+                                }
+                                @if (u.NIF is not null)
+                                {
+                                    <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => DarPerfilAsync(u, PerfilCliente)">Tornar cliente</button>
+                                }
                             }
-                            @if (u.Estado == EstadoUtilizador.Pendente && perfil != SemPerfil)
+                            @* O estado. Um funcionário só altera o estado dos clientes (RN60 e RN61). *@
+                            @if (perfil != SemPerfil || souAdministrador)
                             {
-                                <button class="btn btn-sm btn-success" @onclick="() => MudarEstadoAsync(u, EstadoUtilizador.Ativo)">Aprovar</button>
+                                @if (u.Estado == EstadoUtilizador.Pendente && perfil != SemPerfil)
+                                {
+                                    <button class="btn btn-sm btn-success" @onclick="() => MudarEstadoAsync(u, EstadoUtilizador.Ativo)">Aprovar</button>
+                                }
+                                else if (u.Estado == EstadoUtilizador.Ativo)
+                                {
+                                    @* "De Pendente para Activo e vice-versa" (enunciado, 8.B): só nos clientes. *@
+                                    @if (perfil == PerfilCliente)
+                                    {
+                                        <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => PedirVoltarPendente(u)">Voltar a Pendente</button>
+                                    }
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => PedirDesativar(u)">Desativar</button>
+                                }
+                                else if (u.Estado == EstadoUtilizador.Inativo)
+                                {
+                                    <button class="btn btn-sm btn-outline-success" @onclick="() => MudarEstadoAsync(u, EstadoUtilizador.Ativo)">Reativar</button>
+                                }
                             }
-                            else if (u.Estado == EstadoUtilizador.Ativo)
+                            @if (perfil == PerfilFuncionario || perfil == PerfilCliente)
                             {
-                                <button class="btn btn-sm btn-outline-danger" @onclick="() => PedirDesativar(u)">Desativar</button>
-                            }
-                            else if (u.Estado == EstadoUtilizador.Inativo)
-                            {
-                                <button class="btn btn-sm btn-outline-success" @onclick="() => MudarEstadoAsync(u, EstadoUtilizador.Ativo)">Reativar</button>
-                            }
-                            @if (perfil == PerfilFuncionario)
-                            {
-                                <button class="btn btn-sm btn-outline-secondary ms-1" @onclick="() => PedirRetirarPerfil(u)">Retirar perfil</button>
+                                <button class="btn btn-sm btn-outline-secondary ms-1" @onclick="() => PedirRetirarPerfil(u, perfil)">Retirar perfil</button>
                             }
                         }
                     </td>
@@ -138,8 +179,8 @@ else
     </div>
 }
 
-@* O mesmo componente de confirmação das páginas Apagar. Serve as duas ações que
-   tiram o acesso a alguém: desativar e retirar o perfil Funcionário. *@
+@* O mesmo componente de confirmação das páginas Apagar. Serve as ações que tiram o
+   acesso a alguém: desativar, voltar a Pendente e retirar um perfil. *@
 <Confirmacao Visivel="pedido is not null"
              Titulo="@pedido?.Titulo"
              Texto="@pedido?.Texto"
@@ -197,8 +238,8 @@ else
         // Um contexto curto, só para esta consulta (como nas outras listagens com filtros).
         await using var db = await DbFactory.CreateDbContextAsync();
 
-        // Um funcionário só vê clientes, mesmo que mude o filtro à mão (RN60).
-        if (!souAdministrador)
+        // Um funcionário só vê clientes e contas sem perfil, mesmo que mude o filtro à mão (RN60).
+        if (!souAdministrador && perfil != SemPerfil)
             perfil = PerfilCliente;
 
         // As tabelas do Identity também estão no contexto: Users, Roles e UserRoles
@@ -207,6 +248,11 @@ else
         if (perfil == SemPerfil)
         {
             consulta = db.Users.Where(u => !db.UserRoles.Any(ur => ur.UserId == u.Id));
+
+            // Um funcionário só vê as que podem passar a clientes, as que têm NIF (RN61 e RN64).
+            // As outras são de quem se registou na Gestão, e essas só o administrador gere (RN60).
+            if (!souAdministrador)
+                consulta = consulta.Where(u => u.NIF != null);
         }
         else
         {
@@ -238,7 +284,8 @@ else
             .ToListAsync();
     }
 
-    // Aprovar e reativar (Ativo) não pedem confirmação; desativar (Inativo) pede.
+    // Aprovar e reativar (Ativo) não pedem confirmação; desativar (Inativo) e voltar
+    // a Pendente pedem, porque tiram o acesso à conta.
     private Task MudarEstadoAsync(ApplicationUser alvo, string novoEstado) =>
         AlterarAsync(alvo, async (um, u) =>
         {
@@ -247,9 +294,9 @@ else
             if (!resultado.Succeeded)
                 return resultado;
 
-            // Ao desativar, muda o "carimbo de segurança" da conta: uma sessão que a pessoa
-            // tenha aberta na Gestão deixa de valer na próxima verificação. Nas apps do
-            // cliente, a API recusa renovar o token de quem não está Ativo (RN57).
+            // Ao desativar ou voltar a Pendente, muda o "carimbo de segurança" da conta: uma
+            // sessão que a pessoa tenha aberta na Gestão deixa de valer na próxima verificação.
+            // Nas apps do cliente, a API recusa renovar o token de quem não está Ativo (RN57).
             if (novoEstado != EstadoUtilizador.Ativo)
                 await um.UpdateSecurityStampAsync(u);
 
@@ -259,6 +306,7 @@ else
         {
             EstadoUtilizador.Ativo when alvo.Estado == EstadoUtilizador.Pendente => $"A conta de {NomeDe(alvo)} foi aprovada e já pode entrar.",
             EstadoUtilizador.Ativo => $"A conta de {NomeDe(alvo)} foi reativada.",
+            EstadoUtilizador.Pendente => $"A conta de {NomeDe(alvo)} voltou a Pendente e só pode entrar depois de ser aprovada outra vez.",
             _ => $"A conta de {NomeDe(alvo)} foi desativada e já não pode entrar."
         });
 
@@ -269,25 +317,60 @@ else
             "Desativar",
             () => MudarEstadoAsync(alvo, EstadoUtilizador.Inativo));
 
-    // RN60: dar o perfil Funcionário a quem se registou na Gestão. A conta continua no
-    // estado em que estava: se estiver Pendente, aparece depois em Funcionários para aprovar.
-    private Task DarPerfilFuncionarioAsync(ApplicationUser alvo) =>
-        AlterarAsync(alvo, (um, u) => um.AddToRoleAsync(u, PerfilFuncionario),
-            $"{NomeDe(alvo)} tem agora o perfil Funcionário. Para poder entrar, aprove a conta em Perfil: Funcionários.");
-
-    private void PedirRetirarPerfil(ApplicationUser alvo) =>
+    // "De Pendente para Activo e vice-versa" (enunciado, 8.B): um cliente já aprovado volta a
+    // Pendente, por exemplo para os dados da conta serem validados outra vez. Fica na lista dos
+    // pendentes e pode entrar outra vez depois de a conta ser aprovada (o botão Aprovar de sempre).
+    private void PedirVoltarPendente(ApplicationUser alvo) =>
         pedido = new Pedido(
-            "Retirar o perfil Funcionário",
-            $"{NomeDe(alvo)} deixa de ter acesso à Gestão de Hotéis. A conta passa para \"Sem perfil\".",
+            "Voltar a Pendente",
+            $"{NomeDe(alvo)} deixa de poder entrar até a conta ser aprovada outra vez. As reservas e os dados da conta ficam guardados.",
+            "Voltar a Pendente",
+            () => MudarEstadoAsync(alvo, EstadoUtilizador.Pendente));
+
+    // Dar um perfil a uma conta sem nenhum: o Funcionário a quem se registou na Gestão (RN60),
+    // o Cliente a uma conta com NIF (RN61 e RN64). A conta continua no estado em que estava:
+    // se estiver Pendente, aparece depois na lista desse perfil, para aprovar.
+    private Task DarPerfilAsync(ApplicationUser alvo, string novoPerfil)
+    {
+        var (nomePerfil, lista) = novoPerfil == PerfilFuncionario
+            ? ("Funcionário", "Funcionários")
+            : ("Cliente", "Clientes");
+
+        // O que falta para a conta poder entrar depende do estado em que está.
+        var depois = alvo.Estado switch
+        {
+            EstadoUtilizador.Ativo => "A conta está ativa e já pode entrar.",
+            EstadoUtilizador.Pendente => $"Para poder entrar, aprove a conta em Perfil: {lista}.",
+            _ => $"Para poder entrar, reative a conta em Perfil: {lista}."
+        };
+
+        return AlterarAsync(alvo, (um, u) => um.AddToRoleAsync(u, novoPerfil),
+            $"{NomeDe(alvo)} tem agora o perfil {nomePerfil}. {depois}",
+            perfilADar: novoPerfil);
+    }
+
+    // Retirar o perfil: a conta passa para "Sem perfil" e deixa de poder entrar, na Gestão
+    // (sem o perfil Funcionário) ou nas apps do cliente (sem o perfil Cliente, RN59).
+    // O Funcionário só o administrador retira (RN60); o Cliente também os funcionários (RN61).
+    private void PedirRetirarPerfil(ApplicationUser alvo, string perfilARetirar)
+    {
+        var (nomePerfil, efeito) = perfilARetirar == PerfilFuncionario
+            ? ("Funcionário", "deixa de ter acesso à Gestão de Hotéis.")
+            : ("Cliente", "deixa de poder entrar no MyHotels. As reservas e os dados da conta ficam guardados.");
+
+        pedido = new Pedido(
+            $"Retirar o perfil {nomePerfil}",
+            $"{NomeDe(alvo)} {efeito} A conta passa para \"Sem perfil\".",
             "Retirar perfil",
             () => AlterarAsync(alvo, async (um, u) =>
             {
-                var resultado = await um.RemoveFromRoleAsync(u, PerfilFuncionario);
+                var resultado = await um.RemoveFromRoleAsync(u, perfilARetirar);
                 if (resultado.Succeeded)
                     await um.UpdateSecurityStampAsync(u);
                 return resultado;
             },
-            $"{NomeDe(alvo)} já não tem o perfil Funcionário."));
+            $"{NomeDe(alvo)} já não tem o perfil {nomePerfil}."));
+    }
 
     private async Task ConfirmarAsync()
     {
@@ -297,9 +380,10 @@ else
     }
 
     // O caminho comum a todas as ações: verifica as regras, faz a alteração e recarrega a lista.
+    // perfilADar: o perfil que a ação dá (Tornar funcionário, Tornar cliente); nas outras, null.
     private async Task AlterarAsync(ApplicationUser alvo,
         Func<UserManager<ApplicationUser>, ApplicationUser, Task<IdentityResult>> alteracao,
-        string mensagemSucesso)
+        string mensagemSucesso, string? perfilADar = null)
     {
         sucesso = null;
         erro = null;
@@ -316,7 +400,7 @@ else
         {
             erro = "Esta conta já não existe.";
         }
-        else if (await PodeAlterar(um, u) is string recusa)
+        else if (await PodeAlterar(um, u, perfilADar) is string recusa)
         {
             erro = recusa;
         }
@@ -335,7 +419,7 @@ else
     // As regras de quem pode alterar quem. Devolve null se pode, ou a frase da recusa.
     // Os botões já só aparecem a quem pode, mas a página volta a verificar aqui:
     // a regra vale mesmo que alguém chame a ação por outro caminho.
-    private async Task<string?> PodeAlterar(UserManager<ApplicationUser> um, ApplicationUser u)
+    private async Task<string?> PodeAlterar(UserManager<ApplicationUser> um, ApplicationUser u, string? perfilADar)
     {
         if (u.Id == meuId)
             return "Não pode alterar a sua própria conta.";                                    // RN62
@@ -344,9 +428,25 @@ else
         if (roles.Contains(PerfilAdministrador))
             return "As contas de administrador não se alteram nesta página.";
 
+        // Dar um perfil: só a uma conta que não tenha nenhum, para cada conta ter um só perfil.
+        // (Noutro separador, alguém pode já lhe ter dado um: a lista desta página ficou para trás.)
+        if (perfilADar is not null)
+        {
+            if (roles.Count > 0)
+                return "Esta conta já tem um perfil. A lista já está atualizada.";
+            if (perfilADar == PerfilFuncionario && !souAdministrador)
+                return "Só um administrador pode dar o perfil Funcionário.";                   // RN60
+            if (perfilADar == PerfilCliente && u.NIF is null)
+                return "Esta conta não tem NIF: não é possível dar-lhe o perfil Cliente.";     // RN64
+            return null;
+        }
+
+        // As outras ações: um funcionário só altera contas de clientes (RN61).
         var soCliente = roles.Count == 1 && roles[0] == PerfilCliente;
         if (!soCliente && !souAdministrador)
-            return "Só um administrador pode alterar contas de funcionários.";                 // RN60
+            return roles.Count == 0
+                ? "Numa conta sem perfil, só pode dar o perfil Cliente."
+                : "Só um administrador pode alterar contas de funcionários.";                 // RN60
 
         return null;
     }

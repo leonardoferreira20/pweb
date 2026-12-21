@@ -87,23 +87,17 @@
 
 <div class="bottom-row">
     <nav class="flex-column">
-        @* Gerir Utilizadores: o administrador e os funcionários aprovam e desativam
-           clientes (RN61); o resto (funcionários e contas sem perfil) só o administrador
-           vê, dentro da própria página (RN60). *@
+        @* Gerir Utilizadores: o administrador e os funcionários aprovam e desativam clientes
+           e dão ou retiram o perfil Cliente (RN61); os funcionários só o administrador gere,
+           dentro da própria página (RN60).
+           É também lá que se gerem os perfis (roles). A entrada Gerir Roles, que vinha do menu
+           da ficha 5 e nunca teve página, saiu daqui. Na Gestão de Loja da ficha 8, o menu do
+           professor também já não a tem: as contas gerem-se numa só página (Funcionarios.razor). *@
         <AuthorizeView Roles="Administrador,Funcionario">
             <div class="nav-section">Administração</div>
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="utilizadores">
                     <span class="bi bi-gerir-utilizadores-nav-menu" aria-hidden="true"></span> Gerir Utilizadores
-                </NavLink>
-            </div>
-        </AuthorizeView>
-        @* AuthorizeView COM Roles: só o Administrador gere os roles.
-           Esta página ainda não existe. *@
-        <AuthorizeView Roles="Administrador">
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="Account/GereRoles">
-                    <span class="bi bi-gerir-roles-nav-menu" aria-hidden="true"></span> Gerir Roles
                 </NavLink>
             </div>
         </AuthorizeView>

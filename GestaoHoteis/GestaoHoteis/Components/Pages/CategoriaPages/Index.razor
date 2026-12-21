@@ -26,13 +26,34 @@
     </a>
 </p>
 
-@* Items: a consulta que a QuickGrid executa. Por ordem alfabética do nome. *@
-<QuickGrid Class="table" Items="context.Categorias.OrderBy(categoria => categoria.Nome)">
+@* Filtros: o mesmo que nos Alojamentos, adaptado às categorias (enunciado, 8.B). A pesquisa
+   pelo nome ou pela descrição (escreve-se e carrega-se em Enter) e uma caixa de escolha para
+   o estado. @bind:after corre AplicaFiltros sempre que um filtro muda. *@
+<div class="row g-2 mb-2">
+    <div class="col-md-4">
+        <input type="search" class="form-control" placeholder="Pesquisar pelo nome ou descrição..."
+               @bind="pesquisa" @bind:after="AplicaFiltros" />
+    </div>
+    <div class="col-md-3">
+        @* "" quer dizer "todas": as ativas e as inativas. *@
+        <select class="form-select" @bind="estado" @bind:after="AplicaFiltros">
+            <option value="">Todos os estados</option>
+            <option value="ativas">Ativas</option>
+            <option value="inativas">Inativas</option>
+        </select>
+    </div>
+</div>
+
+@* Items: a consulta. Pagination: a QuickGrid só pede à base de dados a página que mostra.
+   Sortable: clicar no título da coluna ordena por ela; clicar outra vez inverte a ordem. *@
+<QuickGrid Class="table" Items="categorias" Pagination="paginacao">
     @* Ícone (extra do grupo): o componente partilhado Icone; sem ícone, mostra o genérico. *@
     <TemplateColumn Context="categoria"><Icone Grupo="@Icones.Categorias" Nome="@categoria.Icone" Imagem="@categoria.IconeImagem" /></TemplateColumn>
-    <PropertyColumn Property="categoria => categoria.Nome" Title="Nome" />
-    <PropertyColumn Property="categoria => categoria.Descricao" Title="Descrição" />
-    <TemplateColumn Title="Ativa" Context="categoria">@(categoria.Ativo ? "Sim" : "Não")</TemplateColumn>
+    <PropertyColumn Property="categoria => categoria.Nome" Title="Nome" Sortable="true" />
+    <PropertyColumn Property="categoria => categoria.Descricao" Title="Descrição" Sortable="true" />
+    @* Uma TemplateColumn não sabe por onde ordenar: SortBy diz-lho (porAtiva, no @code),
+       como a coluna Estado das encomendas na ficha 8 (parte C). *@
+    <TemplateColumn Title="Ativa" Context="categoria" SortBy="porAtiva">@(categoria.Ativo ? "Sim" : "Não")</TemplateColumn>
 
     <TemplateColumn Context="categoria">
         <a href="@($"categorias/edit?id={categoria.Id}")" title="Editar">
@@ -47,14 +68,81 @@
     </TemplateColumn>
 </QuickGrid>
 
+<div class="d-flex align-items-center gap-2 mb-2">
+    Categorias por página:
+    <select @bind="paginacao.ItemsPerPage" @bind:after="VoltaAoInicio">
+        <option>5</option>
+        <option>10</option>
+        <option>15</option>
+    </select>
+</div>
+<Paginator State="paginacao" />
+
 @code {
     // Um contexto para toda a vida da página: a QuickGrid usa-o sempre que consulta.
     private ApplicationDbContext context = default!;
 
+    // A consulta que a QuickGrid executa. Muda quando se pesquisa ou se filtra.
+    private IQueryable<Categoria> categorias = default!;
+
+    // O texto da caixa de pesquisa.
+    private string pesquisa = "";
+
+    // O filtro do estado: "" (todas), "ativas" ou "inativas".
+    private string estado = "";
+
+    // A ordenação da coluna Ativa: primeiro as inativas (Não), depois as ativas (Sim);
+    // dentro de cada grupo, pelo nome.
+    private readonly GridSort<Categoria> porAtiva =
+        GridSort<Categoria>.ByAscending(c => c.Ativo).ThenAscending(c => c.Nome);
+
+    // O estado da paginação: quantas por página e em que página estamos.
+    private PaginationState paginacao = new() { ItemsPerPage = 5 };
+
     protected override void OnInitialized()
     {
         context = DbFactory.CreateDbContext();
+        MontaConsulta();
     }
+
+    // Monta a consulta. Ainda não vai à base de dados: quem a executa é a QuickGrid.
+    private void MontaConsulta()
+    {
+        IQueryable<Categoria> consulta = context.Categorias;
+
+        if (!string.IsNullOrWhiteSpace(pesquisa))
+        {
+            // Contains passa a LIKE '%texto%' no SQL.
+            consulta = consulta.Where(c => c.Nome!.Contains(pesquisa)
+                                        || c.Descricao!.Contains(pesquisa));
+        }
+
+        // O filtro do estado junta mais uma condição ao WHERE (AND).
+        if (estado == "ativas")
+        {
+            consulta = consulta.Where(c => c.Ativo);
+        }
+        else if (estado == "inativas")
+        {
+            consulta = consulta.Where(c => !c.Ativo);
+        }
+
+        categorias = consulta.OrderBy(c => c.Nome);
+    }
+
+    // A ordem conta. VoltaAoInicio faz a QuickGrid consultar a base de dados e, enquanto
+    // espera pela resposta, o Blazor redesenha a página. Se a consulta já tivesse mudado,
+    // a QuickGrid lançava uma segunda consulta no mesmo contexto, ao mesmo tempo, e o EF Core
+    // recusa ("A second operation was started on this context instance"). Assim, primeiro
+    // volta-se à página 1 e só depois se muda a consulta: as duas leituras ficam seguidas.
+    private async Task AplicaFiltros()
+    {
+        await VoltaAoInicio();
+        MontaConsulta();
+    }
+
+    // Volta à primeira página (a página atual pode deixar de existir).
+    private Task VoltaAoInicio() => paginacao.SetCurrentPageIndexAsync(0);
 
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }
