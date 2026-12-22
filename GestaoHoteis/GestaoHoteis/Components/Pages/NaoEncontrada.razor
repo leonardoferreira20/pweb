@@ -1,0 +1,13 @@
+@page "/notfound"
+@* "Página não encontrada": um endereço que nenhuma página tem, ou um registo que já não existe.
+   Aparece de três maneiras:
+   - as páginas de editar, detalhe e apagar vêm para aqui (NavigateTo("notfound")) quando o Id não existe;
+   - ao navegar DENTRO da aplicação: pelo <NotFound> do Routes.razor;
+   - ao ESCREVER o endereço no browser: o servidor responde 404 e o Program.cs
+     (UseStatusCodePagesWithReExecute) mostra esta página em vez de uma página em branco. *@
+
+<PageTitle>Página não encontrada</PageTitle>
+
+<h1>Página não encontrada</h1>
+<p>O endereço não existe, ou o registo que procura já foi apagado.</p>
+<a href="/" class="btn btn-primary">Voltar ao início</a>

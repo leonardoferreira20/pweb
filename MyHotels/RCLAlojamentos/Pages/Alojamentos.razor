@@ -103,11 +103,19 @@ else
 
 @code {
     // Os filtros vêm do endereço (?hotel=1&categoria=3...). [SupplyParameterFromQuery]: o Blazor lê-os sozinho.
-    [SupplyParameterFromQuery(Name = "hotel")] public int? Hotel { get; set; }
-    [SupplyParameterFromQuery(Name = "categoria")] public int? Categoria { get; set; }
-    [SupplyParameterFromQuery(Name = "estrelas")] public int? Estrelas { get; set; }
+    // Os números chegam como texto: com int?, um endereço escrito à mão (?estrelas=abc) dava um erro
+    // e a página ficava em branco. Assim, um valor que não é um número conta como "Todas".
+    [SupplyParameterFromQuery(Name = "hotel")] public string? TextoHotel { get; set; }
+    [SupplyParameterFromQuery(Name = "categoria")] public string? TextoCategoria { get; set; }
+    [SupplyParameterFromQuery(Name = "estrelas")] public string? TextoEstrelas { get; set; }
     [SupplyParameterFromQuery(Name = "localidade")] public string? Localidade { get; set; }
     [SupplyParameterFromQuery(Name = "pesquisa")] public string? Pesquisa { get; set; }
+
+    private int? Hotel => NumeroOuNada(TextoHotel);
+    private int? Categoria => NumeroOuNada(TextoCategoria);
+    private int? Estrelas => NumeroOuNada(TextoEstrelas);
+
+    private static int? NumeroOuNada(string? texto) => int.TryParse(texto, out var n) ? n : null;
 
     // Para encher as listas dos filtros (pedidas uma vez).
     private List<HotelDto> hoteis = [];
@@ -161,7 +169,7 @@ else
             new FiltroAlojamentos(Hotel, Categoria, Estrelas, Localidade, Pesquisa));
 
         if (resultado.Sucesso)
-            alojamentos = resultado.Dados!.OrderBy(a => a.Hotel.Nome).ThenBy(a => a.PrecoNoite).ToList();
+            alojamentos = resultado.Dados!.OrderBy(a => a.Hotel.Nome).ThenBy(a => a.PrecoMinimo).ToList();
         else
             erro = resultado.Mensagem;
     }

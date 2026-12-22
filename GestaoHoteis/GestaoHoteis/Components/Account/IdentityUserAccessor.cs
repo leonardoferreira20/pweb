@@ -11,7 +11,7 @@ namespace GestaoHoteis.Components.Account
 
             if (user is null)
             {
-                redirectManager.RedirectToWithStatus("Account/InvalidUser", $"Error: Unable to load user with ID '{userManager.GetUserId(context.User)}'.", context);
+                redirectManager.RedirectToWithStatus("Account/InvalidUser", "Erro: a sua conta já não existe. Saia e volte a entrar.", context);
             }
 
             return user;

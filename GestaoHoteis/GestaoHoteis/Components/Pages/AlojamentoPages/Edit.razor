@@ -12,6 +12,7 @@
 @* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
 @inject IImagensService Imagens
 @inject IMensagensService Mensagens
+@inject IRegrasCatalogoService Regras
 
 <PageTitle>Editar alojamento</PageTitle>
 
@@ -247,9 +248,10 @@ else
             ? "Escolha a unidade hoteleira, a categoria e o modo de disponibilização."
             : null;
 
-        // Cada alojamento oferece pelo menos um regime alimentar (RN32).
-        erroRegimes = regimesEscolhidos.Count == 0
-            ? "Escolha pelo menos um regime alimentar."
+        // Cada alojamento oferece pelo menos um regime alimentar (RN32). Só contam os ativos:
+        // com um regime desativado, ninguém o conseguia reservar (RN35).
+        erroRegimes = !regimes.Any(r => r.Ativo && regimesEscolhidos.Contains(r.Id))
+            ? "Escolha pelo menos um regime alimentar ativo."
             : null;
 
         return erroEscolhas is null && erroRegimes is null;
@@ -289,6 +291,16 @@ else
             // Alguém apagou o registo entretanto.
             NavigationManager.NavigateTo("notfound");
             return;
+        }
+
+        // Com menos lugares ou menos unidades, as reservas já feitas têm de continuar a caber (RN46 e RN74).
+        if (Alojamento!.Capacidade < existente.Capacidade || Alojamento.NumUnidades < existente.NumUnidades)
+        {
+            erro = await Regras.VerificaReservasAsync(existente.Id, Alojamento.Capacidade, Alojamento.NumUnidades);
+            if (erro is not null)
+            {
+                return;
+            }
         }
 
         // Copia para ele os valores simples do formulário (nome, preço, chaves estrangeiras, imagem, ...).

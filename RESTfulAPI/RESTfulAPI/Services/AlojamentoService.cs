@@ -93,6 +93,11 @@ public class AlojamentoService(
         if (await alojamentos.NomeExisteAsync(dto.HotelId, dto.Nome, excetoId: id))
             return Resultado.Conflito(CodigosErro.AlojamentoNomeRepetido, $"A unidade já tem outro alojamento \"{dto.Nome.Trim()}\".");
 
+        // RN46 e RN74: com menos lugares ou menos unidades, as reservas já feitas têm de continuar a caber.
+        if ((dto.Capacidade < alojamento.Capacidade || dto.NumUnidades < alojamento.NumUnidades)
+            && !await alojamentos.ReservasCabemAsync(id, dto.Capacidade, dto.NumUnidades))
+            return Resultado.Conflito(CodigosErro.ReservasNaoCabem, "Há reservas que deixavam de caber com essa capacidade ou esse número de unidades.");
+
         dto.AplicarEm(alojamento);                              // Mapper: copia os campos simples
         alojamento.UrlImagem = Imagens.NomeFicheiro("alojamento", alojamento.Imagem);
 
@@ -157,6 +162,10 @@ public class AlojamentoService(
         var listaRegimes = await regimes.GetByIdsAsync(regimesIds);
         if (listaRegimes.Count != regimesIds.Distinct().Count())
             return ([], [], Resultado.Invalido(CodigosErro.RegimeInexistente, "Um dos regimes alimentares não existe."));
+
+        // RN32 e RN35: um alojamento só com regimes desativados não se conseguia reservar.
+        if (!listaRegimes.Any(r => r.Ativo))
+            return ([], [], Resultado.Invalido(CodigosErro.SemRegimeAtivo, "Escolha pelo menos um regime alimentar ativo."));
 
         var listaCaracteristicas = await caracteristicas.GetByIdsAsync(caracteristicasIds);
         if (listaCaracteristicas.Count != caracteristicasIds.Distinct().Count())

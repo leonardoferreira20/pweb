@@ -26,7 +26,7 @@
                 </div>
                 <div>
                     <p class="mb-1">@Alojamento.Hotel.Nome</p>
-                    <p><Preco Valor="Alojamento.PrecoNoite" /> por unidade</p>
+                    <p><Preco Valor="Alojamento.PrecoMinimo" /> por unidade</p>
                     @if (jaTem > 0)
                     {
                         <p class="texto-secundario">Já tem @jaTem na lista.</p>
@@ -41,7 +41,7 @@
                     {
                         <p class="juntar-subtotal">
                             @Empresa.Unidades(quantidade):
-                            <Preco Valor="Alojamento.PrecoNoite * quantidade" />
+                            <Preco Valor="Alojamento.PrecoMinimo * quantidade" />
                         </p>
                     }
                     <p class="small texto-secundario mb-0">

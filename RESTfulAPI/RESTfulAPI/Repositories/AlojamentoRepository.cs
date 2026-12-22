@@ -79,6 +79,24 @@ public class AlojamentoRepository(AppDbContext context, ILogger<AlojamentoReposi
     public Task<bool> TemReservasAsync(int id) =>
         context.LinhasReserva.AnyAsync(l => l.AlojamentoId == id);
 
+    // A mesma verificação da Gestão de Hotéis (RegrasCatalogoService). As rejeitadas não ocupam unidades.
+    public async Task<bool> ReservasCabemAsync(int id, int capacidade, int numUnidades)
+    {
+        var hoje = DateTime.Today;
+        var linhas = await context.LinhasReserva
+            .Where(l => l.AlojamentoId == id && l.reserva.Estado != EstadoReserva.Rejeitada && l.reserva.DataSaida > hoje)
+            .Select(l => new { l.Quantidade, l.NumHospedes, l.reserva.DataEntrada, l.reserva.DataSaida })
+            .ToListAsync();
+
+        if (linhas.Any(l => l.NumHospedes > capacidade * l.Quantidade))
+            return false;
+
+        // O máximo de unidades ocupadas acontece sempre no dia em que alguém entra (ou hoje).
+        return linhas
+            .Select(l => l.DataEntrada.Date < hoje ? hoje : l.DataEntrada.Date)
+            .All(noite => linhas.Where(l => l.DataEntrada.Date <= noite && noite < l.DataSaida.Date).Sum(l => l.Quantidade) <= numUnidades);
+    }
+
     // INSERT: marcar como novo e gravar. O EF Core insere também as linhas das duas tabelas
     // de ligação, uma por cada regime e característica da coleção. Depois disto, alojamento.Id tem o id novo.
     public async Task<bool> AddAsync(Alojamento alojamento)

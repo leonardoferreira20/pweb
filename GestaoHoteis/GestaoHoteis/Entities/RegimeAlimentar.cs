@@ -8,6 +8,9 @@ namespace GestaoHoteis.Entities;
 // Cada objeto desta classe corresponde a uma linha da tabela RegimesAlimentares.
 public class RegimeAlimentar
 {
+    // O regime que tem de existir sempre, sem acréscimo de preço (RN33).
+    public const string SemRefeicoes = "Sem refeições";
+
     // Chave primária, atribuída pela base de dados.
     public int Id { get; set; }
 

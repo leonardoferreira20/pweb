@@ -12,46 +12,46 @@
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Log in</PageTitle>
+<PageTitle>Entrar</PageTitle>
 
-<h1>Log in</h1>
+<h1>Entrar</h1>
 <div class="row">
     <div class="col-md-4">
         <section>
             <StatusMessage Message="@errorMessage" />
             <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
                 <DataAnnotationsValidator />
-                <h2>Use a local account to log in.</h2>
+                <h2>Entre com a sua conta.</h2>
                 <hr />
                 <ValidationSummary class="text-danger" role="alert" />
                 <div class="form-floating mb-3">
-                    <InputText @bind-Value="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                    <InputText @bind-Value="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="nome@exemplo.pt" />
                     <label for="email" class="form-label">Email</label>
                     <ValidationMessage For="() => Input.Email" class="text-danger" />
                 </div>
                 <div class="form-floating mb-3">
-                    <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
-                    <label for="password" class="form-label">Password</label>
+                    <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Palavra-passe" />
+                    <label for="password" class="form-label">Palavra-passe</label>
                     <ValidationMessage For="() => Input.Password" class="text-danger" />
                 </div>
                 <div class="checkbox mb-3">
                     <label class="form-label">
                         <InputCheckbox @bind-Value="Input.RememberMe" class="darker-border-checkbox form-check-input" />
-                        Remember me
+                        Manter a sessão iniciada
                     </label>
                 </div>
                 <div>
-                    <button type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
+                    <button type="submit" class="w-100 btn btn-lg btn-primary">Entrar</button>
                 </div>
                 <div>
                     <p>
-                        <a href="Account/ForgotPassword">Forgot your password?</a>
+                        <a href="Account/ForgotPassword">Esqueceu-se da palavra-passe?</a>
                     </p>
                     <p>
-                        <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Register as a new user</a>
+                        <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Criar uma conta</a>
                     </p>
                     <p>
-                        <a href="Account/ResendEmailConfirmation">Resend email confirmation</a>
+                        <a href="Account/ResendEmailConfirmation">Reenviar o email de confirmação</a>
                     </p>
                 </div>
             </EditForm>
@@ -59,7 +59,7 @@
     </div>
     <div class="col-md-6 col-md-offset-2">
         <section>
-            <h3>Use another service to log in.</h3>
+            <h3>Entrar com outro serviço</h3>
             <hr />
             <ExternalLoginPicker />
         </section>
@@ -91,7 +91,7 @@
     {
         // RN57 e RN59: só entram contas Ativas de administradores e funcionários.
         // A palavra-passe é verificada primeiro: assim, quem não a sabe recebe sempre a mesma
-        // resposta ("Invalid login attempt") e não fica a saber se a conta existe nem em que estado está.
+        // resposta ("Email ou palavra-passe errados") e não fica a saber se a conta existe nem em que estado está.
         var utilizador = await UserManager.FindByEmailAsync(Input.Email);
         if (utilizador is not null && await UserManager.CheckPasswordAsync(utilizador, Input.Password))
         {
@@ -99,18 +99,18 @@
                 !await UserManager.IsInRoleAsync(utilizador, "Funcionario"))
             {
                 errorMessage = utilizador.Estado == EstadoUtilizador.Pendente
-                    ? "Error: A sua conta foi criada e aguarda aprovação de um administrador."
-                    : "Error: A Gestão de Hotéis é só para funcionários. Os clientes usam a aplicação MyHotels.";
+                    ? "Erro: A sua conta foi criada e aguarda aprovação de um administrador."
+                    : "Erro: A Gestão de Hotéis é só para funcionários. Os clientes usam a aplicação MyHotels.";
                 return;
             }
             if (utilizador.Estado == EstadoUtilizador.Pendente)
             {
-                errorMessage = "Error: A sua conta ainda não foi aprovada por um administrador.";
+                errorMessage = "Erro: A sua conta ainda não foi aprovada por um administrador.";
                 return;
             }
             if (utilizador.Estado != EstadoUtilizador.Ativo)
             {
-                errorMessage = "Error: A sua conta está desativada. Fale com um administrador.";
+                errorMessage = "Erro: A sua conta está desativada. Fale com um administrador.";
                 return;
             }
         }
@@ -136,21 +136,21 @@
         }
         else
         {
-            errorMessage = "Error: Invalid login attempt.";
+            errorMessage = "Erro: email ou palavra-passe errados.";
         }
     }
 
     private sealed class InputModel
     {
-        [Required]
-        [EmailAddress]
+        [Required(ErrorMessage = "O email é obrigatório.")]
+        [EmailAddress(ErrorMessage = "O email não é válido.")]
         public string Email { get; set; } = "";
 
-        [Required]
+        [Required(ErrorMessage = "A palavra-passe é obrigatória.")]
         [DataType(DataType.Password)]
         public string Password { get; set; } = "";
 
-        [Display(Name = "Remember me?")]
+        [Display(Name = "Manter a sessão iniciada")]
         public bool RememberMe { get; set; }
     }
 }

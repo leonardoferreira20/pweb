@@ -17,7 +17,7 @@ public class AlojamentoDto
     public int Capacidade { get; set; }
     public int NumUnidades { get; set; }
 
-    // Preço por unidade e por noite, com IVA (RN44, RN94).
+    // Preço por unidade e por noite, com IVA (RN44, RN94), antes do regime alimentar.
     public decimal PrecoNoite { get; set; }
 
     public bool Ativo { get; set; }
@@ -30,6 +30,13 @@ public class AlojamentoDto
     public List<CaracteristicaDto> Caracteristicas { get; set; } = [];
 
     public byte[]? Imagem { get; set; }
+
+    // O regime mais barato que este alojamento oferece. Nem todos oferecem "Sem refeições".
+    public RegimeAlimentarDto? RegimeMaisBarato => Regimes.Where(r => r.Ativo).MinBy(r => r.Percentagem);
+
+    // O preço por noite que se anuncia: o mais baixo que se consegue mesmo reservar (RN45, RN73),
+    // ou seja, com o regime mais barato.
+    public decimal PrecoMinimo => RegimeMaisBarato?.Aplicar(PrecoNoite) ?? PrecoNoite;
 
     // Só os alojamentos em modo Reserva se podem juntar à lista de reserva (RN28, RN72).
     // Os do modo Listagem aparecem na loja, mas o botão de reservar fica desativado, com o motivo.

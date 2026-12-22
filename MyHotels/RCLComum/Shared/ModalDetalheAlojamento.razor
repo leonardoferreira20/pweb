@@ -9,7 +9,7 @@
             </div>
             <div>
                 <p class="mb-1"><a href="hotel/@Alojamento.Hotel.Id">@Alojamento.Hotel.Nome</a>@(Alojamento.Categoria.Nome == "" ? "" : $" · {Alojamento.Categoria.Nome}")</p>
-                <p class="mb-2"><Preco Valor="Alojamento.PrecoNoite" /></p>
+                <p class="mb-2"><Preco Valor="Alojamento.PrecoMinimo" /></p>
                 <p>@Alojamento.Descricao</p>
                 <p class="detalhe-rapido-dados texto-secundario">
                     <span><Icone Nome="capacidade" Tamanho="18" Titulo="" /> Até @Alojamento.Capacidade pessoas por unidade</span>

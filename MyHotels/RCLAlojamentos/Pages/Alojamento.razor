@@ -52,7 +52,7 @@ else
                 </p>
             }
 
-            <p class="alojamento-preco"><Preco Valor="alojamento.PrecoNoite" /> <span class="texto-secundario">por unidade, sem refeições</span></p>
+            <p class="alojamento-preco"><Preco Valor="alojamento.PrecoMinimo" /> <span class="texto-secundario">por unidade@(TextoRegime)</span></p>
             <p>@alojamento.Descricao</p>
 
             <ul class="alojamento-dados">
@@ -92,6 +92,11 @@ else
     private AlojamentoDto? alojamento;
     private HotelDto? hotel;
     private string? erro;
+
+    // O regime a que corresponde o preço anunciado: ", sem refeições" ou ", com pequeno-almoço".
+    private string TextoRegime => alojamento?.RegimeMaisBarato is { } regime
+        ? $", {(regime.Nome.StartsWith("Sem ") ? "" : "com ")}{regime.Nome.ToLower(Empresa.Portugues)}"
+        : "";
 
     // OnParametersSetAsync: de um alojamento para outro (por exemplo, a partir do destaque),
     // o Blazor reutiliza a página e só muda o Id.

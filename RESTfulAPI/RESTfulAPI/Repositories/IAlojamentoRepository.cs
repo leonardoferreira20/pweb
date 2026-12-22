@@ -25,6 +25,9 @@ public interface IAlojamentoRepository
     // O alojamento aparece em alguma reserva? (se aparecer, não se pode apagar: RN12)
     Task<bool> TemReservasAsync(int id);
 
+    // As reservas que ainda não acabaram cabem nesta capacidade e neste número de unidades? (RN46, RN74)
+    Task<bool> ReservasCabemAsync(int id, int capacidade, int numUnidades);
+
     // Gravações: devolvem false se a base de dados recusar.
     Task<bool> AddAsync(Alojamento alojamento);
     Task<bool> UpdateAsync(Alojamento alojamento);

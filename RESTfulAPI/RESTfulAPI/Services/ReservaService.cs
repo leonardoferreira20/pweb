@@ -31,9 +31,6 @@ public class ReservaService(AppDbContext db, ILogger<ReservaService> logger) : I
     // RN81: estas reservas ocupam unidades; as rejeitadas libertam-nas.
     private static readonly string[] EstadosQueOcupam = [EstadoReserva.Pendente, EstadoReserva.Confirmada, EstadoReserva.Expedida];
 
-    // O nome do modo de disponibilização que se pode reservar (RN29; o outro é "Listagem").
-    private const string ModoReserva = "Reserva";
-
     // ---------- Simular ----------
 
     public async Task<Resultado<SimulacaoDto>> SimularAsync(PedidoReservaDto pedido)
@@ -233,7 +230,7 @@ public class ReservaService(AppDbContext db, ILogger<ReservaService> logger) : I
             if (!alojamentos.TryGetValue(id, out var a))
                 return Resultado<Calculo>.NaoEncontrado(CodigosErro.AlojamentoNaoEncontrado, $"O alojamento {id} não existe.");
             // RN72 (e RN04, RN11, RN28): ativo, da unidade ativa, em modo Reserva.
-            if (!a.Ativo || !a.hotel.Ativo || a.modoDisponibilizacao.Nome != ModoReserva)
+            if (!a.Ativo || !a.hotel.Ativo || a.modoDisponibilizacao.Nome != ModoDisponibilizacao.Reserva)
                 return Resultado<Calculo>.Conflito(CodigosErro.AlojamentoNaoReservavel, $"{a.Nome} já não pode ser reservado.");
         }
 

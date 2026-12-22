@@ -19,4 +19,10 @@
         </AuthorizeRouteView>
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
+    <NotFound>
+        @* Nenhuma página tem este endereço: mostra a página "Página não encontrada", dentro do layout. *@
+        <LayoutView Layout="typeof(Layout.MainLayout)">
+            <GestaoHoteis.Components.Pages.NaoEncontrada />
+        </LayoutView>
+    </NotFound>
 </Router>

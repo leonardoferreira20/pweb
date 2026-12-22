@@ -7,6 +7,14 @@ namespace GestaoHoteis.Entities;
 // ou para Reserva. Cada objeto desta classe corresponde a uma linha da tabela ModosDisponibilizacao.
 public class ModoDisponibilizacao
 {
+    // Os dois modos que a aplicação conhece pelo nome (RN26). A API decide se um alojamento se pode
+    // reservar comparando o nome do modo com "Reserva": mudar-lhe o nome parava todas as reservas.
+    public const string Reserva = "Reserva";
+    public const string Listagem = "Listagem";
+
+    // Um modo da aplicação não muda de nome nem se apaga (a descrição pode mudar).
+    public static bool EDaAplicacao(string? nome) => nome is Reserva or Listagem;
+
     // Chave primária, atribuída pela base de dados.
     public int Id { get; set; }
 

@@ -88,6 +88,6 @@ else
         }
 
         hotel = pedidoHotel.Result.Dados;
-        alojamentos = pedidoAlojamentos.Result.Dados!.OrderBy(a => a.PrecoNoite).ToList();
+        alojamentos = pedidoAlojamentos.Result.Dados!.OrderBy(a => a.PrecoMinimo).ToList();
     }
 }

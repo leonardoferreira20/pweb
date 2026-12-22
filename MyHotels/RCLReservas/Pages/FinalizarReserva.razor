@@ -90,7 +90,7 @@ else
                         <div class="finalizar-linha-dados">
                             <p class="finalizar-linha-nome">@e.Alojamento.Nome</p>
                             <p class="texto-secundario small mb-2">
-                                <Preco Valor="e.Alojamento.PrecoNoite" /> por unidade · até @e.Alojamento.Capacidade pessoas por unidade
+                                Preço base <Preco Valor="e.Alojamento.PrecoNoite" /> por unidade · até @e.Alojamento.Capacidade pessoas por unidade
                             </p>
                             <div class="finalizar-escolhas">
                                 <div>
@@ -292,7 +292,8 @@ else
 
     private string NomeConta => $"{conta?.Nome} {conta?.Apelido}".Trim();
 
-    private bool PodePagar => simulacao is { PodeReservar: true } && metodo != "" && !aSimular && !aPagar;
+    private bool PodePagar => simulacao is { PodeReservar: true } && entrada is not null && saida is not null
+                              && metodo != "" && !aSimular && !aPagar;
 
     protected override async Task OnInitializedAsync()
     {
@@ -379,6 +380,10 @@ else
     // se alguma falhar, a frase dela aparece no resumo.
     private async Task SimularAsync()
     {
+        // Primeiro que tudo, mesmo que não se chegue a pedir outra simulação (por exemplo, sem data):
+        // o número novo faz com que a resposta de um pedido anterior, ainda a caminho, seja ignorada.
+        var minha = ++versao;
+        aSimular = false;
         simulacao = null;
         erroSimulacao = null;
         erroPagamento = null;
@@ -390,7 +395,6 @@ else
             return;
         }
 
-        var minha = ++versao;
         aSimular = true;
         var resultado = await ReservasApi.SimularAsync(Pedido<PedidoReservaDto>());
         if (minha != versao)

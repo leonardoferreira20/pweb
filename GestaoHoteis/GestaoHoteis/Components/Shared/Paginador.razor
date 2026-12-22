@@ -1,0 +1,47 @@
+@* Os botões de página das listagens, em português. O <Paginator> do QuickGrid faz o mesmo,
+   mas escreve "Page 1 of 3", e esse texto não se consegue mudar.
+   Usa o mesmo PaginationState que a QuickGrid: mudar a página aqui muda-a na tabela.
+   As classes paginator e pagination-text são as do app.css. *@
+@using Microsoft.AspNetCore.Components.QuickGrid
+@implements IDisposable
+
+@if (State.TotalItemCount is int total)
+{
+    <div class="paginator d-flex align-items-center">
+        <div class="me-auto"><strong>@total</strong> @(total == 1 ? "registo" : "registos")</div>
+        @if (Ultima > 0)
+        {
+            <nav role="navigation" aria-label="Páginas" class="d-flex align-items-center">
+                <button type="button" title="Primeira página" disabled="@(State.CurrentPageIndex == 0)" @onclick="() => VaiPara(0)">«</button>
+                <button type="button" title="Página anterior" disabled="@(State.CurrentPageIndex == 0)" @onclick="() => VaiPara(State.CurrentPageIndex - 1)">‹</button>
+                <div class="pagination-text">Página <strong>@(State.CurrentPageIndex + 1)</strong> de <strong>@(Ultima + 1)</strong></div>
+                <button type="button" title="Página seguinte" disabled="@(State.CurrentPageIndex >= Ultima)" @onclick="() => VaiPara(State.CurrentPageIndex + 1)">›</button>
+                <button type="button" title="Última página" disabled="@(State.CurrentPageIndex >= Ultima)" @onclick="() => VaiPara(Ultima)">»</button>
+            </nav>
+        }
+    </div>
+}
+
+@code {
+    // O estado da paginação da página: quantos registos por página e em que página estamos (começa em 0).
+    [Parameter, EditorRequired]
+    public PaginationState State { get; set; } = default!;
+
+    // O índice da última página (0 se só houver uma).
+    private int Ultima => State.LastPageIndex ?? 0;
+
+    protected override void OnInitialized()
+    {
+        // A QuickGrid conta os registos depois de consultar a base de dados: avisa por este evento.
+        State.TotalItemCountChanged += Atualiza;
+    }
+
+    private Task VaiPara(int pagina) => State.SetCurrentPageIndexAsync(pagina);
+
+    private void Atualiza(object? sender, int? total) => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        State.TotalItemCountChanged -= Atualiza;
+    }
+}

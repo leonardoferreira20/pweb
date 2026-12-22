@@ -11,6 +11,7 @@
 @inject NavigationManager NavigationManager
 @* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
 @inject IMensagensService Mensagens
+@inject IRegrasCatalogoService Regras
 
 <PageTitle>Novo regime alimentar</PageTitle>
 
@@ -82,6 +83,13 @@
         if (await context.RegimesAlimentares.AnyAsync(x => x.Nome == RegimeAlimentar.Nome))
         {
             erro = $"Já existe um regime alimentar com o nome \"{RegimeAlimentar.Nome}\".";
+            return;
+        }
+
+        // "Sem refeições" fica sempre a 0 % (RN33).
+        erro = await Regras.VerificaRegimeAsync(RegimeAlimentar);
+        if (erro is not null)
+        {
             return;
         }
 

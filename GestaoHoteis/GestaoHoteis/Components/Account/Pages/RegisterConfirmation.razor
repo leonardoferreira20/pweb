@@ -10,22 +10,21 @@
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Register confirmation</PageTitle>
+<PageTitle>Confirmação do registo</PageTitle>
 
-<h1>Register confirmation</h1>
+<h1>Confirmação do registo</h1>
 
 <StatusMessage Message="@statusMessage" />
 
 @if (emailConfirmationLink is not null)
 {
     <p>
-        This app does not currently have a real email sender registered, see <a href="https://aka.ms/aspaccountconf">these docs</a> for how to configure a real email sender.
-        Normally this would be emailed: <a href="@emailConfirmationLink">Click here to confirm your account</a>
+        Esta aplicação ainda não envia emails (ver <a href="https://aka.ms/aspaccountconf">como configurar o envio</a>). A ligação que seguiria por email é esta: <a href="@emailConfirmationLink">Confirmar a conta</a>
     </p>
 }
 else
 {
-    <p>Please check your email to confirm your account.</p>
+    <p>Veja o seu email para confirmar a conta.</p>
 }
 
 @code {
@@ -52,7 +51,7 @@ else
         if (user is null)
         {
             HttpContext.Response.StatusCode = StatusCodes.Status404NotFound;
-            statusMessage = "Error finding user for unspecified email";
+            statusMessage = "Erro: não existe uma conta com esse email.";
         }
         else if (EmailSender is IdentityNoOpEmailSender)
         {

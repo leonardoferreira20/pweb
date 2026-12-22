@@ -61,7 +61,9 @@ builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.Requ
     .AddSignInManager()
     .AddRoles<IdentityRole>()
     .AddDefaultTokenProviders()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    // As mensagens de erro do Identity em português (Components/Account/ErrosIdentityPt.cs).
+    .AddErrorDescriber<ErrosIdentityPt>();
 
 // O template não envia emails a sério: este serviço não faz nada.
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
@@ -80,6 +82,8 @@ builder.Services.AddScoped<IMensagensService, MensagensService>();
 // Scoped, porque recebe o ApplicationDbContext, que também é Scoped. As páginas não o pedem
 // com @inject: pedem-no a um scope novo em cada ação (ver ReservaPages/Details.razor).
 builder.Services.AddScoped<IReservasService, ReservasService>();
+// As regras do catálogo que dependem de outros registos (modos, regimes e reservas já feitas).
+builder.Services.AddScoped<IRegrasCatalogoService, RegrasCatalogoService>();
 
 // =====================================================================
 // 2.ª PARTE: CONSTRUIR A APLICAÇÃO
@@ -155,6 +159,10 @@ else
     // desenvolvimento, por isso esta linha nunca corre; pode ficar ou ser apagada.
     app.UseMigrationsEndPoint();
 }
+
+// Um endereço que nenhuma página tem: em vez de uma página em branco,
+// mostra Components/Pages/NaoEncontrada.razor (como na MyHotelsBlazor).
+app.UseStatusCodePagesWithReExecute("/notfound");
 
 // Reencaminha os pedidos HTTP para HTTPS.
 app.UseHttpsRedirection();

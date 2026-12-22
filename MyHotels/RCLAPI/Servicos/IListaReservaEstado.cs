@@ -13,14 +13,14 @@ public record ListaGuardada(ReferenciaDto? Hotel, List<LinhaLista> Linhas);
 // Uma linha pronta a mostrar: o alojamento (da API), as unidades e o preço por noite dessas unidades.
 public record ItemLista(AlojamentoDto Alojamento, int Quantidade)
 {
-    public decimal PorNoite => Alojamento.PrecoNoite * Quantidade;
+    public decimal PorNoite => Alojamento.PrecoMinimo * Quantidade;
 }
 
 // A lista completa para a página Lista de reserva: as linhas e os avisos
 // (por exemplo, "Este alojamento só tem 3 unidades. Ajustámos a quantidade.").
 public record ListaDetalhe(List<ItemLista> Itens, List<string> Avisos)
 {
-    // O preço de UMA noite, sem regime alimentar nem campanhas.
+    // O preço de UMA noite, com o regime mais barato de cada alojamento e sem campanhas.
     // O total a pagar só se sabe na finalização (Etapa 8): depende das datas e dos regimes.
     public decimal PorNoite => Itens.Sum(i => i.PorNoite);
 }

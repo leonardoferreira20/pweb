@@ -45,6 +45,8 @@ public static class CodigosErro
     // 409: não se apaga um modo usado por alojamentos (RN30).
     public const string ModoEmUso = "MODO_EM_USO";
     public const string ModoInexistente = "MODO_INEXISTENTE";
+    // 409: os modos "Reserva" e "Listagem" não mudam de nome nem se apagam (RN26, RN29).
+    public const string ModoDaAplicacao = "MODO_DA_APLICACAO";
 
     // Alojamentos
     public const string AlojamentoNaoEncontrado = "ALOJAMENTO_NAO_ENCONTRADO";
@@ -52,6 +54,8 @@ public static class CodigosErro
     public const string AlojamentoNomeRepetido = "ALOJAMENTO_NOME_REPETIDO";
     // 409: não se apaga um alojamento que aparece em reservas (RN12).
     public const string AlojamentoComReservas = "ALOJAMENTO_COM_RESERVAS";
+    // 409: com menos unidades ou menos capacidade, as reservas já feitas deixavam de caber (RN46, RN74).
+    public const string ReservasNaoCabem = "RESERVAS_NAO_CABEM";
 
     // Unidades hoteleiras, regimes e características (só leitura nesta etapa)
     public const string HotelNaoEncontrado = "HOTEL_NAO_ENCONTRADO";
@@ -59,6 +63,8 @@ public static class CodigosErro
     public const string RegimeNaoEncontrado = "REGIME_NAO_ENCONTRADO";
     // 400: um dos regimes do alojamento não existe.
     public const string RegimeInexistente = "REGIME_INEXISTENTE";
+    // 400: os regimes escolhidos existem, mas nenhum está ativo (RN32, RN35).
+    public const string SemRegimeAtivo = "SEM_REGIME_ATIVO";
     public const string CaracteristicaNaoEncontrada = "CARACTERISTICA_NAO_ENCONTRADA";
     public const string CaracteristicaInexistente = "CARACTERISTICA_INEXISTENTE";
 

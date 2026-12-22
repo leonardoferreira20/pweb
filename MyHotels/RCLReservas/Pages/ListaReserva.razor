@@ -60,7 +60,7 @@ else
                         <div class="lista-item-texto">
                             <a class="lista-item-nome" href="alojamento/@item.Alojamento.Id">@item.Alojamento.Nome</a>
                             <span class="texto-secundario small">
-                                <Preco Valor="item.Alojamento.PrecoNoite" /> por unidade · até @item.Alojamento.Capacidade pessoas
+                                <Preco Valor="item.Alojamento.PrecoMinimo" /> por unidade · até @item.Alojamento.Capacidade pessoas
                             </span>
                         </div>
                         <SeletorQuantidade Valor="item.Quantidade" Maximo="IListaReservaEstado.Maximo(item.Alojamento)"
@@ -92,8 +92,8 @@ else
                     <Preco Valor="detalhe.PorNoite" />
                 </p>
                 <p class="small texto-secundario">
-                    Sem refeições e sem campanhas. As datas, os regimes alimentares, o número de hóspedes
-                    e a disponibilidade escolhem-se ao finalizar a reserva.
+                    Com o regime alimentar mais barato de cada alojamento e sem campanhas. As datas, os regimes,
+                    o número de hóspedes e a disponibilidade escolhem-se ao finalizar a reserva.
                 </p>
                 @* RN67: finalizar exige sessão iniciada como Cliente. Etapa 8: com sessão, o botão abre
                    a página Finalizar reserva (datas, regimes, hóspedes, morada e pagamento). *@

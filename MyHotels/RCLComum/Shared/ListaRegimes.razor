@@ -19,7 +19,7 @@ else
                         <small class="texto-secundario ms-1">(+@r.Percentagem.ToString("0.##", Empresa.Portugues)%)</small>
                     }
                 </span>
-                <Preco Valor="ComRegime(r)" />
+                <Preco Valor="r.Aplicar(PrecoNoite)" />
             </li>
         }
     </ul>
@@ -30,8 +30,4 @@ else
 
     // O preço por noite do alojamento, sem regime.
     [Parameter, EditorRequired] public decimal PrecoNoite { get; set; }
-
-    // Arredondado aos cêntimos, como será guardado na reserva.
-    private decimal ComRegime(RegimeAlimentarDto r) =>
-        Math.Round(PrecoNoite * (1 + r.Percentagem / 100m), 2, MidpointRounding.AwayFromZero);
 }

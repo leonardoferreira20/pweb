@@ -215,9 +215,10 @@
             ? "Escolha a unidade hoteleira, a categoria e o modo de disponibilização."
             : null;
 
-        // Cada alojamento oferece pelo menos um regime alimentar (RN32).
-        erroRegimes = regimesEscolhidos.Count == 0
-            ? "Escolha pelo menos um regime alimentar."
+        // Cada alojamento oferece pelo menos um regime alimentar (RN32). Só contam os ativos:
+        // com um regime desativado, ninguém o conseguia reservar (RN35).
+        erroRegimes = !regimes.Any(r => r.Ativo && regimesEscolhidos.Contains(r.Id))
+            ? "Escolha pelo menos um regime alimentar ativo."
             : null;
 
         return erroEscolhas is null && erroRegimes is null;

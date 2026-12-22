@@ -36,10 +36,12 @@
         </dl>
 
         @* Um modo de disponibilização só pode ser apagado se não existirem alojamentos associados (RN30). *@
-        @if (EmUso)
+        @* Os modos "Reserva" e "Listagem" nunca se apagam: a aplicação precisa deles (RN26). *@
+        @if (EmUso || ModoDisponibilizacao.EDaAplicacao(modo.Nome))
         {
             <p class="text-danger">
-                Este modo de disponibilização não pode ser apagado: tem @nAlojamentos alojamento(s) associado(s).
+                Este modo de disponibilização não pode ser apagado:
+                @(EmUso ? $"tem {nAlojamentos} alojamento(s) associado(s)." : "a aplicação precisa dele.")
             </p>
             <div>
                 <a href="@($"/modos/edit?id={modo.Id}")" title="Editar">

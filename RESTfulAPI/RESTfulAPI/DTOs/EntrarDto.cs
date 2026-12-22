@@ -8,14 +8,15 @@ namespace RESTfulAPI.DTOs;
 /// <summary>O que se envia no POST /api/auth/entrar.</summary>
 public class EntrarDto
 {
+    // Os exemplos do Swagger são inventados: não se publica aqui nenhuma conta verdadeira.
     /// <summary>O email da conta.</summary>
-    /// <example>admin@localhost.com</example>
+    /// <example>ana.silva@exemplo.pt</example>
     [Required(ErrorMessage = "O email é obrigatório.")]
     [EmailAddress(ErrorMessage = "O email não é válido.")]
     public string Email { get; set; } = "";
 
     /// <summary>A palavra-passe.</summary>
-    /// <example>Is3C..00</example>
+    /// <example>Ferias.2026</example>
     [Required(ErrorMessage = "A palavra-passe é obrigatória.")]
     public string Password { get; set; } = "";
 

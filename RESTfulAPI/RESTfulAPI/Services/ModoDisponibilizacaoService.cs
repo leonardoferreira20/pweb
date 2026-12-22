@@ -1,4 +1,5 @@
 ﻿using RESTfulAPI.DTOs;
+using RESTfulAPI.Entities;
 using RESTfulAPI.Erros;
 using RESTfulAPI.Mappers;
 using RESTfulAPI.Repositories;
@@ -50,6 +51,10 @@ public class ModoDisponibilizacaoService(IModoDisponibilizacaoRepository modos) 
         if (await modos.NomeExisteAsync(dto.Nome, excetoId: id))
             return Resultado.Conflito(CodigosErro.ModoNomeRepetido, $"Já existe outro modo de disponibilização \"{dto.Nome.Trim()}\".");
 
+        // RN26 e RN29: "Reserva" e "Listagem" não mudam de nome (as reservas dependem dele).
+        if (ModoDisponibilizacao.EDaAplicacao(modo.Nome) && dto.Nome.Trim() != modo.Nome)
+            return Resultado.Conflito(CodigosErro.ModoDaAplicacao, $"O modo \"{modo.Nome}\" não pode mudar de nome.");
+
         dto.AplicarEm(modo);
         if (!await modos.UpdateAsync(modo))
             return Resultado.Conflito(CodigosErro.GravacaoRecusada, "A base de dados recusou a alteração.");
@@ -63,6 +68,10 @@ public class ModoDisponibilizacaoService(IModoDisponibilizacaoRepository modos) 
         var modo = await modos.GetByIdAsync(id);
         if (modo is null)
             return Resultado.NaoEncontrado(CodigosErro.ModoNaoEncontrado, $"O modo de disponibilização {id} não existe.");
+
+        // RN26: os dois modos da aplicação têm de existir sempre.
+        if (ModoDisponibilizacao.EDaAplicacao(modo.Nome))
+            return Resultado.Conflito(CodigosErro.ModoDaAplicacao, $"O modo \"{modo.Nome}\" não pode ser apagado.");
 
         // Regra RN30: um modo usado por alojamentos não se apaga.
         if (await modos.TemAlojamentosAsync(id))

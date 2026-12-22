@@ -11,6 +11,7 @@
 @inject NavigationManager NavigationManager
 @* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
 @inject IMensagensService Mensagens
+@inject IRegrasCatalogoService Regras
 
 <PageTitle>Editar modo de disponibilização</PageTitle>
 
@@ -89,6 +90,13 @@ else
         if (await context.ModosDisponibilizacao.AnyAsync(x => x.Nome == ModoDisponibilizacao!.Nome && x.Id != ModoDisponibilizacao.Id))
         {
             erro = $"Já existe um modo de disponibilização com o nome \"{ModoDisponibilizacao!.Nome}\".";
+            return;
+        }
+
+        // Os modos "Reserva" e "Listagem" não mudam de nome (RN26 e RN29).
+        erro = await Regras.VerificaModoAsync(ModoDisponibilizacao!);
+        if (erro is not null)
+        {
             return;
         }
 

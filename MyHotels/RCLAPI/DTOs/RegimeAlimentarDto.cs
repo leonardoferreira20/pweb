@@ -11,4 +11,9 @@ public class RegimeAlimentarDto
     public string? Icone { get; set; }
     public byte[]? IconeImagem { get; set; }
     public bool Ativo { get; set; }
+
+    // RN45: o preço por noite com este regime = preço por noite do alojamento + a percentagem.
+    // Arredondado aos cêntimos, como será guardado na reserva.
+    public decimal Aplicar(decimal precoNoite) =>
+        Math.Round(precoNoite * (1 + Percentagem / 100m), 2, MidpointRounding.AwayFromZero);
 }

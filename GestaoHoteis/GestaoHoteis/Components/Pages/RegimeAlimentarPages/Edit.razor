@@ -11,6 +11,7 @@
 @inject NavigationManager NavigationManager
 @* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
 @inject IMensagensService Mensagens
+@inject IRegrasCatalogoService Regras
 
 <PageTitle>Editar regime alimentar</PageTitle>
 
@@ -104,6 +105,13 @@ else
         if (await context.RegimesAlimentares.AnyAsync(x => x.Nome == RegimeAlimentar!.Nome && x.Id != RegimeAlimentar.Id))
         {
             erro = $"Já existe um regime alimentar com o nome \"{RegimeAlimentar!.Nome}\".";
+            return;
+        }
+
+        // "Sem refeições" fica sempre a 0 %, e nenhum alojamento fica sem regimes ativos (RN32 e RN33).
+        erro = await Regras.VerificaRegimeAsync(RegimeAlimentar!);
+        if (erro is not null)
+        {
             return;
         }
 
