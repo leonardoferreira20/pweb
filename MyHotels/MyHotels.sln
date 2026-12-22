@@ -27,6 +27,7 @@ Global
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{B4D3AFD5-C763-46BB-AD9F-05BECA229B5F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{B4D3AFD5-C763-46BB-AD9F-05BECA229B5F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4D3AFD5-C763-46BB-AD9F-05BECA229B5F}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
 		{B4D3AFD5-C763-46BB-AD9F-05BECA229B5F}.Debug|x64.ActiveCfg = Debug|Any CPU
 		{B4D3AFD5-C763-46BB-AD9F-05BECA229B5F}.Debug|x64.Build.0 = Debug|Any CPU
 		{B4D3AFD5-C763-46BB-AD9F-05BECA229B5F}.Debug|x86.ActiveCfg = Debug|Any CPU

@@ -9,7 +9,7 @@ public interface IHotelRepository
     // As unidades ativas (RN04), por nome, com a morada.
     Task<List<Hotel>> GetAllAsync();
 
-    // Uma unidade, ativa ou não, com a morada; ou null se não existir.
+    // Uma unidade ativa, com a morada; ou null se não existir ou estiver inativa (RN04).
     Task<Hotel?> GetByIdAsync(int id);
 
     // Existe uma unidade com este id? (o AlojamentoService usa-o antes de gravar um alojamento)

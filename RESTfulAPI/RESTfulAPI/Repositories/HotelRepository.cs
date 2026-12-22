@@ -17,11 +17,12 @@ public class HotelRepository(AppDbContext context) : IHotelRepository
             .OrderBy(h => h.Nome)
             .ToListAsync();
 
+    // Uma unidade inativa conta como não existir (RN04).
     public Task<Hotel?> GetByIdAsync(int id) =>
         context.Hoteis
             .AsNoTracking()
             .Include(h => h.morada)
-            .FirstOrDefaultAsync(h => h.Id == id);
+            .FirstOrDefaultAsync(h => h.Id == id && h.Ativo);
 
     public Task<bool> ExisteAsync(int id) =>
         context.Hoteis.AnyAsync(h => h.Id == id);

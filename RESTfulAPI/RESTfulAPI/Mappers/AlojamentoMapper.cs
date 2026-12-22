@@ -24,7 +24,8 @@ public static class AlojamentoMapper
         Ativo = a.Ativo,
         // As referências vão aninhadas, só com o id e o nome.
         Hotel = new ReferenciaDto { Id = a.hotel.Id, Nome = a.hotel.Nome ?? "" },
-        Categoria = new ReferenciaDto { Id = a.categoria.Id, Nome = a.categoria.Nome ?? "" },
+        // Uma categoria inativa vai sem nome, e o frontend não a apresenta (RN17).
+        Categoria = new ReferenciaDto { Id = a.categoria.Id, Nome = a.categoria.Ativo ? a.categoria.Nome ?? "" : "" },
         ModoDisponibilizacao = new ReferenciaDto { Id = a.modoDisponibilizacao.Id, Nome = a.modoDisponibilizacao.Nome ?? "" },
         // As coleções: o ToDto de cada regime e de cada característica (CatalogoMapper).
         Regimes = a.regimes.OrderBy(r => r.Percentagem).Select(r => r.ToDto()).ToList(),

@@ -44,9 +44,13 @@ else
                     </span>
                 }
             </p>
-            <p>
-                <a class="etiqueta" href="alojamentos?categoria=@alojamento.Categoria.Id">@alojamento.Categoria.Nome</a>
-            </p>
+            @* Uma categoria inativa vem da API sem nome: não se apresenta (RN17). *@
+            @if (alojamento.Categoria.Nome != "")
+            {
+                <p>
+                    <a class="etiqueta" href="alojamentos?categoria=@alojamento.Categoria.Id">@alojamento.Categoria.Nome</a>
+                </p>
+            }
 
             <p class="alojamento-preco"><Preco Valor="alojamento.PrecoNoite" /> <span class="texto-secundario">por unidade, sem refeições</span></p>
             <p>@alojamento.Descricao</p>

@@ -9,12 +9,10 @@ namespace RESTfulAPI.Repositories;
 // coleções N-M (Include), porque o AlojamentoMapper.ToDto precisa delas.
 public class AlojamentoRepository(AppDbContext context, ILogger<AlojamentoRepository> logger) : IAlojamentoRepository
 {
-    // A lista, com filtros opcionais (null = sem esse filtro).
-    public async Task<List<Alojamento>> GetAllAsync(int? hotelId, int? categoriaId, int? estrelas, string? localidade, string? pesquisa)
-    {
-        // A consulta vai-se construindo; o SQL só é gerado e enviado no ToListAsync.
-        // IQueryable: uma consulta ainda por executar, à qual se podem juntar mais condições.
-        IQueryable<Alojamento> consulta = context.Alojamentos
+    // O que a montra pode mostrar: usado pela lista e pelo detalhe, para as duas seguirem as mesmas regras.
+    // IQueryable: uma consulta ainda por executar, à qual se podem juntar mais condições.
+    private IQueryable<Alojamento> Visiveis() =>
+        context.Alojamentos
             .AsNoTracking()
             .Include(a => a.hotel)                  // JOIN com Hoteis
             .Include(a => a.categoria)              // JOIN com Categorias
@@ -22,8 +20,17 @@ public class AlojamentoRepository(AppDbContext context, ILogger<AlojamentoReposi
             // Include filtrado: nas coleções, só os regimes e as características ativos (RN24, RN35).
             .Include(a => a.regimes.Where(r => r.Ativo))
             .Include(a => a.caracteristicas.Where(c => c.Ativo))
+            // Uma consulta para os alojamentos e outra para cada coleção. Numa só, cada alojamento (e a sua
+            // imagem) vinha repetido por cada par regime/característica, e a resposta demorava demais.
+            .AsSplitQuery()
             // Só alojamentos ativos, de unidades ativas (RN04 e RN11).
             .Where(a => a.Ativo && a.hotel.Ativo);
+
+    // A lista, com filtros opcionais (null = sem esse filtro).
+    public async Task<List<Alojamento>> GetAllAsync(int? hotelId, int? categoriaId, int? estrelas, string? localidade, string? pesquisa)
+    {
+        // A consulta vai-se construindo; o SQL só é gerado e enviado no ToListAsync.
+        var consulta = Visiveis();
 
         // Cada filtro que vier junta um WHERE à consulta (RN19).
         if (hotelId is not null)
@@ -49,7 +56,11 @@ public class AlojamentoRepository(AppDbContext context, ILogger<AlojamentoReposi
         return await consulta.OrderBy(a => a.hotel.Nome).ThenBy(a => a.Nome).ToListAsync();
     }
 
-    // Um alojamento, com tudo. Com tracking: o PUT e o DELETE usam o objeto devolvido,
+    // Um alojamento da montra: inativo, ou de uma unidade inativa, conta como não existir (null).
+    public Task<Alojamento?> GetVisivelByIdAsync(int id) =>
+        Visiveis().FirstOrDefaultAsync(a => a.Id == id);
+
+    // Um alojamento, com tudo, ativo ou não. Com tracking: o PUT e o DELETE usam o objeto devolvido,
     // e o PUT acerta as duas coleções (o EF Core compara-as com as que leu aqui).
     public Task<Alojamento?> GetByIdAsync(int id) =>
         context.Alojamentos

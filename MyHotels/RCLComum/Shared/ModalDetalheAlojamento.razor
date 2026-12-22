@@ -8,7 +8,7 @@
                 <Imagem Bytes="Alojamento.Imagem" Alt="@Alojamento.Nome" />
             </div>
             <div>
-                <p class="mb-1"><a href="hotel/@Alojamento.Hotel.Id">@Alojamento.Hotel.Nome</a> · @Alojamento.Categoria.Nome</p>
+                <p class="mb-1"><a href="hotel/@Alojamento.Hotel.Id">@Alojamento.Hotel.Nome</a>@(Alojamento.Categoria.Nome == "" ? "" : $" · {Alojamento.Categoria.Nome}")</p>
                 <p class="mb-2"><Preco Valor="Alojamento.PrecoNoite" /></p>
                 <p>@Alojamento.Descricao</p>
                 <p class="detalhe-rapido-dados texto-secundario">

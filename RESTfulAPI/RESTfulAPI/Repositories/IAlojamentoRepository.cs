@@ -12,7 +12,11 @@ public interface IAlojamentoRepository
     // Vêm do URL: GET /api/alojamentos?hotelId=1&categoriaId=2&estrelas=4&localidade=Porto&pesquisa=suite
     Task<List<Alojamento>> GetAllAsync(int? hotelId, int? categoriaId, int? estrelas, string? localidade, string? pesquisa);
 
-    // Um alojamento, ativo ou não, ou null se não existir.
+    // Um alojamento para mostrar no frontend, só com os regimes e as características ativos.
+    // null se não existir, se estiver inativo ou se a unidade estiver inativa (RN04, RN11, RN24).
+    Task<Alojamento?> GetVisivelByIdAsync(int id);
+
+    // Um alojamento, ativo ou não, com todas as ligações: é o que o PUT e o DELETE usam. null se não existir.
     Task<Alojamento?> GetByIdAsync(int id);
 
     // Já há, na mesma unidade, outro alojamento com este nome? excetoId: no PUT, ignora o próprio.

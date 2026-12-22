@@ -25,10 +25,10 @@ public class AlojamentoService(
         return lista.Select(a => a.ToDto()).ToList();
     }
 
-    // Um alojamento, ou NaoEncontrado (404).
+    // Um alojamento, ou NaoEncontrado (404). Um inativo também dá 404 (RN04, RN11).
     public async Task<Resultado<AlojamentoDto>> GetByIdAsync(int id)
     {
-        var alojamento = await alojamentos.GetByIdAsync(id);
+        var alojamento = await alojamentos.GetVisivelByIdAsync(id);
         if (alojamento is null)
             return Resultado<AlojamentoDto>.NaoEncontrado(CodigosErro.AlojamentoNaoEncontrado, $"O alojamento {id} não existe.");
 

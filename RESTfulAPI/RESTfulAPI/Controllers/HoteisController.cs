@@ -18,10 +18,10 @@ public class HoteisController(IHotelService service) : ApiControllerBase
         return Ok(await service.GetAllAsync());
     }
 
-    /// <summary>Uma unidade hoteleira, pelo id (ativa ou não).</summary>
+    /// <summary>Uma unidade hoteleira ativa, pelo id.</summary>
     /// <param name="id">O id da unidade.</param>
     /// <response code="200">A unidade.</response>
-    /// <response code="404">HOTEL_NAO_ENCONTRADO.</response>
+    /// <response code="404">HOTEL_NAO_ENCONTRADO: não existe, ou está inativa.</response>
     [HttpGet("{id:int}")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<HotelDto>> GetById(int id)

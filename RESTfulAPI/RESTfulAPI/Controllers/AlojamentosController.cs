@@ -43,10 +43,10 @@ public class AlojamentosController(IAlojamentoService service) : ApiControllerBa
     }
 
     // GET /api/alojamentos/7 → 200 com o alojamento (e as referências aninhadas), ou 404.
-    /// <summary>Um alojamento, pelo id (ativo ou não), com a unidade, a categoria, o modo, os regimes e as características.</summary>
+    /// <summary>Um alojamento ativo, de uma unidade ativa, pelo id, com a unidade, a categoria, o modo, os regimes e as características.</summary>
     /// <param name="id">O id do alojamento.</param>
     /// <response code="200">O alojamento.</response>
-    /// <response code="404">ALOJAMENTO_NAO_ENCONTRADO.</response>
+    /// <response code="404">ALOJAMENTO_NAO_ENCONTRADO: não existe, ou está inativo.</response>
     [HttpGet("{id:int}")]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
